@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Sirirak Apartment Songkhla API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: tenants
+    description: Tenant registration operations
+  - name: storage
+    description: File storage operations
 paths:
   /healthz:
     get:
@@ -24,6 +28,175 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /tenants:
+    get:
+      operationId: listTenants
+      tags: [tenants]
+      summary: List all tenants (admin)
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of tenants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantListResponse"
+    post:
+      operationId: createTenant
+      tags: [tenants]
+      summary: Register new tenant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantInput"
+      responses:
+        "201":
+          description: Tenant registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate registration (same ID card)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tenants/{id}:
+    get:
+      operationId: getTenant
+      tags: [tenants]
+      summary: Get tenant details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tenant details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tenants/{id}/status:
+    patch:
+      operationId: updateTenantStatus
+      tags: [tenants]
+      summary: Update tenant payment status (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusUpdate"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /tenants/stats:
+    get:
+      operationId: getTenantStats
+      tags: [tenants]
+      summary: Get registration statistics (admin dashboard summary)
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantStats"
+
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlInput"
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+
+  /storage/objects/{objectPath}:
+    get:
+      operationId: getObject
+      tags: [storage]
+      summary: Serve a stored object
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Object file
+        "404":
+          description: Not found
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +207,301 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    TenantInput:
+      type: object
+      required:
+        - prefix
+        - firstName
+        - lastName
+        - idCardNumber
+        - birthDate
+        - nationality
+        - phone
+        - email
+        - building
+        - roomNumber
+        - moveInDate
+        - rentalDuration
+        - smoking
+        - addressHouseNumber
+        - addressDistrict
+        - addressProvince
+        - addressCountry
+        - emergencyContactName
+        - emergencyContactRelation
+        - emergencyContactPhone
+        - consentPrivacy
+        - consentRentalAgreement
+        - consentRefundPolicy
+        - consentRules
+      properties:
+        prefix:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        idCardNumber:
+          type: string
+        birthDate:
+          type: string
+        nationality:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        lineId:
+          type: ["string", "null"]
+        whatsapp:
+          type: ["string", "null"]
+        addressHouseNumber:
+          type: string
+        addressMoo:
+          type: ["string", "null"]
+        addressSoi:
+          type: ["string", "null"]
+        addressRoad:
+          type: ["string", "null"]
+        addressSubdistrict:
+          type: ["string", "null"]
+        addressDistrict:
+          type: string
+        addressProvince:
+          type: string
+        addressPostalCode:
+          type: ["string", "null"]
+        addressCountry:
+          type: string
+        emergencyContactName:
+          type: string
+        emergencyContactRelation:
+          type: string
+        emergencyContactPhone:
+          type: string
+        building:
+          type: string
+        roomNumber:
+          type: string
+        moveInDate:
+          type: string
+        rentalDuration:
+          type: string
+        smoking:
+          type: boolean
+        idCardImagePath:
+          type: ["string", "null"]
+        houseRegistrationImagePath:
+          type: ["string", "null"]
+        passportImagePath:
+          type: ["string", "null"]
+        carRegistrationImagePath:
+          type: ["string", "null"]
+        motorcycleRegistrationImagePath:
+          type: ["string", "null"]
+        depositSlipPath:
+          type: ["string", "null"]
+        rentSlipPath:
+          type: ["string", "null"]
+        consentPrivacy:
+          type: boolean
+        consentRentalAgreement:
+          type: boolean
+        consentRefundPolicy:
+          type: boolean
+        consentRules:
+          type: boolean
+
+    Tenant:
+      type: object
+      required:
+        - id
+        - prefix
+        - firstName
+        - lastName
+        - idCardNumber
+        - birthDate
+        - nationality
+        - phone
+        - email
+        - building
+        - roomNumber
+        - moveInDate
+        - rentalDuration
+        - smoking
+        - paymentStatus
+        - createdAt
+        - addressHouseNumber
+        - addressDistrict
+        - addressProvince
+        - addressCountry
+        - emergencyContactName
+        - emergencyContactRelation
+        - emergencyContactPhone
+        - consentPrivacy
+        - consentRentalAgreement
+        - consentRefundPolicy
+        - consentRules
+      properties:
+        id:
+          type: integer
+        prefix:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        idCardNumber:
+          type: string
+        birthDate:
+          type: string
+        nationality:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        lineId:
+          type: ["string", "null"]
+        whatsapp:
+          type: ["string", "null"]
+        addressHouseNumber:
+          type: string
+        addressMoo:
+          type: ["string", "null"]
+        addressSoi:
+          type: ["string", "null"]
+        addressRoad:
+          type: ["string", "null"]
+        addressSubdistrict:
+          type: ["string", "null"]
+        addressDistrict:
+          type: string
+        addressProvince:
+          type: string
+        addressPostalCode:
+          type: ["string", "null"]
+        addressCountry:
+          type: string
+        emergencyContactName:
+          type: string
+        emergencyContactRelation:
+          type: string
+        emergencyContactPhone:
+          type: string
+        building:
+          type: string
+        roomNumber:
+          type: string
+        moveInDate:
+          type: string
+        rentalDuration:
+          type: string
+        smoking:
+          type: boolean
+        paymentStatus:
+          type: string
+        idCardImagePath:
+          type: ["string", "null"]
+        houseRegistrationImagePath:
+          type: ["string", "null"]
+        passportImagePath:
+          type: ["string", "null"]
+        carRegistrationImagePath:
+          type: ["string", "null"]
+        motorcycleRegistrationImagePath:
+          type: ["string", "null"]
+        depositSlipPath:
+          type: ["string", "null"]
+        rentSlipPath:
+          type: ["string", "null"]
+        consentPrivacy:
+          type: boolean
+        consentRentalAgreement:
+          type: boolean
+        consentRefundPolicy:
+          type: boolean
+        consentRules:
+          type: boolean
+        createdAt:
+          type: string
+
+    TenantListResponse:
+      type: object
+      required:
+        - tenants
+        - total
+        - page
+        - limit
+      properties:
+        tenants:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tenant"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    StatusUpdate:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+
+    TenantStats:
+      type: object
+      required:
+        - total
+        - pending
+        - confirmed
+        - rejected
+        - todayRegistrations
+      properties:
+        total:
+          type: integer
+        pending:
+          type: integer
+        confirmed:
+          type: integer
+        rejected:
+          type: integer
+        todayRegistrations:
+          type: integer
+
+    UploadUrlInput:
+      type: object
+      required:
+        - name
+        - size
+        - contentType
+      properties:
+        name:
+          type: string
+        size:
+          type: integer
+        contentType:
+          type: string
+
+    UploadUrlResponse:
+      type: object
+      required:
+        - uploadURL
+        - objectPath
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
