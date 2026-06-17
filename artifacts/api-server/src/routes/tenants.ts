@@ -2,14 +2,11 @@ import { Router, type IRouter } from "express";
 import { eq, ilike, or, and, sql, count } from "drizzle-orm";
 import { db, tenantsTable } from "@workspace/db";
 import {
-  CreateTenantBody,
   GetTenantParams,
   UpdateTenantStatusParams,
   UpdateTenantStatusBody,
   ListTenantsQueryParams,
 } from "@workspace/api-zod";
-import { sendAdminNotificationEmail, sendTenantConfirmationEmail } from "../lib/email";
-import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
 
@@ -100,91 +97,6 @@ router.get("/tenants", async (req, res): Promise<void> => {
     });
   } catch (err) {
     req.log.error({ err }, "Error listing tenants");
-    res.status(500).json({ error: "Internal server error" });
-  }
-});
-
-router.post("/tenants", async (req, res): Promise<void> => {
-  const parsed = CreateTenantBody.safeParse(req.body);
-  if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.message });
-    return;
-  }
-
-  const data = parsed.data;
-
-  try {
-    const existing = await db
-      .select({ id: tenantsTable.id })
-      .from(tenantsTable)
-      .where(eq(tenantsTable.idCardNumber, data.idCardNumber))
-      .limit(1);
-
-    if (existing.length > 0) {
-      res.status(409).json({ error: "เลขบัตรประชาชน/หนังสือเดินทางนี้ถูกลงทะเบียนแล้ว" });
-      return;
-    }
-
-    const [tenant] = await db
-      .insert(tenantsTable)
-      .values({
-        prefix: data.prefix,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        idCardNumber: data.idCardNumber,
-        birthDate: data.birthDate,
-        nationality: data.nationality,
-        phone: data.phone,
-        email: data.email,
-        lineId: data.lineId ?? null,
-        whatsapp: data.whatsapp ?? null,
-        addressHouseNumber: data.addressHouseNumber,
-        addressMoo: data.addressMoo ?? null,
-        addressSoi: data.addressSoi ?? null,
-        addressRoad: data.addressRoad ?? null,
-        addressSubdistrict: data.addressSubdistrict ?? null,
-        addressDistrict: data.addressDistrict,
-        addressProvince: data.addressProvince,
-        addressPostalCode: data.addressPostalCode ?? null,
-        addressCountry: data.addressCountry,
-        emergencyContactName: data.emergencyContactName,
-        emergencyContactRelation: data.emergencyContactRelation,
-        emergencyContactPhone: data.emergencyContactPhone,
-        building: data.building,
-        roomNumber: data.roomNumber,
-        moveInDate: data.moveInDate,
-        rentalDuration: data.rentalDuration,
-        smoking: data.smoking,
-        idCardImagePath: data.idCardImagePath ?? null,
-        houseRegistrationImagePath: data.houseRegistrationImagePath ?? null,
-        passportImagePath: data.passportImagePath ?? null,
-        carRegistrationImagePath: data.carRegistrationImagePath ?? null,
-        motorcycleRegistrationImagePath: data.motorcycleRegistrationImagePath ?? null,
-        depositSlipPath: data.depositSlipPath ?? null,
-        rentSlipPath: data.rentSlipPath ?? null,
-        consentPrivacy: data.consentPrivacy,
-        consentRentalAgreement: data.consentRentalAgreement,
-        consentRefundPolicy: data.consentRefundPolicy,
-        consentRules: data.consentRules,
-        paymentStatus: "pending",
-      })
-      .returning();
-
-    if (!tenant) {
-      res.status(500).json({ error: "Failed to create tenant" });
-      return;
-    }
-
-    sendAdminNotificationEmail(tenant).catch((err) =>
-      logger.error({ err }, "Admin email failed"),
-    );
-    sendTenantConfirmationEmail(tenant).catch((err) =>
-      logger.error({ err }, "Tenant confirmation email failed"),
-    );
-
-    res.status(201).json(formatTenant(tenant));
-  } catch (err) {
-    req.log.error({ err }, "Error creating tenant");
     res.status(500).json({ error: "Internal server error" });
   }
 });
