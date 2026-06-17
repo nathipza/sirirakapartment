@@ -2,9 +2,12 @@ import { useState } from "react";
 import { useListTenants, useUpdateTenantStatus, useGetTenantStats, getListTenantsQueryKey, getGetTenantStatsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
+import { useAdminAuth } from "@/hooks/use-admin-auth";
+import { AdminLogin } from "@/pages/admin-login";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -18,8 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Search, ArrowLeft, ExternalLink } from "lucide-react";
+import { Search, ArrowLeft, ExternalLink, LogOut } from "lucide-react";
 
 type Tenant = {
   id: number;
@@ -188,11 +190,24 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export default function Admin() {
+  const { isAdmin, isLoading: authLoading, refetch: refetchAuth } = useAdminAuth();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
   const queryClient = useQueryClient();
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Skeleton className="h-10 w-48" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return <AdminLogin onSuccess={refetchAuth} />;
+  }
 
   const params = {
     search: search || undefined,
@@ -247,12 +262,27 @@ export default function Admin() {
             <h1 className="text-lg font-semibold" data-testid="admin-title">ระบบหลังบ้าน Admin</h1>
             <p className="text-primary-foreground/70 text-xs">Sirirak Apartment Songkhla</p>
           </div>
-          <Link href="/">
-            <Button variant="outline" size="sm" className="text-foreground bg-white/10 border-white/30 hover:bg-white/20 text-primary-foreground">
-              <ArrowLeft className="w-4 h-4 mr-1" />
-              หน้าลงทะเบียน
+          <div className="flex items-center gap-2">
+            <Link href="/">
+              <Button variant="outline" size="sm" className="bg-white/10 border-white/30 hover:bg-white/20 text-primary-foreground">
+                <ArrowLeft className="w-4 h-4 mr-1" />
+                หน้าลงทะเบียน
+              </Button>
+            </Link>
+            <Button
+              variant="outline"
+              size="sm"
+              className="bg-white/10 border-white/30 hover:bg-white/20 text-primary-foreground"
+              onClick={async () => {
+                await fetch("/api/admin/logout", { method: "POST", credentials: "include" });
+                refetchAuth();
+              }}
+              data-testid="button-logout"
+            >
+              <LogOut className="w-4 h-4 mr-1" />
+              ออกจากระบบ
             </Button>
-          </Link>
+          </div>
         </div>
       </header>
 

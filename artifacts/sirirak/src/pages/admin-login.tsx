@@ -1,0 +1,90 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Lock } from "lucide-react";
+
+interface AdminLoginProps {
+  onSuccess: () => void;
+}
+
+export function AdminLogin({ onSuccess }: AdminLoginProps) {
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ password }),
+      });
+
+      const data = await res.json() as { ok?: boolean; error?: string };
+
+      if (!res.ok) {
+        setError(data.error ?? "รหัสผ่านไม่ถูกต้อง");
+        return;
+      }
+
+      onSuccess();
+    } catch {
+      setError("เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center px-4">
+      <div className="w-full max-w-sm space-y-6">
+        <div className="text-center space-y-2">
+          <div className="flex justify-center">
+            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
+              <Lock className="w-7 h-7 text-primary" />
+            </div>
+          </div>
+          <h1 className="text-xl font-semibold text-foreground">เข้าสู่ระบบ Admin</h1>
+          <p className="text-sm text-muted-foreground">Sirirak Apartment Songkhla</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="password">รหัสผ่าน</Label>
+            <Input
+              id="password"
+              type="password"
+              placeholder="กรอกรหัสผ่าน"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoFocus
+              autoComplete="current-password"
+              data-testid="input-admin-password"
+            />
+          </div>
+
+          {error && (
+            <div className="rounded-md bg-destructive/10 border border-destructive/20 px-4 py-3">
+              <p className="text-sm text-destructive font-medium">{error}</p>
+            </div>
+          )}
+
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={isLoading || !password}
+            data-testid="button-admin-login"
+          >
+            {isLoading ? "กำลังตรวจสอบ..." : "เข้าสู่ระบบ"}
+          </Button>
+        </form>
+      </div>
+    </div>
+  );
+}
