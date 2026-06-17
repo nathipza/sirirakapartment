@@ -30,3 +30,10 @@ externalPort = 80
 [[ports]]
 localPort = 21871
 externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+SMTP_HOST = "smtp.gmail.com"
+SMTP_PORT = "587"
+SMTP_USER = "sirirakapartment.songkhla@gmail.com"
