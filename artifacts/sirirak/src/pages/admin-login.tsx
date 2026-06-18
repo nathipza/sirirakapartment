@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Lock } from "lucide-react";
+import { Lock, X } from "lucide-react";
 import { storeToken } from "@/hooks/use-admin-auth";
 
 interface AdminLoginProps {
@@ -48,7 +48,15 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4">
       <div className="w-full max-w-sm space-y-6">
-        <div className="text-center space-y-2">
+        <div className="relative text-center space-y-2">
+          <a
+            href="/"
+            className="absolute -top-1 right-0 p-1.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            title="กลับหน้าหลัก"
+            aria-label="กลับหน้าหลัก"
+          >
+            <X className="w-5 h-5" />
+          </a>
           <div className="flex justify-center">
             <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
               <Lock className="w-7 h-7 text-primary" />
