@@ -200,7 +200,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export default function Admin() {
-  const { isAdmin, isLoading: authLoading, refetch: refetchAuth } = useAdminAuth();
+  const { isAdmin, isLoading: authLoading, refetch: refetchAuth, logout } = useAdminAuth();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -283,10 +283,7 @@ export default function Admin() {
               variant="outline"
               size="sm"
               className="bg-white/10 border-white/30 hover:bg-white/20 text-primary-foreground"
-              onClick={async () => {
-                await fetch("/api/admin/logout", { method: "POST", credentials: "include" });
-                refetchAuth();
-              }}
+              onClick={() => { logout(); }}
               data-testid="button-logout"
             >
               <LogOut className="w-4 h-4 mr-1" />

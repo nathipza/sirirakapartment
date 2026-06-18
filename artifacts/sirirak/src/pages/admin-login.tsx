@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Lock } from "lucide-react";
+import { storeToken } from "@/hooks/use-admin-auth";
 
 interface AdminLoginProps {
   onSuccess: () => void;
@@ -22,15 +23,18 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ password }),
       });
 
-      const data = await res.json() as { ok?: boolean; error?: string };
+      const data = await res.json() as { ok?: boolean; token?: string; error?: string };
 
       if (!res.ok) {
         setError(data.error ?? "รหัสผ่านไม่ถูกต้อง");
         return;
+      }
+
+      if (data.token) {
+        storeToken(data.token);
       }
 
       onSuccess();

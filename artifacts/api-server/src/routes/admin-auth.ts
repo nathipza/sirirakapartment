@@ -1,19 +1,27 @@
 import { Router, type IRouter } from "express";
 import { requireAdmin } from "../middleware/requireAdmin";
+import { generateAdminToken, verifyAdminToken } from "../lib/admin-token";
 
 const router: IRouter = Router();
 
 router.get("/admin/me", (req, res) => {
   if (req.session.isAdmin === true) {
     res.json({ isAdmin: true });
-  } else {
-    res.status(401).json({ isAdmin: false });
+    return;
   }
+  const auth = req.headers["authorization"];
+  if (auth?.startsWith("Bearer ")) {
+    const token = auth.slice(7);
+    if (verifyAdminToken(token)) {
+      res.json({ isAdmin: true });
+      return;
+    }
+  }
+  res.status(401).json({ isAdmin: false });
 });
 
 router.post("/admin/login", (req, res) => {
   const { password } = req.body as { password?: string };
-
   const adminPassword = process.env["ADMIN_PASSWORD"];
 
   if (!adminPassword) {
@@ -27,12 +35,14 @@ router.post("/admin/login", (req, res) => {
   }
 
   req.session.isAdmin = true;
+  const token = generateAdminToken();
+
   req.session.save((err) => {
     if (err) {
       res.status(500).json({ error: "เกิดข้อผิดพลาดในการบันทึก session" });
       return;
     }
-    res.json({ ok: true });
+    res.json({ ok: true, token });
   });
 });
 
