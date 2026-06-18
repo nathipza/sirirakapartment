@@ -153,7 +153,6 @@ export async function sendTenantConfirmationEmail(tenant: {
       <ul>
         <li>📞 093-5847570 (คุณเบส)</li>
         <li>📞 082-8253916 (คุณนพ)</li>
-        <li>Facebook: <a href="https://facebook.com/BBESTSUNANTHA">facebook.com/BBESTSUNANTHA</a></li>
         <li>Email: <a href="mailto:${ADMIN_EMAIL}">${ADMIN_EMAIL}</a></li>
       </ul>
       <p>ขอบคุณที่ใช้บริการ <strong>${BRAND}</strong></p>
@@ -204,7 +203,6 @@ export async function sendTenantApprovalEmail(tenant: {
       <ul>
         <li>📞 093-5847570 (คุณเบส)</li>
         <li>📞 082-8253916 (คุณนพ)</li>
-        <li>Facebook: <a href="https://facebook.com/BBESTSUNANTHA">facebook.com/BBESTSUNANTHA</a></li>
         <li>Email: <a href="mailto:${ADMIN_EMAIL}">${ADMIN_EMAIL}</a></li>
       </ul>
       <p>ขอบคุณที่เลือกใช้บริการ <strong>${BRAND}</strong></p>
@@ -249,7 +247,6 @@ export async function sendTenantRejectionEmail(tenant: {
       <ul>
         <li>📞 093-5847570 (คุณเบส)</li>
         <li>📞 082-8253916 (คุณนพ)</li>
-        <li>Facebook: <a href="https://facebook.com/BBESTSUNANTHA">facebook.com/BBESTSUNANTHA</a></li>
         <li>Email: <a href="mailto:${ADMIN_EMAIL}">${ADMIN_EMAIL}</a></li>
       </ul>
       <p>ขอบคุณที่สนใจ <strong>${BRAND}</strong></p>

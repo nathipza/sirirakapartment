@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Phone, Mail, Facebook, CheckCircle2, Settings } from "lucide-react";
+import { Phone, Mail, CheckCircle2, Settings } from "lucide-react";
 import { Link } from "wouter";
 
 const tenantSchema = z.object({
@@ -189,7 +189,6 @@ export default function Home() {
             <div className="space-y-2 text-sm text-muted-foreground">
               <p>📞 093-5847570 (คุณเบส)</p>
               <p>📞 082-8253916 (คุณนพ)</p>
-              <p>📘 facebook.com/BBESTSUNANTHA</p>
               <p>✉️ sirirakapartment.songkhla@gmail.com</p>
             </div>
           </div>
@@ -255,17 +254,6 @@ export default function Home() {
             <div className="flex items-center gap-2 text-foreground">
               <Phone className="w-4 h-4 text-primary shrink-0" />
               <span>093-5847570 (คุณเบส) | 082-8253916 (คุณนพ)</span>
-            </div>
-            <div className="flex items-center gap-2 text-foreground">
-              <Facebook className="w-4 h-4 text-primary shrink-0" />
-              <a
-                href="https://facebook.com/BBESTSUNANTHA"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline truncate"
-              >
-                facebook.com/BBESTSUNANTHA
-              </a>
             </div>
             <div className="flex items-center gap-2 text-foreground">
               <Mail className="w-4 h-4 text-primary shrink-0" />
