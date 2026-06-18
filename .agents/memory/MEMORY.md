@@ -1,0 +1,1 @@
+- [Admin hooks violation fix](admin-hooks-violation.md) — Admin dashboard crashed (white page) because data-fetching hooks were called after conditional early returns — violates React Rules of Hooks.

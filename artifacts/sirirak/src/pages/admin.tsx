@@ -199,25 +199,12 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-export default function Admin() {
-  const { isAdmin, isLoading: authLoading, refetch: refetchAuth, logout } = useAdminAuth();
+function AdminDashboard({ logout }: { logout: () => void }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
   const queryClient = useQueryClient();
-
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Skeleton className="h-10 w-48" />
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return <AdminLogin onSuccess={refetchAuth} />;
-  }
 
   const params = {
     search: search || undefined,
@@ -460,4 +447,22 @@ export default function Admin() {
       <TenantDetailModal tenant={selectedTenant} onClose={() => setSelectedTenant(null)} />
     </div>
   );
+}
+
+export default function Admin() {
+  const { isAdmin, isLoading: authLoading, refetch: refetchAuth, logout } = useAdminAuth();
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Skeleton className="h-10 w-48" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return <AdminLogin onSuccess={refetchAuth} />;
+  }
+
+  return <AdminDashboard logout={logout} />;
 }
