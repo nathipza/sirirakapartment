@@ -1,1 +1,2 @@
 - [Admin hooks violation fix](admin-hooks-violation.md) — Admin dashboard crashed (white page) because data-fetching hooks were called after conditional early returns — violates React Rules of Hooks.
+- [Orval queryKey requirement](orval-querykey-required.md) — generated hooks like useListBuildingRooms require `queryKey` in the `query` options object; omitting it causes TS2741 even when only `enabled` is passed.

@@ -6,9 +6,16 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './building';
 export * from './errorResponse';
 export * from './healthStatus';
 export * from './listTenantsParams';
+export * from './room';
+export * from './roomDetail';
+export * from './roomImage';
+export * from './roomImageInput';
+export * from './roomInput';
+export * from './roomUpdateInput';
 export * from './statusUpdate';
 export * from './tenant';
 export * from './tenantInput';

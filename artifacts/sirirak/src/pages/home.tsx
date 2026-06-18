@@ -234,6 +234,19 @@ export default function Home() {
         </div>
       </header>
 
+      {/* Rooms link banner */}
+      <div className="bg-primary/5 border-b border-primary/15 py-3 px-4">
+        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <p className="text-sm text-foreground font-medium">สนใจดูห้องพักก่อนลงทะเบียน?</p>
+          <a
+            href="/rooms"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+          >
+            ดูห้องพัก →
+          </a>
+        </div>
+      </div>
+
       {/* Contact Info */}
       <div className="bg-secondary border-b border-border py-4 px-4">
         <div className="max-w-3xl mx-auto">

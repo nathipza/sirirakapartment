@@ -243,6 +243,148 @@ export const GetTenantStatsResponse = zod.object({
 
 
 /**
+ * @summary List all buildings (public)
+ */
+export const ListBuildingsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "displayName": zod.string(),
+  "status": zod.string(),
+  "roomCount": zod.number().optional()
+})
+export const ListBuildingsResponse = zod.array(ListBuildingsResponseItem)
+
+
+/**
+ * @summary List rooms in a building (public)
+ */
+export const ListBuildingRoomsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListBuildingRoomsResponseItem = zod.object({
+  "id": zod.number(),
+  "buildingId": zod.number(),
+  "roomNumber": zod.string(),
+  "roomCode": zod.string(),
+  "price": zod.number(),
+  "description": zod.string().nullish(),
+  "status": zod.string(),
+  "images": zod.array(zod.object({
+  "id": zod.number(),
+  "roomId": zod.number(),
+  "imagePath": zod.string(),
+  "sortOrder": zod.number()
+})).optional()
+})
+export const ListBuildingRoomsResponse = zod.array(ListBuildingRoomsResponseItem)
+
+
+/**
+ * @summary Get room detail by room code (public)
+ */
+export const GetRoomParams = zod.object({
+  "roomCode": zod.coerce.string()
+})
+
+export const GetRoomResponse = zod.object({
+  "id": zod.number(),
+  "buildingId": zod.number(),
+  "roomNumber": zod.string(),
+  "roomCode": zod.string(),
+  "price": zod.number(),
+  "description": zod.string().nullish(),
+  "status": zod.string(),
+  "images": zod.array(zod.object({
+  "id": zod.number(),
+  "roomId": zod.number(),
+  "imagePath": zod.string(),
+  "sortOrder": zod.number()
+})).optional(),
+  "building": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "displayName": zod.string(),
+  "status": zod.string(),
+  "roomCount": zod.number().optional()
+})
+})
+
+
+/**
+ * @summary Create a new room (admin)
+ */
+export const CreateRoomBody = zod.object({
+  "buildingId": zod.number(),
+  "roomNumber": zod.string(),
+  "price": zod.number(),
+  "description": zod.string().nullish(),
+  "status": zod.string().optional()
+})
+
+
+/**
+ * @summary Update a room (admin)
+ */
+export const UpdateRoomParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateRoomBody = zod.object({
+  "buildingId": zod.number().optional(),
+  "roomNumber": zod.string().optional(),
+  "price": zod.number().optional(),
+  "description": zod.string().nullish(),
+  "status": zod.string().optional()
+})
+
+export const UpdateRoomResponse = zod.object({
+  "id": zod.number(),
+  "buildingId": zod.number(),
+  "roomNumber": zod.string(),
+  "roomCode": zod.string(),
+  "price": zod.number(),
+  "description": zod.string().nullish(),
+  "status": zod.string(),
+  "images": zod.array(zod.object({
+  "id": zod.number(),
+  "roomId": zod.number(),
+  "imagePath": zod.string(),
+  "sortOrder": zod.number()
+})).optional()
+})
+
+
+/**
+ * @summary Delete a room (admin)
+ */
+export const DeleteRoomParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Add image reference to a room (admin)
+ */
+export const AddRoomImageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const AddRoomImageBody = zod.object({
+  "imagePath": zod.string(),
+  "sortOrder": zod.number().optional()
+})
+
+
+/**
+ * @summary Delete a room image (admin)
+ */
+export const DeleteRoomImageParams = zod.object({
+  "imageId": zod.coerce.number()
+})
+
+
+/**
  * @summary Request a presigned upload URL
  */
 export const RequestUploadUrlBody = zod.object({

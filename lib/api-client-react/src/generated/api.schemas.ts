@@ -145,6 +145,69 @@ export interface TenantStats {
   todayRegistrations: number;
 }
 
+export interface Building {
+  id: number;
+  name: string;
+  displayName: string;
+  status: string;
+  roomCount?: number;
+}
+
+export interface RoomImage {
+  id: number;
+  roomId: number;
+  imagePath: string;
+  sortOrder: number;
+}
+
+export interface Room {
+  id: number;
+  buildingId: number;
+  roomNumber: string;
+  roomCode: string;
+  price: number;
+  /** @nullable */
+  description?: string | null;
+  status: string;
+  images?: RoomImage[];
+}
+
+export interface RoomDetail {
+  id: number;
+  buildingId: number;
+  roomNumber: string;
+  roomCode: string;
+  price: number;
+  /** @nullable */
+  description?: string | null;
+  status: string;
+  images?: RoomImage[];
+  building: Building;
+}
+
+export interface RoomInput {
+  buildingId: number;
+  roomNumber: string;
+  price: number;
+  /** @nullable */
+  description?: string | null;
+  status?: string;
+}
+
+export interface RoomUpdateInput {
+  buildingId?: number;
+  roomNumber?: string;
+  price?: number;
+  /** @nullable */
+  description?: string | null;
+  status?: string;
+}
+
+export interface RoomImageInput {
+  imagePath: string;
+  sortOrder?: number;
+}
+
 export interface UploadUrlInput {
   name: string;
   size: number;

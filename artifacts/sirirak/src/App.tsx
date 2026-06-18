@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Admin from "@/pages/admin";
+import Rooms from "@/pages/rooms";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -20,6 +21,9 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/admin" component={Admin} />
+      <Route path="/rooms" component={Rooms} />
+      <Route path="/rooms/:building" component={Rooms} />
+      <Route path="/rooms/:building/:roomCode" component={Rooms} />
       <Route component={NotFound} />
     </Switch>
   );

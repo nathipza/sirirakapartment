@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useAdminAuth } from "@/hooks/use-admin-auth";
 import { AdminLogin } from "@/pages/admin-login";
+import { AdminRoomsSection } from "@/pages/admin-rooms";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Search, ArrowLeft, ExternalLink, LogOut, Eye, CheckCircle, XCircle } from "lucide-react";
+import { Search, ArrowLeft, ExternalLink, LogOut, Eye, CheckCircle, XCircle, BedDouble, Users } from "lucide-react";
 
 type Tenant = {
   id: number;
@@ -200,6 +201,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function AdminDashboard({ logout }: { logout: () => void }) {
+  const [tab, setTab] = useState<"tenants" | "rooms">("tenants");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -281,6 +283,40 @@ function AdminDashboard({ logout }: { logout: () => void }) {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
+        {/* Tabs */}
+        <div className="flex gap-2 border-b border-border pb-4">
+          <button
+            onClick={() => setTab("tenants")}
+            className={[
+              "flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
+              tab === "tenants"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted",
+            ].join(" ")}
+            data-testid="tab-tenants"
+          >
+            <Users className="w-4 h-4" />
+            ผู้เช่า
+          </button>
+          <button
+            onClick={() => setTab("rooms")}
+            className={[
+              "flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
+              tab === "rooms"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted",
+            ].join(" ")}
+            data-testid="tab-rooms"
+          >
+            <BedDouble className="w-4 h-4" />
+            จัดการห้องพัก
+          </button>
+        </div>
+
+        {tab === "rooms" ? (
+          <AdminRoomsSection />
+        ) : (
+          <>
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {STAT_CARDS.map((s) => (
@@ -451,6 +487,8 @@ function AdminDashboard({ logout }: { logout: () => void }) {
             </div>
           )}
         </div>
+          </>
+        )}
       </main>
 
       <TenantDetailModal tenant={selectedTenant} onClose={() => setSelectedTenant(null)} />

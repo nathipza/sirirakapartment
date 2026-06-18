@@ -14,6 +14,8 @@ tags:
     description: Tenant registration operations
   - name: storage
     description: File storage operations
+  - name: buildings
+    description: Building and room management
 paths:
   /healthz:
     get:
@@ -160,6 +162,206 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/TenantStats"
+
+  /buildings:
+    get:
+      operationId: listBuildings
+      tags: [buildings]
+      summary: List all buildings (public)
+      responses:
+        "200":
+          description: List of buildings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Building"
+
+  /buildings/{id}/rooms:
+    get:
+      operationId: listBuildingRooms
+      tags: [buildings]
+      summary: List rooms in a building (public)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Room"
+        "404":
+          description: Building not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /rooms/{roomCode}:
+    get:
+      operationId: getRoom
+      tags: [buildings]
+      summary: Get room detail by room code (public)
+      parameters:
+        - name: roomCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Room detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomDetail"
+        "404":
+          description: Room not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/rooms:
+    post:
+      operationId: createRoom
+      tags: [buildings]
+      summary: Create a new room (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoomInput"
+      responses:
+        "201":
+          description: Room created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Duplicate room code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/rooms/{id}:
+    put:
+      operationId: updateRoom
+      tags: [buildings]
+      summary: Update a room (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoomUpdateInput"
+      responses:
+        "200":
+          description: Room updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteRoom
+      tags: [buildings]
+      summary: Delete a room (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Room deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/rooms/{id}/images:
+    post:
+      operationId: addRoomImage
+      tags: [buildings]
+      summary: Add image reference to a room (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoomImageInput"
+      responses:
+        "201":
+          description: Image added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoomImage"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/room-images/{imageId}:
+    delete:
+      operationId: deleteRoomImage
+      tags: [buildings]
+      summary: Delete a room image (admin)
+      parameters:
+        - name: imageId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Image deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /storage/uploads/request-url:
     post:
@@ -479,6 +681,120 @@ components:
         rejected:
           type: integer
         todayRegistrations:
+          type: integer
+
+    Building:
+      type: object
+      required: [id, name, displayName, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        displayName:
+          type: string
+        status:
+          type: string
+        roomCount:
+          type: integer
+
+    RoomImage:
+      type: object
+      required: [id, roomId, imagePath, sortOrder]
+      properties:
+        id:
+          type: integer
+        roomId:
+          type: integer
+        imagePath:
+          type: string
+        sortOrder:
+          type: integer
+
+    Room:
+      type: object
+      required: [id, buildingId, roomNumber, roomCode, price, status]
+      properties:
+        id:
+          type: integer
+        buildingId:
+          type: integer
+        roomNumber:
+          type: string
+        roomCode:
+          type: string
+        price:
+          type: integer
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoomImage"
+
+    RoomDetail:
+      type: object
+      required: [id, buildingId, roomNumber, roomCode, price, status, building]
+      properties:
+        id:
+          type: integer
+        buildingId:
+          type: integer
+        roomNumber:
+          type: string
+        roomCode:
+          type: string
+        price:
+          type: integer
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoomImage"
+        building:
+          $ref: "#/components/schemas/Building"
+
+    RoomInput:
+      type: object
+      required: [buildingId, roomNumber, price]
+      properties:
+        buildingId:
+          type: integer
+        roomNumber:
+          type: string
+        price:
+          type: integer
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+
+    RoomUpdateInput:
+      type: object
+      properties:
+        buildingId:
+          type: integer
+        roomNumber:
+          type: string
+        price:
+          type: integer
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+
+    RoomImageInput:
+      type: object
+      required: [imagePath]
+      properties:
+        imagePath:
+          type: string
+        sortOrder:
           type: integer
 
     UploadUrlInput:

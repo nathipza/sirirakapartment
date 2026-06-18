@@ -20,9 +20,16 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  Building,
   ErrorResponse,
   HealthStatus,
   ListTenantsParams,
+  Room,
+  RoomDetail,
+  RoomImage,
+  RoomImageInput,
+  RoomInput,
+  RoomUpdateInput,
   StatusUpdate,
   Tenant,
   TenantInput,
@@ -502,6 +509,592 @@ export function useGetTenantStats<TData = Awaited<ReturnType<typeof getTenantSta
 
 
 
+
+export const getListBuildingsUrl = () => {
+
+
+
+
+  return `/api/buildings`
+}
+
+/**
+ * @summary List all buildings (public)
+ */
+export const listBuildings = async ( options?: RequestInit): Promise<Building[]> => {
+
+  return customFetch<Building[]>(getListBuildingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBuildingsQueryKey = () => {
+    return [
+    `/api/buildings`
+    ] as const;
+    }
+
+
+export const getListBuildingsQueryOptions = <TData = Awaited<ReturnType<typeof listBuildings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBuildings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBuildingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBuildings>>> = ({ signal }) => listBuildings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBuildings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListBuildingsQueryResult = NonNullable<Awaited<ReturnType<typeof listBuildings>>>
+export type ListBuildingsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all buildings (public)
+ */
+
+export function useListBuildings<TData = Awaited<ReturnType<typeof listBuildings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBuildings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListBuildingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListBuildingRoomsUrl = (id: number,) => {
+
+
+
+
+  return `/api/buildings/${id}/rooms`
+}
+
+/**
+ * @summary List rooms in a building (public)
+ */
+export const listBuildingRooms = async (id: number, options?: RequestInit): Promise<Room[]> => {
+
+  return customFetch<Room[]>(getListBuildingRoomsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBuildingRoomsQueryKey = (id: number,) => {
+    return [
+    `/api/buildings/${id}/rooms`
+    ] as const;
+    }
+
+
+export const getListBuildingRoomsQueryOptions = <TData = Awaited<ReturnType<typeof listBuildingRooms>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBuildingRooms>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBuildingRoomsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBuildingRooms>>> = ({ signal }) => listBuildingRooms(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBuildingRooms>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListBuildingRoomsQueryResult = NonNullable<Awaited<ReturnType<typeof listBuildingRooms>>>
+export type ListBuildingRoomsQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List rooms in a building (public)
+ */
+
+export function useListBuildingRooms<TData = Awaited<ReturnType<typeof listBuildingRooms>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listBuildingRooms>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListBuildingRoomsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetRoomUrl = (roomCode: string,) => {
+
+
+
+
+  return `/api/rooms/${roomCode}`
+}
+
+/**
+ * @summary Get room detail by room code (public)
+ */
+export const getRoom = async (roomCode: string, options?: RequestInit): Promise<RoomDetail> => {
+
+  return customFetch<RoomDetail>(getGetRoomUrl(roomCode),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRoomQueryKey = (roomCode: string,) => {
+    return [
+    `/api/rooms/${roomCode}`
+    ] as const;
+    }
+
+
+export const getGetRoomQueryOptions = <TData = Awaited<ReturnType<typeof getRoom>>, TError = ErrorType<ErrorResponse>>(roomCode: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRoom>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRoomQueryKey(roomCode);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRoom>>> = ({ signal }) => getRoom(roomCode, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(roomCode), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRoom>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRoomQueryResult = NonNullable<Awaited<ReturnType<typeof getRoom>>>
+export type GetRoomQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get room detail by room code (public)
+ */
+
+export function useGetRoom<TData = Awaited<ReturnType<typeof getRoom>>, TError = ErrorType<ErrorResponse>>(
+ roomCode: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRoom>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRoomQueryOptions(roomCode,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateRoomUrl = () => {
+
+
+
+
+  return `/api/admin/rooms`
+}
+
+/**
+ * @summary Create a new room (admin)
+ */
+export const createRoom = async (roomInput: RoomInput, options?: RequestInit): Promise<Room> => {
+
+  return customFetch<Room>(getCreateRoomUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      roomInput,)
+  }
+);}
+
+
+
+
+export const getCreateRoomMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRoom>>, TError,{data: BodyType<RoomInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRoom>>, TError,{data: BodyType<RoomInput>}, TContext> => {
+
+const mutationKey = ['createRoom'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRoom>>, {data: BodyType<RoomInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRoom(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRoomMutationResult = NonNullable<Awaited<ReturnType<typeof createRoom>>>
+    export type CreateRoomMutationBody = BodyType<RoomInput>
+    export type CreateRoomMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create a new room (admin)
+ */
+export const useCreateRoom = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRoom>>, TError,{data: BodyType<RoomInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRoom>>,
+        TError,
+        {data: BodyType<RoomInput>},
+        TContext
+      > => {
+      return useMutation(getCreateRoomMutationOptions(options));
+    }
+
+export const getUpdateRoomUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/rooms/${id}`
+}
+
+/**
+ * @summary Update a room (admin)
+ */
+export const updateRoom = async (id: number,
+    roomUpdateInput: RoomUpdateInput, options?: RequestInit): Promise<Room> => {
+
+  return customFetch<Room>(getUpdateRoomUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      roomUpdateInput,)
+  }
+);}
+
+
+
+
+export const getUpdateRoomMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRoom>>, TError,{id: number;data: BodyType<RoomUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRoom>>, TError,{id: number;data: BodyType<RoomUpdateInput>}, TContext> => {
+
+const mutationKey = ['updateRoom'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRoom>>, {id: number;data: BodyType<RoomUpdateInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateRoom(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRoomMutationResult = NonNullable<Awaited<ReturnType<typeof updateRoom>>>
+    export type UpdateRoomMutationBody = BodyType<RoomUpdateInput>
+    export type UpdateRoomMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update a room (admin)
+ */
+export const useUpdateRoom = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRoom>>, TError,{id: number;data: BodyType<RoomUpdateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateRoom>>,
+        TError,
+        {id: number;data: BodyType<RoomUpdateInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateRoomMutationOptions(options));
+    }
+
+export const getDeleteRoomUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/rooms/${id}`
+}
+
+/**
+ * @summary Delete a room (admin)
+ */
+export const deleteRoom = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteRoomUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteRoomMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRoom>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRoom>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteRoom'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRoom>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteRoom(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRoomMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRoom>>>
+
+    export type DeleteRoomMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a room (admin)
+ */
+export const useDeleteRoom = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRoom>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRoom>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteRoomMutationOptions(options));
+    }
+
+export const getAddRoomImageUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/rooms/${id}/images`
+}
+
+/**
+ * @summary Add image reference to a room (admin)
+ */
+export const addRoomImage = async (id: number,
+    roomImageInput: RoomImageInput, options?: RequestInit): Promise<RoomImage> => {
+
+  return customFetch<RoomImage>(getAddRoomImageUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      roomImageInput,)
+  }
+);}
+
+
+
+
+export const getAddRoomImageMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addRoomImage>>, TError,{id: number;data: BodyType<RoomImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addRoomImage>>, TError,{id: number;data: BodyType<RoomImageInput>}, TContext> => {
+
+const mutationKey = ['addRoomImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addRoomImage>>, {id: number;data: BodyType<RoomImageInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  addRoomImage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddRoomImageMutationResult = NonNullable<Awaited<ReturnType<typeof addRoomImage>>>
+    export type AddRoomImageMutationBody = BodyType<RoomImageInput>
+    export type AddRoomImageMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Add image reference to a room (admin)
+ */
+export const useAddRoomImage = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addRoomImage>>, TError,{id: number;data: BodyType<RoomImageInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof addRoomImage>>,
+        TError,
+        {id: number;data: BodyType<RoomImageInput>},
+        TContext
+      > => {
+      return useMutation(getAddRoomImageMutationOptions(options));
+    }
+
+export const getDeleteRoomImageUrl = (imageId: number,) => {
+
+
+
+
+  return `/api/admin/room-images/${imageId}`
+}
+
+/**
+ * @summary Delete a room image (admin)
+ */
+export const deleteRoomImage = async (imageId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteRoomImageUrl(imageId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteRoomImageMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRoomImage>>, TError,{imageId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRoomImage>>, TError,{imageId: number}, TContext> => {
+
+const mutationKey = ['deleteRoomImage'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRoomImage>>, {imageId: number}> = (props) => {
+          const {imageId} = props ?? {};
+
+          return  deleteRoomImage(imageId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRoomImageMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRoomImage>>>
+
+    export type DeleteRoomImageMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a room image (admin)
+ */
+export const useDeleteRoomImage = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRoomImage>>, TError,{imageId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRoomImage>>,
+        TError,
+        {imageId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteRoomImageMutationOptions(options));
+    }
 
 export const getRequestUploadUrlUrl = () => {
 
