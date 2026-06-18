@@ -208,7 +208,7 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-dots">
       {/* Cover Header */}
       <header className="relative overflow-hidden bg-slate-800">
         <img
@@ -927,6 +927,39 @@ export default function Home() {
             </Button>
           </form>
         </Form>
+
+        {/* Partners */}
+        <section className="mt-12 pt-8 border-t border-border">
+          <div className="flex items-center gap-2 mb-5">
+            <div className="w-1 h-5 bg-primary rounded-full shrink-0" />
+            <h2 className="text-base font-semibold text-foreground">พาร์ตเนอร์ของเรา</h2>
+            <span className="text-xs text-muted-foreground ml-1">บริการที่แนะนำสำหรับผู้พักอาศัย</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Southern Taxi */}
+            <a
+              href="https://southerntaxi.simdif.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group block rounded-xl overflow-hidden border border-border bg-background hover:border-primary/50 hover:shadow-lg transition-all duration-200"
+            >
+              <div className="overflow-hidden">
+                <img
+                  src="/southern-taxi.jpeg"
+                  alt="Southern Taxi & Tours — Premium Transport in Southern Thailand"
+                  className="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                />
+              </div>
+              <div className="px-4 py-3 flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-foreground">Southern Taxi & Tours</p>
+                  <p className="text-xs text-muted-foreground">Premium Transport in Southern Thailand</p>
+                </div>
+                <span className="text-xs text-primary font-medium shrink-0">เยี่ยมชม →</span>
+              </div>
+            </a>
+          </div>
+        </section>
 
         {/* Footer */}
         <footer className="mt-12 pt-8 border-t border-border space-y-6">
