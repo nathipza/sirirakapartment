@@ -929,10 +929,42 @@ export default function Home() {
         </Form>
 
         {/* Footer */}
-        <footer className="mt-12 pt-8 border-t border-border text-center text-xs text-muted-foreground space-y-1">
-          <p className="font-medium">Sirirak Apartment Songkhla</p>
-          <p>ศิริรักษ์ สงขลา หอพักนักศึกษาราคาประหยัด</p>
-          <p>sirirakapartment.songkhla@gmail.com</p>
+        <footer className="mt-12 pt-8 border-t border-border space-y-6">
+          {/* Map */}
+          <div className="rounded-xl overflow-hidden border border-border shadow-sm">
+            <iframe
+              title="ที่ตั้งหอพักศิริรักษ์ สงขลา"
+              src="https://maps.google.com/maps?q=17+%E0%B8%AB%E0%B8%AD%E0%B8%9E%E0%B8%B1%E0%B8%81%E0%B8%A8%E0%B8%B4%E0%B8%A3%E0%B8%B4%E0%B8%A3%E0%B8%B1%E0%B8%81%E0%B8%A9%E0%B9%8C+5+%E0%B8%96%E0%B8%99%E0%B8%99%E0%B8%A3%E0%B8%B2%E0%B8%A9%E0%B8%8F%E0%B8%A3%E0%B9%8C%E0%B8%AD%E0%B8%B8%E0%B8%97%E0%B8%B4%E0%B8%A8+1+%E0%B8%95%E0%B8%B3%E0%B8%9A%E0%B8%A5%E0%B8%9A%E0%B9%88%E0%B8%AD%E0%B8%A2%E0%B8%B2%E0%B8%87+%E0%B8%AD%E0%B8%B3%E0%B9%80%E0%B8%A0%E0%B8%AD%E0%B9%80%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%87%E0%B8%AA%E0%B8%87%E0%B8%82%E0%B8%A5%E0%B8%B2+%E0%B8%AA%E0%B8%87%E0%B8%82%E0%B8%A5%E0%B8%B2+90000&output=embed&hl=th&z=16"
+              width="100%"
+              height="320"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+
+          {/* Location & contact */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted-foreground pb-2">
+            <div className="space-y-1">
+              <p className="font-semibold text-foreground text-sm">📍 ที่ตั้งหอพัก</p>
+              <p>17 หอพักศิริรักษ์ 5 ถนนราษฎร์อุทิศ 1</p>
+              <p>ตำบลบ่อยาง อำเภอเมืองสงขลา สงขลา 90000</p>
+              <a
+                href="https://maps.app.goo.gl/58YwPR2BxsYvNFBR8"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline inline-block mt-1"
+              >
+                เปิดใน Google Maps →
+              </a>
+            </div>
+            <div className="space-y-1 sm:text-right">
+              <p className="font-semibold text-foreground text-sm">Sirirak Apartment Songkhla</p>
+              <p>ศิริรักษ์ สงขลา หอพักนักศึกษาราคาประหยัด</p>
+              <p>sirirakapartment.songkhla@gmail.com</p>
+            </div>
+          </div>
         </footer>
       </main>
     </div>
