@@ -26,7 +26,7 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Phone, Mail, CheckCircle2, Settings } from "lucide-react";
+import { Phone, Mail, CheckCircle2, Settings, BedDouble, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
 const tenantSchema = z.object({
@@ -234,14 +234,23 @@ export default function Home() {
       </header>
 
       {/* Rooms link banner */}
-      <div className="bg-primary/5 border-b border-primary/15 py-3 px-4">
-        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-          <p className="text-sm text-foreground font-medium">สนใจดูห้องพักก่อนลงทะเบียน?</p>
+      <div className="border-b border-border bg-white">
+        <div className="max-w-3xl mx-auto flex items-center justify-between px-4 py-3.5">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+              <BedDouble className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <p className="text-[11px] text-muted-foreground leading-none mb-0.5">ก่อนลงทะเบียน</p>
+              <p className="text-sm font-semibold text-foreground leading-none">ชมห้องพักว่างของเรา</p>
+            </div>
+          </div>
           <a
             href="/rooms"
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+            className="group flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
           >
-            ดูห้องพัก →
+            ดูห้องพัก
+            <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
           </a>
         </div>
       </div>
