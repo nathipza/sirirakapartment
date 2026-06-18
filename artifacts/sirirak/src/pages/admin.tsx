@@ -21,7 +21,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Search, ArrowLeft, ExternalLink, LogOut } from "lucide-react";
+import { Search, ArrowLeft, ExternalLink, LogOut, Eye, CheckCircle, XCircle } from "lucide-react";
 
 type Tenant = {
   id: number;
@@ -325,13 +325,13 @@ function AdminDashboard({ logout }: { logout: () => void }) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-muted border-b border-border">
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">วันที่ลงทะเบียน</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">วันที่ลงทะเบียน</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">ชื่อผู้เช่า</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">เบอร์โทรศัพท์</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">ห้อง</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden lg:table-cell">วันที่เข้าอยู่</th>
                   <th className="text-left px-4 py-3 font-medium text-muted-foreground">สถานะ</th>
-                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">จัดการ</th>
+                  <th className="text-right px-4 py-3 font-medium text-muted-foreground">จัดการ</th>
                 </tr>
               </thead>
               <tbody>
@@ -351,12 +351,18 @@ function AdminDashboard({ logout }: { logout: () => void }) {
                   </tr>
                 ) : (
                   tenants.map((tenant) => (
-                    <tr key={tenant.id} className="border-b border-border last:border-0 hover:bg-muted/50 transition-colors" data-testid={`row-tenant-${tenant.id}`}>
-                      <td className="px-4 py-3 text-muted-foreground text-xs whitespace-nowrap">
+                    <tr
+                      key={tenant.id}
+                      className="border-b border-border last:border-0 hover:bg-muted/50 transition-colors cursor-pointer"
+                      data-testid={`row-tenant-${tenant.id}`}
+                      onClick={() => setSelectedTenant(tenant as unknown as Tenant)}
+                    >
+                      <td className="px-4 py-3 text-muted-foreground text-xs whitespace-nowrap hidden sm:table-cell">
                         {new Date(tenant.createdAt).toLocaleDateString("th-TH")}
                       </td>
                       <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">
-                        {tenant.prefix}{tenant.firstName} {tenant.lastName}
+                        <div>{tenant.prefix}{tenant.firstName} {tenant.lastName}</div>
+                        <div className="text-xs text-muted-foreground sm:hidden">{tenant.phone}</div>
                       </td>
                       <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell whitespace-nowrap">
                         {tenant.phone}
@@ -367,41 +373,44 @@ function AdminDashboard({ logout }: { logout: () => void }) {
                       <td className="px-4 py-3 text-muted-foreground hidden lg:table-cell whitespace-nowrap">
                         {tenant.moveInDate}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <StatusBadge status={tenant.paymentStatus} />
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap gap-1.5">
+                      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-1">
                           <Button
-                            size="sm"
+                            size="icon"
                             variant="outline"
-                            className="h-7 text-xs"
+                            className="h-8 w-8 shrink-0"
+                            title="ดูข้อมูล"
                             onClick={() => setSelectedTenant(tenant as unknown as Tenant)}
                             data-testid={`button-view-${tenant.id}`}
                           >
-                            ดูข้อมูล
+                            <Eye className="w-4 h-4" />
                           </Button>
                           {tenant.paymentStatus !== "confirmed" && (
                             <Button
-                              size="sm"
-                              className="h-7 text-xs bg-green-600 hover:bg-green-700 text-white"
+                              size="icon"
+                              className="h-8 w-8 shrink-0 bg-green-600 hover:bg-green-700 text-white"
+                              title="ยืนยัน"
                               onClick={() => handleStatusUpdate(tenant.id, "confirmed")}
                               disabled={updateStatus.isPending}
                               data-testid={`button-confirm-${tenant.id}`}
                             >
-                              ยืนยัน
+                              <CheckCircle className="w-4 h-4" />
                             </Button>
                           )}
                           {tenant.paymentStatus !== "rejected" && (
                             <Button
-                              size="sm"
+                              size="icon"
                               variant="destructive"
-                              className="h-7 text-xs"
+                              className="h-8 w-8 shrink-0"
+                              title="ปฏิเสธ"
                               onClick={() => handleStatusUpdate(tenant.id, "rejected")}
                               disabled={updateStatus.isPending}
                               data-testid={`button-reject-${tenant.id}`}
                             >
-                              ปฏิเสธ
+                              <XCircle className="w-4 h-4" />
                             </Button>
                           )}
                         </div>
