@@ -2,12 +2,14 @@ import nodemailer from "nodemailer";
 import { logger } from "./logger";
 
 const ADMIN_EMAIL = "sirirakapartment.songkhla@gmail.com";
+const BRAND = "Sirirak Apartment Songkhla";
+const TAGLINE = "ศิริรักษ์ อพาร์ทเม้นท์ หอพักนักศึกษาราคาประหยัด";
 
 function createTransporter() {
-  const smtpHost = process.env.SMTP_HOST;
-  const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 587;
-  const smtpUser = process.env.SMTP_USER;
-  const smtpPass = process.env.SMTP_PASS;
+  const smtpHost = process.env["SMTP_HOST"];
+  const smtpPort = process.env["SMTP_PORT"] ? parseInt(process.env["SMTP_PORT"], 10) : 587;
+  const smtpUser = process.env["SMTP_USER"];
+  const smtpPass = process.env["SMTP_PASS"];
 
   if (!smtpHost || !smtpUser || !smtpPass) {
     return null;
@@ -17,11 +19,12 @@ function createTransporter() {
     host: smtpHost,
     port: smtpPort,
     secure: smtpPort === 465,
-    auth: {
-      user: smtpUser,
-      pass: smtpPass,
-    },
+    auth: { user: smtpUser, pass: smtpPass },
   });
+}
+
+function checkBox(val: boolean) {
+  return val ? "✅ ยืนยันแล้ว" : "❌ ยังไม่ยืนยัน";
 }
 
 export async function sendAdminNotificationEmail(tenant: {
@@ -44,6 +47,11 @@ export async function sendAdminNotificationEmail(tenant: {
   idCardNumber: string;
   nationality: string;
   birthDate: string;
+  smoking: boolean;
+  consentPrivacy: boolean;
+  consentRentalAgreement: boolean;
+  consentRefundPolicy: boolean;
+  consentRules: boolean;
   createdAt: Date | string;
   idCardImagePath?: string | null;
   houseRegistrationImagePath?: string | null;
@@ -57,8 +65,8 @@ export async function sendAdminNotificationEmail(tenant: {
     return;
   }
 
-  const baseUrl = process.env.REPLIT_DOMAINS
-    ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}`
+  const baseUrl = process.env["REPLIT_DOMAINS"]
+    ? `https://${process.env["REPLIT_DOMAINS"].split(",")[0]}`
     : "http://localhost";
 
   const docLinks = [
@@ -70,30 +78,42 @@ export async function sendAdminNotificationEmail(tenant: {
   ].filter(Boolean).join(" | ");
 
   const html = `
-    <h2>[New Tenant Registration] Sirirak Apartment Songkhla</h2>
-    <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-family:sans-serif;">
-      <tr><td><b>วันที่ลงทะเบียน</b></td><td>${new Date(tenant.createdAt).toLocaleString("th-TH")}</td></tr>
-      <tr><td><b>ชื่อผู้เช่า</b></td><td>${tenant.prefix}${tenant.firstName} ${tenant.lastName}</td></tr>
-      <tr><td><b>เลขบัตรประชาชน/หนังสือเดินทาง</b></td><td>${tenant.idCardNumber}</td></tr>
-      <tr><td><b>สัญชาติ</b></td><td>${tenant.nationality}</td></tr>
-      <tr><td><b>วันเกิด</b></td><td>${tenant.birthDate}</td></tr>
-      <tr><td><b>เบอร์โทรศัพท์</b></td><td>${tenant.phone}</td></tr>
-      <tr><td><b>อีเมล</b></td><td>${tenant.email}</td></tr>
-      <tr><td><b>ที่อยู่</b></td><td>${tenant.addressHouseNumber} อ.${tenant.addressDistrict} จ.${tenant.addressProvince} ${tenant.addressCountry}</td></tr>
-      <tr><td><b>ผู้ติดต่อฉุกเฉิน</b></td><td>${tenant.emergencyContactName} (${tenant.emergencyContactRelation}) ${tenant.emergencyContactPhone}</td></tr>
-      <tr><td><b>อาคาร/ห้อง</b></td><td>${tenant.building} ห้อง ${tenant.roomNumber}</td></tr>
-      <tr><td><b>วันที่เข้าอยู่</b></td><td>${tenant.moveInDate}</td></tr>
-      <tr><td><b>ระยะเวลา</b></td><td>${tenant.rentalDuration}</td></tr>
-      <tr><td><b>เอกสารแนบ</b></td><td>${docLinks || "ไม่มี"}</td></tr>
-    </table>
-    <p>กรุณาเข้าสู่ระบบหลังบ้านเพื่อตรวจสอบและยืนยันการลงทะเบียน</p>
+    <div style="font-family:sans-serif;max-width:640px;margin:0 auto;">
+      <h2 style="color:#1d4ed8;">[ลงทะเบียนใหม่] ${BRAND}</h2>
+      <p style="color:#666;">${TAGLINE}</p>
+      <table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:14px;">
+        <tr style="background:#f0f4ff;"><td colspan="2"><b>📋 ข้อมูลส่วนตัว</b></td></tr>
+        <tr><td><b>วันที่ลงทะเบียน</b></td><td>${new Date(tenant.createdAt).toLocaleString("th-TH")}</td></tr>
+        <tr><td><b>ชื่อผู้เช่า</b></td><td>${tenant.prefix}${tenant.firstName} ${tenant.lastName}</td></tr>
+        <tr><td><b>เลขบัตรประชาชน/หนังสือเดินทาง</b></td><td>${tenant.idCardNumber}</td></tr>
+        <tr><td><b>สัญชาติ</b></td><td>${tenant.nationality}</td></tr>
+        <tr><td><b>วันเกิด</b></td><td>${tenant.birthDate}</td></tr>
+        <tr><td><b>เบอร์โทรศัพท์</b></td><td>${tenant.phone}</td></tr>
+        <tr><td><b>อีเมล</b></td><td>${tenant.email}</td></tr>
+        <tr><td><b>ที่อยู่</b></td><td>${tenant.addressHouseNumber} อ.${tenant.addressDistrict} จ.${tenant.addressProvince} ${tenant.addressCountry}</td></tr>
+        <tr><td><b>ผู้ติดต่อฉุกเฉิน</b></td><td>${tenant.emergencyContactName} (${tenant.emergencyContactRelation}) ${tenant.emergencyContactPhone}</td></tr>
+        <tr style="background:#f0f4ff;"><td colspan="2"><b>🏠 ข้อมูลการเช่า</b></td></tr>
+        <tr><td><b>อาคาร/ห้อง</b></td><td>${tenant.building} ห้อง ${tenant.roomNumber}</td></tr>
+        <tr><td><b>วันที่เข้าอยู่</b></td><td>${tenant.moveInDate}</td></tr>
+        <tr><td><b>ระยะเวลา</b></td><td>${tenant.rentalDuration}</td></tr>
+        <tr><td><b>สูบบุหรี่</b></td><td>${tenant.smoking ? "🚬 ใช่" : "✅ ไม่สูบบุหรี่"}</td></tr>
+        <tr style="background:#f0f4ff;"><td colspan="2"><b>✅ การยินยอม</b></td></tr>
+        <tr><td><b>ยินยอมเก็บข้อมูลส่วนบุคคล</b></td><td>${checkBox(tenant.consentPrivacy)}</td></tr>
+        <tr><td><b>ยอมรับข้อตกลงการเช่า</b></td><td>${checkBox(tenant.consentRentalAgreement)}</td></tr>
+        <tr><td><b>ยอมรับเงื่อนไขการคืนเงิน</b></td><td>${checkBox(tenant.consentRefundPolicy)}</td></tr>
+        <tr><td><b>ยอมรับกฎระเบียบหอพัก</b></td><td>${checkBox(tenant.consentRules)}</td></tr>
+        <tr style="background:#f0f4ff;"><td colspan="2"><b>📎 เอกสารแนบ</b></td></tr>
+        <tr><td colspan="2">${docLinks || "ไม่มีเอกสาร"}</td></tr>
+      </table>
+      <p style="margin-top:16px;">กรุณาเข้าสู่ระบบหลังบ้านเพื่อตรวจสอบและยืนยันการลงทะเบียน</p>
+    </div>
   `;
 
   try {
     await transporter.sendMail({
-      from: `"Sirirak Apartment Songkhla" <${process.env.SMTP_USER}>`,
+      from: `"${BRAND}" <${process.env["SMTP_USER"]}>`,
       to: ADMIN_EMAIL,
-      subject: "[New Tenant Registration] Sirirak Apartment Songkhla",
+      subject: `[ลงทะเบียนใหม่] ${tenant.prefix}${tenant.firstName} ${tenant.lastName} — ${BRAND}`,
       html,
     });
     logger.info({ to: ADMIN_EMAIL }, "Admin notification email sent");
@@ -119,35 +139,132 @@ export async function sendTenantConfirmationEmail(tenant: {
 
   const html = `
     <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
-      <h2 style="color:#1d4ed8;">Sirirak Apartment Songkhla</h2>
+      <h2 style="color:#1d4ed8;">${BRAND}</h2>
+      <p style="color:#555;">${TAGLINE}</p>
       <p>เรียน คุณ ${tenant.prefix}${tenant.firstName} ${tenant.lastName}</p>
-      <p>ทาง <strong>Sirirak Apartment Songkhla</strong> ได้รับข้อมูลการลงทะเบียนของท่านเรียบร้อยแล้ว</p>
+      <p>ทาง <strong>${BRAND}</strong> ได้รับข้อมูลการลงทะเบียนของท่านเรียบร้อยแล้ว</p>
       <div style="background:#f0f4ff;border-left:4px solid #1d4ed8;padding:16px;margin:16px 0;">
-        <p><b>อาคาร:</b> ${tenant.building}</p>
-        <p><b>หมายเลขห้อง:</b> ${tenant.roomNumber}</p>
-        <p><b>วันที่เข้าอยู่:</b> ${tenant.moveInDate}</p>
+        <p style="margin:4px 0;"><b>อาคาร:</b> ${tenant.building}</p>
+        <p style="margin:4px 0;"><b>หมายเลขห้อง:</b> ${tenant.roomNumber}</p>
+        <p style="margin:4px 0;"><b>วันที่เข้าอยู่:</b> ${tenant.moveInDate}</p>
       </div>
       <p>เจ้าหน้าที่จะตรวจสอบข้อมูล เอกสาร และสลิปการชำระเงินก่อนทำการยืนยันสิทธิ์เข้าพัก</p>
       <p><b>หากมีข้อสงสัย กรุณาติดต่อ:</b></p>
       <ul>
         <li>📞 093-5847570 (คุณเบส)</li>
         <li>📞 082-8253916 (คุณนพ)</li>
-        <li>Facebook: <a href="https://facebook.com/BBESTSUNANTHA">https://facebook.com/BBESTSUNANTHA</a></li>
-        <li>Email: <a href="mailto:sirirakapartment.songkhla@gmail.com">sirirakapartment.songkhla@gmail.com</a></li>
+        <li>Facebook: <a href="https://facebook.com/BBESTSUNANTHA">facebook.com/BBESTSUNANTHA</a></li>
+        <li>Email: <a href="mailto:${ADMIN_EMAIL}">${ADMIN_EMAIL}</a></li>
       </ul>
-      <p>ขอบคุณที่ใช้บริการ <strong>Sirirak Apartment Songkhla</strong></p>
+      <p>ขอบคุณที่ใช้บริการ <strong>${BRAND}</strong></p>
     </div>
   `;
 
   try {
     await transporter.sendMail({
-      from: `"Sirirak Apartment Songkhla" <${process.env.SMTP_USER}>`,
+      from: `"${BRAND}" <${process.env["SMTP_USER"]}>`,
       to: tenant.email,
-      subject: "ยืนยันการลงทะเบียนเข้าพัก Sirirak Apartment Songkhla",
+      subject: `ยืนยันการลงทะเบียนเข้าพัก ${BRAND}`,
       html,
     });
     logger.info({ to: tenant.email }, "Tenant confirmation email sent");
   } catch (err) {
     logger.error({ err }, "Failed to send tenant confirmation email");
+  }
+}
+
+export async function sendTenantApprovalEmail(tenant: {
+  prefix: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  building: string;
+  roomNumber: string;
+  moveInDate: string;
+}): Promise<void> {
+  const transporter = createTransporter();
+  if (!transporter) {
+    logger.warn("SMTP not configured — skipping approval email");
+    return;
+  }
+
+  const html = `
+    <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
+      <h2 style="color:#16a34a;">${BRAND}</h2>
+      <p style="color:#555;">${TAGLINE}</p>
+      <p>เรียน คุณ ${tenant.prefix}${tenant.firstName} ${tenant.lastName}</p>
+      <div style="background:#f0fdf4;border-left:4px solid #16a34a;padding:16px;margin:16px 0;border-radius:4px;">
+        <p style="margin:0 0 8px;font-size:16px;font-weight:bold;color:#16a34a;">✅ การลงทะเบียนได้รับการอนุมัติแล้ว</p>
+        <p style="margin:4px 0;"><b>อาคาร:</b> ${tenant.building}</p>
+        <p style="margin:4px 0;"><b>หมายเลขห้อง:</b> ${tenant.roomNumber}</p>
+        <p style="margin:4px 0;"><b>วันที่เข้าอยู่:</b> ${tenant.moveInDate}</p>
+      </div>
+      <p>ทางหอพักได้ตรวจสอบเอกสารและการชำระเงินเรียบร้อยแล้ว ยินดีต้อนรับเข้าสู่ <strong>${BRAND}</strong> ครับ/ค่ะ</p>
+      <p><b>หากมีข้อสงสัย กรุณาติดต่อ:</b></p>
+      <ul>
+        <li>📞 093-5847570 (คุณเบส)</li>
+        <li>📞 082-8253916 (คุณนพ)</li>
+        <li>Facebook: <a href="https://facebook.com/BBESTSUNANTHA">facebook.com/BBESTSUNANTHA</a></li>
+        <li>Email: <a href="mailto:${ADMIN_EMAIL}">${ADMIN_EMAIL}</a></li>
+      </ul>
+      <p>ขอบคุณที่เลือกใช้บริการ <strong>${BRAND}</strong></p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"${BRAND}" <${process.env["SMTP_USER"]}>`,
+      to: tenant.email,
+      subject: `✅ อนุมัติการเข้าพัก ${BRAND}`,
+      html,
+    });
+    logger.info({ to: tenant.email }, "Tenant approval email sent");
+  } catch (err) {
+    logger.error({ err }, "Failed to send tenant approval email");
+  }
+}
+
+export async function sendTenantRejectionEmail(tenant: {
+  prefix: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}): Promise<void> {
+  const transporter = createTransporter();
+  if (!transporter) {
+    logger.warn("SMTP not configured — skipping rejection email");
+    return;
+  }
+
+  const html = `
+    <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
+      <h2 style="color:#1d4ed8;">${BRAND}</h2>
+      <p style="color:#555;">${TAGLINE}</p>
+      <p>เรียน คุณ ${tenant.prefix}${tenant.firstName} ${tenant.lastName}</p>
+      <div style="background:#fef2f2;border-left:4px solid #dc2626;padding:16px;margin:16px 0;border-radius:4px;">
+        <p style="margin:0;font-size:15px;color:#dc2626;">❌ ขออภัย การลงทะเบียนของท่านยังไม่ผ่านการอนุมัติ</p>
+      </div>
+      <p>กรุณาติดต่อเจ้าหน้าที่เพื่อสอบถามรายละเอียดเพิ่มเติม</p>
+      <p><b>ติดต่อ:</b></p>
+      <ul>
+        <li>📞 093-5847570 (คุณเบส)</li>
+        <li>📞 082-8253916 (คุณนพ)</li>
+        <li>Facebook: <a href="https://facebook.com/BBESTSUNANTHA">facebook.com/BBESTSUNANTHA</a></li>
+        <li>Email: <a href="mailto:${ADMIN_EMAIL}">${ADMIN_EMAIL}</a></li>
+      </ul>
+      <p>ขอบคุณที่สนใจ <strong>${BRAND}</strong></p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"${BRAND}" <${process.env["SMTP_USER"]}>`,
+      to: tenant.email,
+      subject: `แจ้งผลการพิจารณาการลงทะเบียน ${BRAND}`,
+      html,
+    });
+    logger.info({ to: tenant.email }, "Tenant rejection email sent");
+  } catch (err) {
+    logger.error({ err }, "Failed to send tenant rejection email");
   }
 }

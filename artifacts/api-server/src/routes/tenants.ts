@@ -7,6 +7,8 @@ import {
   UpdateTenantStatusBody,
   ListTenantsQueryParams,
 } from "@workspace/api-zod";
+import { sendTenantApprovalEmail, sendTenantRejectionEmail } from "../lib/email";
+import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
 
@@ -149,6 +151,16 @@ router.patch("/tenants/:id/status", async (req, res): Promise<void> => {
     if (!tenant) {
       res.status(404).json({ error: "ไม่พบข้อมูลผู้เช่า" });
       return;
+    }
+
+    if (body.data.status === "confirmed") {
+      sendTenantApprovalEmail(tenant).catch((err) =>
+        logger.error({ err }, "Approval email failed"),
+      );
+    } else if (body.data.status === "rejected") {
+      sendTenantRejectionEmail(tenant).catch((err) =>
+        logger.error({ err }, "Rejection email failed"),
+      );
     }
 
     res.json(formatTenant(tenant));

@@ -52,6 +52,10 @@ type Tenant = {
   moveInDate: string;
   rentalDuration: string;
   smoking: boolean;
+  consentPrivacy: boolean;
+  consentRentalAgreement: boolean;
+  consentRefundPolicy: boolean;
+  consentRules: boolean;
   paymentStatus: string;
   idCardImagePath?: string | null;
   houseRegistrationImagePath?: string | null;
@@ -146,8 +150,14 @@ function TenantDetailModal({ tenant, onClose }: { tenant: Tenant | null; onClose
             <Row label="ห้อง" value={tenant.roomNumber} />
             <Row label="วันที่เข้าอยู่" value={tenant.moveInDate} />
             <Row label="ระยะเวลาเช่า" value={tenant.rentalDuration} />
-            <Row label="สูบบุหรี่" value={tenant.smoking ? "ใช่" : "ไม่ใช่"} />
+            <Row label="สูบบุหรี่" value={tenant.smoking ? "🚬 ใช่" : "✅ ไม่สูบบุหรี่"} />
             <Row label="สถานะ" value={<StatusBadge status={tenant.paymentStatus} />} />
+          </Section>
+          <Section title="การยินยอม">
+            <Row label="ยินยอมเก็บข้อมูลส่วนบุคคล" value={tenant.consentPrivacy ? "✅ ยินยอม" : "❌ ไม่ยินยอม"} />
+            <Row label="ยอมรับข้อตกลงการเช่า" value={tenant.consentRentalAgreement ? "✅ ยืนยัน" : "❌ ไม่ยืนยัน"} />
+            <Row label="ยอมรับเงื่อนไขการคืนเงิน" value={tenant.consentRefundPolicy ? "✅ ยืนยัน" : "❌ ไม่ยืนยัน"} />
+            <Row label="ยอมรับกฎระเบียบหอพัก" value={tenant.consentRules ? "✅ ยืนยัน" : "❌ ไม่ยืนยัน"} />
           </Section>
           <Section title="เอกสารแนบ">
             <div className="flex flex-wrap gap-3">

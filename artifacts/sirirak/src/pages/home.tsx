@@ -26,7 +26,8 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Phone, Mail, Facebook, CheckCircle2 } from "lucide-react";
+import { Phone, Mail, Facebook, CheckCircle2, Settings } from "lucide-react";
+import { Link } from "wouter";
 
 const tenantSchema = z.object({
   prefix: z.string().min(1, "กรุณาเลือกคำนำหน้า"),
@@ -208,18 +209,28 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="bg-primary text-primary-foreground py-8 px-4">
-        <div className="max-w-3xl mx-auto text-center space-y-2">
-          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight" data-testid="site-title">
-            Sirirak Apartment Songkhla
-          </h1>
-          <p className="text-primary-foreground/80 text-sm md:text-base">
-            ศิริรักษ์ สงขลา หอพักนักศึกษาราคาถูก
-          </p>
-          <p className="text-primary-foreground/70 text-xs md:text-sm pt-1">
-            ระบบลงทะเบียนผู้เช่าห้องพักออนไลน์
-          </p>
+      {/* Cover Header */}
+      <header className="relative overflow-hidden bg-slate-800">
+        <img
+          src="/cover.jpeg"
+          alt="Sirirak Apartment Songkhla"
+          className="w-full h-44 sm:h-56 md:h-72 object-cover object-center block"
+          data-testid="site-title"
+        />
+        <div className="absolute inset-0 bg-black/10" />
+        <div className="absolute top-3 right-3">
+          <Link href="/admin">
+            <button
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-white/80 hover:bg-white text-slate-700 shadow transition-colors backdrop-blur-sm"
+              data-testid="button-admin-link"
+            >
+              <Settings className="w-3.5 h-3.5" />
+              ผู้ดูแลระบบ
+            </button>
+          </Link>
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 bg-primary/90 text-primary-foreground py-2 px-4 text-center">
+          <p className="text-xs md:text-sm font-medium tracking-wide">ระบบลงทะเบียนผู้เช่าห้องพักออนไลน์</p>
         </div>
       </header>
 
@@ -920,7 +931,7 @@ export default function Home() {
         {/* Footer */}
         <footer className="mt-12 pt-8 border-t border-border text-center text-xs text-muted-foreground space-y-1">
           <p className="font-medium">Sirirak Apartment Songkhla</p>
-          <p>ศิริรักษ์ สงขลา หอพักนักศึกษาราคาถูก</p>
+          <p>ศิริรักษ์ สงขลา หอพักนักศึกษาราคาประหยัด</p>
           <p>sirirakapartment.songkhla@gmail.com</p>
         </footer>
       </main>
