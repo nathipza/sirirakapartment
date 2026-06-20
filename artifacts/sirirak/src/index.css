@@ -230,8 +230,10 @@
 
 @layer utilities {
   .bg-dots {
-    background-color: hsl(var(--background));
-    background-image: radial-gradient(circle, hsl(215 50% 88%) 1px, transparent 1px);
-    background-size: 28px 28px;
+    background-color: #fdf8f2;
+    background-image:
+      linear-gradient(hsl(33 30% 88% / 0.55) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(33 30% 88% / 0.55) 1px, transparent 1px);
+    background-size: 36px 36px;
   }
 }

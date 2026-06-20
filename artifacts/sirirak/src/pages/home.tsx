@@ -28,14 +28,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { CheckCircle2, Settings, BedDouble, Phone, Car } from "lucide-react";
 import { Link } from "wouter";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
 import { useLang } from "@/contexts/LanguageContext";
 
 // ── Translations ──────────────────────────────────────────────────────────────
@@ -243,7 +235,6 @@ function HomeNavBar() {
   });
   const { lang } = useLang();
   const tr = T[lang];
-  const [taxiOpen, setTaxiOpen] = useState(false);
   const taxiUrl = settings?.taxiUrl?.trim() ?? "";
   const taxiLabel = lang === "en"
     ? tr.nav_taxi_fallback
@@ -252,54 +243,34 @@ function HomeNavBar() {
   const goTaxi = () => {
     if (!taxiUrl) return;
     window.open(taxiUrl, "_blank", "noopener,noreferrer");
-    setTaxiOpen(false);
   };
 
   return (
-    <>
-      <nav className="bg-[#FF9900] text-white">
-        <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/25">
-          <Link href="/rooms">
-            <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors" data-testid="nav-rooms">
-              <BedDouble className="w-4 h-4 shrink-0" />
-              {tr.nav_rooms}
-            </button>
-          </Link>
-          <Link href="/contact">
-            <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors" data-testid="nav-contact">
-              <Phone className="w-4 h-4 shrink-0" />
-              {tr.nav_contact}
-            </button>
-          </Link>
-          <button
-            onClick={() => setTaxiOpen(true)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-            disabled={!taxiUrl}
-            data-testid="nav-taxi"
-          >
-            <Car className="w-4 h-4 shrink-0" />
-            {taxiLabel}
+    <nav className="bg-[#FF9900] text-white">
+      <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/25">
+        <Link href="/rooms">
+          <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors" data-testid="nav-rooms">
+            <BedDouble className="w-4 h-4 shrink-0" />
+            {tr.nav_rooms}
           </button>
-        </div>
-      </nav>
-
-      <Dialog open={taxiOpen} onOpenChange={setTaxiOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{tr.taxi_title}</DialogTitle>
-            <DialogDescription>{tr.taxi_desc}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2 sm:gap-2">
-            <Button variant="outline" onClick={() => setTaxiOpen(false)} data-testid="taxi-cancel">
-              {tr.taxi_cancel}
-            </Button>
-            <Button onClick={goTaxi} className="bg-[#FF9900] hover:bg-[#e88a00] text-white" data-testid="taxi-confirm">
-              {tr.taxi_go}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+        </Link>
+        <Link href="/contact">
+          <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors" data-testid="nav-contact">
+            <Phone className="w-4 h-4 shrink-0" />
+            {tr.nav_contact}
+          </button>
+        </Link>
+        <button
+          onClick={goTaxi}
+          className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          disabled={!taxiUrl}
+          data-testid="nav-taxi"
+        >
+          <Car className="w-4 h-4 shrink-0" />
+          {taxiLabel}
+        </button>
+      </div>
+    </nav>
   );
 }
 
