@@ -230,11 +230,18 @@
 
 @layer utilities {
   .bg-dots {
+    position: relative;
+    isolation: isolate;
+  }
+  .bg-dots::before {
+    content: '';
+    position: fixed;
+    inset: 0;
     background-image: url('/bg-interior.jpeg');
     background-size: cover;
-    background-position: center top;
+    background-position: center;
     background-repeat: no-repeat;
-    background-attachment: scroll;
-    background-color: #f8f6f3;
+    z-index: -1;
+    pointer-events: none;
   }
 }
