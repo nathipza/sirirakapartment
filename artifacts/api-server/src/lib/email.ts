@@ -27,6 +27,20 @@ function checkBox(val: boolean) {
   return val ? "✅ ยืนยันแล้ว" : "❌ ยังไม่ยืนยัน";
 }
 
+function getBaseUrl(): string {
+  return process.env["REPLIT_DOMAINS"]
+    ? `https://${process.env["REPLIT_DOMAINS"].split(",")[0]}`
+    : "http://localhost";
+}
+
+function coverImageHtml(baseUrl: string): string {
+  return `
+    <div style="margin-bottom:20px;text-align:center;">
+      <img src="${baseUrl}/cover.jpeg" alt="${BRAND}" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:0 auto;" />
+    </div>
+  `;
+}
+
 export async function sendAdminNotificationEmail(tenant: {
   firstName: string;
   lastName: string;
@@ -65,15 +79,13 @@ export async function sendAdminNotificationEmail(tenant: {
     return;
   }
 
-  const baseUrl = process.env["REPLIT_DOMAINS"]
-    ? `https://${process.env["REPLIT_DOMAINS"].split(",")[0]}`
-    : "http://localhost";
+  const baseUrl = getBaseUrl();
 
   const docLinks = [
     tenant.idCardImagePath ? `<a href="${baseUrl}/api/storage${tenant.idCardImagePath}">บัตรประชาชน</a>` : null,
     tenant.houseRegistrationImagePath ? `<a href="${baseUrl}/api/storage${tenant.houseRegistrationImagePath}">ทะเบียนบ้าน</a>` : null,
     tenant.passportImagePath ? `<a href="${baseUrl}/api/storage${tenant.passportImagePath}">หนังสือเดินทาง</a>` : null,
-    tenant.depositSlipPath ? `<a href="${baseUrl}/api/storage${tenant.depositSlipPath}">สลิปเงินมัดจำ</a>` : null,
+    tenant.depositSlipPath ? `<a href="${baseUrl}/api/storage${tenant.depositSlipPath}">สลิปการโอนเงิน</a>` : null,
     tenant.rentSlipPath ? `<a href="${baseUrl}/api/storage${tenant.rentSlipPath}">สลิปค่าเช่า</a>` : null,
   ].filter(Boolean).join(" | ");
 
@@ -137,8 +149,11 @@ export async function sendTenantConfirmationEmail(tenant: {
     return;
   }
 
+  const baseUrl = getBaseUrl();
+
   const html = `
     <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
+      ${coverImageHtml(baseUrl)}
       <h2 style="color:#1d4ed8;">${BRAND}</h2>
       <p style="color:#555;">${TAGLINE}</p>
       <p>เรียน คุณ ${tenant.prefix}${tenant.firstName} ${tenant.lastName}</p>
@@ -151,7 +166,7 @@ export async function sendTenantConfirmationEmail(tenant: {
       <p>เจ้าหน้าที่จะตรวจสอบข้อมูล เอกสาร และสลิปการชำระเงินก่อนทำการยืนยันสิทธิ์เข้าพัก</p>
       <p><b>หากมีข้อสงสัย กรุณาติดต่อ:</b></p>
       <ul>
-        <li>📞 093-5847570 (คุณเบส)</li>
+        <li>📞 093-7363396 (คุณเบส)</li>
         <li>📞 082-8253916 (คุณนพ)</li>
         <li>Email: <a href="mailto:${ADMIN_EMAIL}">${ADMIN_EMAIL}</a></li>
       </ul>
@@ -187,8 +202,11 @@ export async function sendTenantApprovalEmail(tenant: {
     return;
   }
 
+  const baseUrl = getBaseUrl();
+
   const html = `
     <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
+      ${coverImageHtml(baseUrl)}
       <h2 style="color:#16a34a;">${BRAND}</h2>
       <p style="color:#555;">${TAGLINE}</p>
       <p>เรียน คุณ ${tenant.prefix}${tenant.firstName} ${tenant.lastName}</p>
@@ -201,7 +219,7 @@ export async function sendTenantApprovalEmail(tenant: {
       <p>ทางหอพักได้ตรวจสอบเอกสารและการชำระเงินเรียบร้อยแล้ว ยินดีต้อนรับเข้าสู่ <strong>${BRAND}</strong> ครับ/ค่ะ</p>
       <p><b>หากมีข้อสงสัย กรุณาติดต่อ:</b></p>
       <ul>
-        <li>📞 093-5847570 (คุณเบส)</li>
+        <li>📞 093-7363396 (คุณเบส)</li>
         <li>📞 082-8253916 (คุณนพ)</li>
         <li>Email: <a href="mailto:${ADMIN_EMAIL}">${ADMIN_EMAIL}</a></li>
       </ul>
@@ -234,8 +252,11 @@ export async function sendTenantRejectionEmail(tenant: {
     return;
   }
 
+  const baseUrl = getBaseUrl();
+
   const html = `
     <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
+      ${coverImageHtml(baseUrl)}
       <h2 style="color:#1d4ed8;">${BRAND}</h2>
       <p style="color:#555;">${TAGLINE}</p>
       <p>เรียน คุณ ${tenant.prefix}${tenant.firstName} ${tenant.lastName}</p>
@@ -245,7 +266,7 @@ export async function sendTenantRejectionEmail(tenant: {
       <p>กรุณาติดต่อเจ้าหน้าที่เพื่อสอบถามรายละเอียดเพิ่มเติม</p>
       <p><b>ติดต่อ:</b></p>
       <ul>
-        <li>📞 093-5847570 (คุณเบส)</li>
+        <li>📞 093-7363396 (คุณเบส)</li>
         <li>📞 082-8253916 (คุณนพ)</li>
         <li>Email: <a href="mailto:${ADMIN_EMAIL}">${ADMIN_EMAIL}</a></li>
       </ul>

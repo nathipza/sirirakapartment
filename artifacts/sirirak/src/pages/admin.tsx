@@ -169,7 +169,7 @@ function TenantDetailModal({ tenant, onClose }: { tenant: Tenant | null; onClose
               <DocLink label="หนังสือเดินทาง" path={tenant.passportImagePath} />
               <DocLink label="ทะเบียนรถยนต์" path={tenant.carRegistrationImagePath} />
               <DocLink label="ทะเบียนรถจักรยานยนต์" path={tenant.motorcycleRegistrationImagePath} />
-              <DocLink label="สลิปมัดจำ" path={tenant.depositSlipPath} />
+              <DocLink label="สลิปการโอนเงิน" path={tenant.depositSlipPath} />
               <DocLink label="สลิปค่าเช่า" path={tenant.rentSlipPath} />
               {!tenant.idCardImagePath && !tenant.houseRegistrationImagePath && !tenant.passportImagePath &&
                 !tenant.depositSlipPath && !tenant.rentSlipPath && (

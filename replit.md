@@ -42,6 +42,7 @@ Thai-language monthly rental registration portal for Sirirak Apartment Songkhla.
 - Email notifications sent on new tenant registration (SMTP env vars required; no-ops if missing)
 - `paymentStatus` column drives tenant workflow: `pending` → `confirmed` | `rejected`
 - Admin page at `/admin` is unprotected (no auth); suitable for internal use only
+- Bilingual (Thai/English) toggle on all public pages (/, /rooms, /contact) via `LanguageProvider` in App.tsx; lang stored in `localStorage("sirirak_lang")`; translations defined inline per page using `const T = { th: {...}, en: {...} } as const`; lang context at `src/contexts/LanguageContext.tsx`
 
 ## Product
 
@@ -55,7 +56,7 @@ Thai-language monthly rental registration portal for Sirirak Apartment Songkhla.
 - No decorative images
 - Responsive design
 - Admin contact: sirirakapartment.songkhla@gmail.com
-- Phone: 093-5847570 (คุณเบส), 082-8253916 (คุณนพ)
+- Phone: 093-7363396 (คุณเบส), 082-8253916 (คุณนพ)
 
 ## Gotchas
 

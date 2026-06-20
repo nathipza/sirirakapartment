@@ -36,14 +36,218 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { useLang } from "@/contexts/LanguageContext";
 
+// ── Translations ──────────────────────────────────────────────────────────────
+const T = {
+  th: {
+    nav_rooms: "ดูตัวอย่างห้องพัก",
+    nav_contact: "ติดต่อผู้ดูแลที่พัก",
+    nav_taxi_fallback: "เรียกแท็กซี่บริการผู้พักอาศัย",
+    taxi_title: "กำลังออกจากเว็บไซต์",
+    taxi_desc: "คุณกำลังจะไปยังเว็บไซต์ของพาร์ตเนอร์ภายนอก ต้องการดำเนินการต่อหรือไม่?",
+    taxi_cancel: "ยกเลิก",
+    taxi_go: "ไปยังเว็บไซต์พาร์ตเนอร์",
+    header_sub: "ระบบลงทะเบียนผู้เช่าห้องพักออนไลน์",
+    admin: "ผู้ดูแลระบบ",
+    lang_switch: "EN",
+    form_intro: "กรุณากรอกข้อมูลให้ครบถ้วนเพื่อความสะดวกในการเข้าพักและการทำสัญญาเช่าห้องพัก",
+    form_required: "ช่องที่มีเครื่องหมาย * จำเป็นต้องกรอก",
+    sec1: "หมวดที่ 1 ข้อมูลส่วนตัวผู้เช่า",
+    sec2: "หมวดที่ 2 ข้อมูลการติดต่อ",
+    sec3: "หมวดที่ 3 ที่อยู่ปัจจุบัน",
+    sec4: "หมวดที่ 4 ผู้ติดต่อฉุกเฉิน",
+    sec5: "หมวดที่ 5 ข้อมูลการเช่าห้องพัก",
+    sec6: "หมวดที่ 6 การชำระเงิน",
+    sec_consent: "การยินยอมทางกฎหมาย",
+    prefix: "คำนำหน้า",
+    prefix_ph: "เลือก",
+    p_mr: "นาย",
+    p_mrs: "นาง",
+    p_miss: "นางสาว",
+    p_other: "อื่นๆ",
+    first_name: "ชื่อจริง",
+    last_name: "นามสกุล",
+    id_num: "เลขบัตรประชาชน หรือเลขหนังสือเดินทาง",
+    id_num_ph: "เลขบัตรประชาชน / หนังสือเดินทาง",
+    birth: "วันเดือนปีเกิด",
+    age: "อายุ (คำนวณอัตโนมัติ)",
+    age_unit: "ปี",
+    nat: "สัญชาติ",
+    upload_docs: "อัปโหลดเอกสาร",
+    id_img: "รูปบัตรประชาชน",
+    id_img_upload: "อัปโหลดรูปบัตรประชาชน",
+    house_img: "รูปสำเนาทะเบียนบ้าน",
+    house_img_upload: "อัปโหลดสำเนาทะเบียนบ้าน",
+    passport_img: "รูปหนังสือเดินทาง (เฉพาะชาวต่างชาติ)",
+    passport_img_upload: "อัปโหลดหนังสือเดินทาง",
+    phone: "เบอร์โทรศัพท์",
+    email: "อีเมล",
+    line: "LINE ID (ไม่บังคับ)",
+    wa: "WhatsApp (ไม่บังคับ)",
+    addr_no: "บ้านเลขที่",
+    moo: "หมู่",
+    soi: "ซอย",
+    road: "ถนน",
+    subdistrict: "ตำบล",
+    district: "อำเภอ",
+    province: "จังหวัด",
+    postal: "รหัสไปรษณีย์",
+    country: "ประเทศ",
+    emg_name: "ชื่อ-นามสกุล",
+    emg_rel: "ความสัมพันธ์",
+    emg_rel_ph: "เช่น บิดา, มารดา, พี่, น้อง",
+    emg_phone: "เบอร์โทรศัพท์",
+    building: "เลือกอาคาร",
+    building_ph: "เลือกอาคาร",
+    room: "เลือกหมายเลขห้อง",
+    room_ph: "เลือกห้อง",
+    room_prefix: "ห้อง",
+    move_in: "วันที่ต้องการเข้าอยู่",
+    duration: "ระยะเวลาการเช่า",
+    duration_ph: "เลือกระยะเวลา",
+    smoking: "สูบบุหรี่หรือไม่",
+    smoke_yes: "ใช่",
+    smoke_no: "ไม่ใช่",
+    upload_extra: "อัปโหลดเพิ่มเติม (ถ้ามี)",
+    car: "รูปทะเบียนรถยนต์",
+    car_upload: "อัปโหลดทะเบียนรถยนต์",
+    moto: "รูปทะเบียนรถจักรยานยนต์",
+    moto_upload: "อัปโหลดทะเบียนรถจักรยานยนต์",
+    deposit: "สลิปการโอนเงิน",
+    deposit_upload: "อัปโหลดสลิปการโอนเงิน",
+    c_privacy: "ยินยอมให้ Sirirak Apartment Songkhla เก็บ รวบรวม และใช้ข้อมูลส่วนบุคคล",
+    c_rental: "ยอมรับข้อตกลงการเช่าห้องพัก",
+    c_refund: "ยอมรับเงื่อนไขการคืนเงินประกัน",
+    c_rules: "ยอมรับกฎระเบียบของหอพัก",
+    submit: "ลงทะเบียนเข้าพัก",
+    submitting: "กำลังส่งข้อมูล...",
+    err_default: "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
+    success_title: "ลงทะเบียนสำเร็จ",
+    success_msg: "ทาง Sirirak Apartment Songkhla ได้รับข้อมูลการลงทะเบียนของท่านเรียบร้อยแล้ว เจ้าหน้าที่จะตรวจสอบข้อมูล เอกสาร และสลิปการชำระเงินก่อนทำการยืนยันสิทธิ์เข้าพัก",
+    success_contact: "หากมีข้อสงสัย กรุณาติดต่อ",
+    reg_again: "ลงทะเบียนใหม่",
+    loc_title: "📍 ที่ตั้งหอพัก",
+    loc1: "17 หอพักศิริรักษ์ 5 ถนนราษฎร์อุทิศ 1",
+    loc2: "ตำบลบ่อยาง อำเภอเมืองสงขลา สงขลา 90000",
+    maps: "เปิดใน Google Maps →",
+    tagline: "ศิริรักษ์ สงขลา หอพักนักศึกษาราคาประหยัด",
+    partners: "พาร์ตเนอร์ของเรา",
+    partners_sub: "บริการที่แนะนำสำหรับผู้พักอาศัย",
+    visit: "เยี่ยมชม →",
+  },
+  en: {
+    nav_rooms: "View Rooms",
+    nav_contact: "Contact Manager",
+    nav_taxi_fallback: "Resident Taxi Service",
+    taxi_title: "Opening External Link",
+    taxi_desc: "You are about to open a partner website in a new tab. Do you want to continue?",
+    taxi_cancel: "Cancel",
+    taxi_go: "Go to Partner Site",
+    header_sub: "Online Tenant Registration System",
+    admin: "Admin",
+    lang_switch: "ไทย",
+    form_intro: "Please fill in all required information for your room rental registration.",
+    form_required: "Fields marked with * are required.",
+    sec1: "Section 1: Personal Information",
+    sec2: "Section 2: Contact Information",
+    sec3: "Section 3: Current Address",
+    sec4: "Section 4: Emergency Contact",
+    sec5: "Section 5: Room Rental Details",
+    sec6: "Section 6: Payment",
+    sec_consent: "Legal Consents",
+    prefix: "Title",
+    prefix_ph: "Select",
+    p_mr: "Mr.",
+    p_mrs: "Mrs.",
+    p_miss: "Miss",
+    p_other: "Other",
+    first_name: "First Name",
+    last_name: "Last Name",
+    id_num: "ID Card / Passport Number",
+    id_num_ph: "ID Card / Passport Number",
+    birth: "Date of Birth",
+    age: "Age (Auto-calculated)",
+    age_unit: "yrs",
+    nat: "Nationality",
+    upload_docs: "Upload Documents",
+    id_img: "ID Card Photo",
+    id_img_upload: "Upload ID Card Photo",
+    house_img: "House Registration Copy",
+    house_img_upload: "Upload House Registration",
+    passport_img: "Passport Photo (Foreigners Only)",
+    passport_img_upload: "Upload Passport",
+    phone: "Phone Number",
+    email: "Email",
+    line: "LINE ID (Optional)",
+    wa: "WhatsApp (Optional)",
+    addr_no: "House/Building No.",
+    moo: "Moo",
+    soi: "Soi / Lane",
+    road: "Road",
+    subdistrict: "Subdistrict",
+    district: "District",
+    province: "Province",
+    postal: "Postal Code",
+    country: "Country",
+    emg_name: "Full Name",
+    emg_rel: "Relationship",
+    emg_rel_ph: "e.g. Father, Mother, Sibling",
+    emg_phone: "Phone Number",
+    building: "Select Building",
+    building_ph: "Select Building",
+    room: "Select Room Number",
+    room_ph: "Select Room",
+    room_prefix: "Room",
+    move_in: "Desired Move-in Date",
+    duration: "Rental Duration",
+    duration_ph: "Select Duration",
+    smoking: "Do you smoke?",
+    smoke_yes: "Yes",
+    smoke_no: "No",
+    upload_extra: "Additional Documents (if any)",
+    car: "Car Registration",
+    car_upload: "Upload Car Registration",
+    moto: "Motorcycle Registration",
+    moto_upload: "Upload Motorcycle Registration",
+    deposit: "Transfer Slip",
+    deposit_upload: "Upload Transfer Slip",
+    c_privacy: "I consent to Sirirak Apartment Songkhla collecting and using my personal data",
+    c_rental: "I accept the room rental agreement",
+    c_refund: "I accept the deposit refund policy",
+    c_rules: "I accept the dormitory rules and regulations",
+    submit: "Submit Registration",
+    submitting: "Submitting...",
+    err_default: "An error occurred. Please try again.",
+    success_title: "Registration Successful",
+    success_msg: "Sirirak Apartment Songkhla has received your registration. Our staff will review your information, documents, and payment slip before confirming your tenancy.",
+    success_contact: "For inquiries, please contact",
+    reg_again: "Register Again",
+    loc_title: "📍 Our Location",
+    loc1: "17 Sirirak 5, Ratsuthit 1 Rd.",
+    loc2: "Bo Yang, Mueang Songkhla, Songkhla 90000",
+    maps: "Open in Google Maps →",
+    tagline: "Affordable Student Accommodation in Songkhla",
+    partners: "Our Partners",
+    partners_sub: "Recommended services for residents",
+    visit: "Visit →",
+  },
+} as const;
+
+type Lang = keyof typeof T;
+
+// ── Nav bar ───────────────────────────────────────────────────────────────────
 function HomeNavBar() {
   const { data: settings } = useGetSettings({
     query: { queryKey: getGetSettingsQueryKey() },
   });
+  const { lang } = useLang();
+  const tr = T[lang];
   const [taxiOpen, setTaxiOpen] = useState(false);
   const taxiUrl = settings?.taxiUrl?.trim() ?? "";
-  const taxiLabel = settings?.taxiLabel?.trim() || "เรียกแท็กซี่บริการผู้พักอาศัย";
+  const taxiLabel = lang === "en"
+    ? tr.nav_taxi_fallback
+    : (settings?.taxiLabel?.trim() || tr.nav_taxi_fallback);
 
   const goTaxi = () => {
     if (!taxiUrl) return;
@@ -58,13 +262,13 @@ function HomeNavBar() {
           <Link href="/rooms">
             <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors" data-testid="nav-rooms">
               <BedDouble className="w-4 h-4 shrink-0" />
-              ดูตัวอย่างห้องพัก
+              {tr.nav_rooms}
             </button>
           </Link>
           <Link href="/contact">
             <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors" data-testid="nav-contact">
               <Phone className="w-4 h-4 shrink-0" />
-              ติดต่อผู้ดูแลที่พัก
+              {tr.nav_contact}
             </button>
           </Link>
           <button
@@ -82,17 +286,15 @@ function HomeNavBar() {
       <Dialog open={taxiOpen} onOpenChange={setTaxiOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>กำลังออกจากเว็บไซต์</DialogTitle>
-            <DialogDescription>
-              คุณกำลังจะไปยังเว็บไซต์ของพาร์ตเนอร์ภายนอก ต้องการดำเนินการต่อหรือไม่?
-            </DialogDescription>
+            <DialogTitle>{tr.taxi_title}</DialogTitle>
+            <DialogDescription>{tr.taxi_desc}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-2">
             <Button variant="outline" onClick={() => setTaxiOpen(false)} data-testid="taxi-cancel">
-              ยกเลิก
+              {tr.taxi_cancel}
             </Button>
             <Button onClick={goTaxi} className="bg-[#FF9900] hover:bg-[#e88a00] text-white" data-testid="taxi-confirm">
-              ไปยังเว็บไซต์พาร์ตเนอร์
+              {tr.taxi_go}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -101,6 +303,7 @@ function HomeNavBar() {
   );
 }
 
+// ── Schema ─────────────────────────────────────────────────────────────────────
 const tenantSchema = z.object({
   prefix: z.string().min(1, "กรุณาเลือกคำนำหน้า"),
   firstName: z.string().min(1, "กรุณากรอกชื่อจริง"),
@@ -156,12 +359,17 @@ function calculateAge(birthDate: string): number {
 
 const BUILDINGS = ["อาคาร A", "อาคาร B", "อาคาร C"];
 const ROOMS = Array.from({ length: 10 }, (_, i) => `${i + 101}`);
-const DURATIONS = ["1 เดือน", "3 เดือน", "6 เดือน", "12 เดือน"];
+const DURATIONS_TH = ["1 เดือน", "3 เดือน", "6 เดือน", "12 เดือน"];
+const DURATIONS_EN = ["1 Month", "3 Months", "6 Months", "12 Months"];
 
+// ── Main page ─────────────────────────────────────────────────────────────────
 export default function Home() {
   const [submitted, setSubmitted] = useState(false);
   const queryClient = useQueryClient();
   const createTenant = useCreateTenant();
+  const { lang, toggleLang } = useLang();
+  const tr = T[lang];
+
   const { data: siteSettings } = useGetSettings({
     query: { queryKey: getGetSettingsQueryKey() },
   });
@@ -253,18 +461,16 @@ export default function Home() {
     );
   };
 
+  // ── Success screen ──────────────────────────────────────────────────────────
   if (submitted) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="max-w-lg w-full text-center space-y-6 py-16">
           <CheckCircle2 className="w-20 h-20 text-primary mx-auto" />
-          <h2 className="text-2xl font-semibold text-foreground">ลงทะเบียนสำเร็จ</h2>
-          <p className="text-muted-foreground leading-relaxed">
-            ทาง Sirirak Apartment Songkhla ได้รับข้อมูลการลงทะเบียนของท่านเรียบร้อยแล้ว
-            เจ้าหน้าที่จะตรวจสอบข้อมูล เอกสาร และสลิปการชำระเงินก่อนทำการยืนยันสิทธิ์เข้าพัก
-          </p>
+          <h2 className="text-2xl font-semibold text-foreground">{tr.success_title}</h2>
+          <p className="text-muted-foreground leading-relaxed">{tr.success_msg}</p>
           <div className="bg-secondary rounded-lg p-6 text-left space-y-3">
-            <p className="font-medium text-foreground">หากมีข้อสงสัย กรุณาติดต่อ</p>
+            <p className="font-medium text-foreground">{tr.success_contact}</p>
             <div className="space-y-2 text-sm text-muted-foreground">
               {successPhones.map((phone, i) => (
                 <p key={i}>📞 {phone}</p>
@@ -279,13 +485,14 @@ export default function Home() {
               form.reset();
             }}
           >
-            ลงทะเบียนใหม่
+            {tr.reg_again}
           </Button>
         </div>
       </div>
     );
   }
 
+  // ── Form ────────────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-dots">
       {/* Cover Header */}
@@ -297,6 +504,17 @@ export default function Home() {
           data-testid="site-title"
         />
         <div className="absolute inset-0 bg-black/10" />
+        {/* Language toggle - top left */}
+        <div className="absolute top-3 left-3">
+          <button
+            onClick={toggleLang}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold bg-white/80 hover:bg-white text-slate-700 shadow transition-colors backdrop-blur-sm"
+            data-testid="button-lang-toggle"
+          >
+            {tr.lang_switch}
+          </button>
+        </div>
+        {/* Admin link - top right */}
         <div className="absolute top-3 right-3">
           <Link href="/admin">
             <button
@@ -304,12 +522,12 @@ export default function Home() {
               data-testid="button-admin-link"
             >
               <Settings className="w-3.5 h-3.5" />
-              ผู้ดูแลระบบ
+              {tr.admin}
             </button>
           </Link>
         </div>
         <div className="absolute bottom-0 left-0 right-0 bg-primary/90 text-primary-foreground py-2 px-4 text-center">
-          <p className="text-xs md:text-sm font-medium tracking-wide">ระบบลงทะเบียนผู้เช่าห้องพักออนไลน์</p>
+          <p className="text-xs md:text-sm font-medium tracking-wide">{tr.header_sub}</p>
         </div>
       </header>
 
@@ -320,8 +538,16 @@ export default function Home() {
       <main className="max-w-3xl mx-auto px-4 py-8">
         <div className="bg-card rounded-lg border border-card-border p-4 mb-6">
           <p className="text-sm text-muted-foreground leading-relaxed">
-            กรุณากรอกข้อมูลให้ครบถ้วนเพื่อความสะดวกในการเข้าพักและการทำสัญญาเช่าห้องพัก
-            ช่องที่มีเครื่องหมาย <span className="text-destructive font-medium">*</span> จำเป็นต้องกรอก
+            {tr.form_intro}{" "}
+            {tr.form_required.includes("*") ? (
+              <>
+                {tr.form_required.split("*")[0]}
+                <span className="text-destructive font-medium">*</span>
+                {tr.form_required.split("*")[1]}
+              </>
+            ) : (
+              tr.form_required
+            )}
           </p>
         </div>
 
@@ -331,7 +557,7 @@ export default function Home() {
             {/* Section 1 */}
             <section className="space-y-5">
               <div className="border-b border-border pb-2">
-                <h2 className="text-base font-semibold text-foreground">หมวดที่ 1 ข้อมูลส่วนตัวผู้เช่า</h2>
+                <h2 className="text-base font-semibold text-foreground">{tr.sec1}</h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -340,18 +566,18 @@ export default function Home() {
                   name="prefix"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>คำนำหน้า <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.prefix} <span className="text-destructive">*</span></FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-prefix">
-                            <SelectValue placeholder="เลือก" />
+                            <SelectValue placeholder={tr.prefix_ph} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="นาย">นาย</SelectItem>
-                          <SelectItem value="นาง">นาง</SelectItem>
-                          <SelectItem value="นางสาว">นางสาว</SelectItem>
-                          <SelectItem value="อื่นๆ">อื่นๆ</SelectItem>
+                          <SelectItem value="นาย">{tr.p_mr}</SelectItem>
+                          <SelectItem value="นาง">{tr.p_mrs}</SelectItem>
+                          <SelectItem value="นางสาว">{tr.p_miss}</SelectItem>
+                          <SelectItem value="อื่นๆ">{tr.p_other}</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -363,9 +589,9 @@ export default function Home() {
                   name="firstName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>ชื่อจริง <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.first_name} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="ชื่อจริง" {...field} data-testid="input-firstName" />
+                        <Input placeholder={tr.first_name} {...field} data-testid="input-firstName" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -376,9 +602,9 @@ export default function Home() {
                   name="lastName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>นามสกุล <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.last_name} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="นามสกุล" {...field} data-testid="input-lastName" />
+                        <Input placeholder={tr.last_name} {...field} data-testid="input-lastName" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -391,9 +617,9 @@ export default function Home() {
                 name="idCardNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>เลขบัตรประชาชน หรือเลขหนังสือเดินทาง <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>{tr.id_num} <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <Input placeholder="เลขบัตรประชาชน / หนังสือเดินทาง" {...field} data-testid="input-idCardNumber" />
+                      <Input placeholder={tr.id_num_ph} {...field} data-testid="input-idCardNumber" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -406,7 +632,7 @@ export default function Home() {
                   name="birthDate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>วันเดือนปีเกิด <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.birth} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <Input type="date" {...field} data-testid="input-birthDate" />
                       </FormControl>
@@ -415,9 +641,9 @@ export default function Home() {
                   )}
                 />
                 <div className="space-y-2">
-                  <Label>อายุ (คำนวณอัตโนมัติ)</Label>
+                  <Label>{tr.age}</Label>
                   <Input
-                    value={birthDate ? `${age} ปี` : ""}
+                    value={birthDate ? `${age} ${tr.age_unit}` : ""}
                     readOnly
                     disabled
                     className="bg-muted"
@@ -429,9 +655,9 @@ export default function Home() {
                   name="nationality"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>สัญชาติ <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.nat} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="สัญชาติ" {...field} data-testid="input-nationality" />
+                        <Input placeholder={tr.nat} {...field} data-testid="input-nationality" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -440,16 +666,16 @@ export default function Home() {
               </div>
 
               <div className="space-y-3">
-                <p className="text-sm font-medium text-foreground">อัปโหลดเอกสาร</p>
+                <p className="text-sm font-medium text-foreground">{tr.upload_docs}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="idCardImagePath"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>รูปบัตรประชาชน</FormLabel>
+                        <FormLabel>{tr.id_img}</FormLabel>
                         <FileUpload
-                          label="อัปโหลดรูปบัตรประชาชน"
+                          label={tr.id_img_upload}
                           value={field.value}
                           onUploadSuccess={(path) => field.onChange(path)}
                           onRemove={() => field.onChange(null)}
@@ -463,9 +689,9 @@ export default function Home() {
                     name="houseRegistrationImagePath"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>รูปสำเนาทะเบียนบ้าน</FormLabel>
+                        <FormLabel>{tr.house_img}</FormLabel>
                         <FileUpload
-                          label="อัปโหลดสำเนาทะเบียนบ้าน"
+                          label={tr.house_img_upload}
                           value={field.value}
                           onUploadSuccess={(path) => field.onChange(path)}
                           onRemove={() => field.onChange(null)}
@@ -479,9 +705,9 @@ export default function Home() {
                     name="passportImagePath"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>รูปหนังสือเดินทาง (เฉพาะชาวต่างชาติ)</FormLabel>
+                        <FormLabel>{tr.passport_img}</FormLabel>
                         <FileUpload
-                          label="อัปโหลดหนังสือเดินทาง"
+                          label={tr.passport_img_upload}
                           value={field.value}
                           onUploadSuccess={(path) => field.onChange(path)}
                           onRemove={() => field.onChange(null)}
@@ -497,7 +723,7 @@ export default function Home() {
             {/* Section 2 */}
             <section className="space-y-5">
               <div className="border-b border-border pb-2">
-                <h2 className="text-base font-semibold text-foreground">หมวดที่ 2 ข้อมูลการติดต่อ</h2>
+                <h2 className="text-base font-semibold text-foreground">{tr.sec2}</h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
@@ -505,7 +731,7 @@ export default function Home() {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>เบอร์โทรศัพท์ <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.phone} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <Input type="tel" placeholder="0xx-xxx-xxxx" {...field} data-testid="input-phone" />
                       </FormControl>
@@ -518,7 +744,7 @@ export default function Home() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>อีเมล <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.email} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <Input type="email" placeholder="example@email.com" {...field} data-testid="input-email" />
                       </FormControl>
@@ -531,7 +757,7 @@ export default function Home() {
                   name="lineId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>LINE ID (ไม่บังคับ)</FormLabel>
+                      <FormLabel>{tr.line}</FormLabel>
                       <FormControl>
                         <Input placeholder="LINE ID" {...field} data-testid="input-lineId" />
                       </FormControl>
@@ -544,7 +770,7 @@ export default function Home() {
                   name="whatsapp"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>WhatsApp (ไม่บังคับ)</FormLabel>
+                      <FormLabel>{tr.wa}</FormLabel>
                       <FormControl>
                         <Input placeholder="WhatsApp" {...field} data-testid="input-whatsapp" />
                       </FormControl>
@@ -558,7 +784,7 @@ export default function Home() {
             {/* Section 3 */}
             <section className="space-y-5">
               <div className="border-b border-border pb-2">
-                <h2 className="text-base font-semibold text-foreground">หมวดที่ 3 ที่อยู่ปัจจุบัน</h2>
+                <h2 className="text-base font-semibold text-foreground">{tr.sec3}</h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
@@ -566,9 +792,9 @@ export default function Home() {
                   name="addressHouseNumber"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>บ้านเลขที่ <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.addr_no} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="บ้านเลขที่" {...field} data-testid="input-addressHouseNumber" />
+                        <Input placeholder={tr.addr_no} {...field} data-testid="input-addressHouseNumber" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -579,9 +805,9 @@ export default function Home() {
                   name="addressMoo"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>หมู่</FormLabel>
+                      <FormLabel>{tr.moo}</FormLabel>
                       <FormControl>
-                        <Input placeholder="หมู่" {...field} data-testid="input-addressMoo" />
+                        <Input placeholder={tr.moo} {...field} data-testid="input-addressMoo" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -592,9 +818,9 @@ export default function Home() {
                   name="addressSoi"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>ซอย</FormLabel>
+                      <FormLabel>{tr.soi}</FormLabel>
                       <FormControl>
-                        <Input placeholder="ซอย" {...field} data-testid="input-addressSoi" />
+                        <Input placeholder={tr.soi} {...field} data-testid="input-addressSoi" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -605,9 +831,9 @@ export default function Home() {
                   name="addressRoad"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>ถนน</FormLabel>
+                      <FormLabel>{tr.road}</FormLabel>
                       <FormControl>
-                        <Input placeholder="ถนน" {...field} data-testid="input-addressRoad" />
+                        <Input placeholder={tr.road} {...field} data-testid="input-addressRoad" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -618,9 +844,9 @@ export default function Home() {
                   name="addressSubdistrict"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>ตำบล</FormLabel>
+                      <FormLabel>{tr.subdistrict}</FormLabel>
                       <FormControl>
-                        <Input placeholder="ตำบล" {...field} data-testid="input-addressSubdistrict" />
+                        <Input placeholder={tr.subdistrict} {...field} data-testid="input-addressSubdistrict" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -631,9 +857,9 @@ export default function Home() {
                   name="addressDistrict"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>อำเภอ <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.district} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="อำเภอ" {...field} data-testid="input-addressDistrict" />
+                        <Input placeholder={tr.district} {...field} data-testid="input-addressDistrict" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -644,9 +870,9 @@ export default function Home() {
                   name="addressProvince"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>จังหวัด <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.province} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="จังหวัด" {...field} data-testid="input-addressProvince" />
+                        <Input placeholder={tr.province} {...field} data-testid="input-addressProvince" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -657,9 +883,9 @@ export default function Home() {
                   name="addressPostalCode"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>รหัสไปรษณีย์</FormLabel>
+                      <FormLabel>{tr.postal}</FormLabel>
                       <FormControl>
-                        <Input placeholder="รหัสไปรษณีย์" {...field} data-testid="input-addressPostalCode" />
+                        <Input placeholder={tr.postal} {...field} data-testid="input-addressPostalCode" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -670,9 +896,9 @@ export default function Home() {
                   name="addressCountry"
                   render={({ field }) => (
                     <FormItem className="sm:col-span-2">
-                      <FormLabel>ประเทศ <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.country} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="ประเทศ" {...field} data-testid="input-addressCountry" />
+                        <Input placeholder={tr.country} {...field} data-testid="input-addressCountry" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -684,7 +910,7 @@ export default function Home() {
             {/* Section 4 */}
             <section className="space-y-5">
               <div className="border-b border-border pb-2">
-                <h2 className="text-base font-semibold text-foreground">หมวดที่ 4 ผู้ติดต่อฉุกเฉิน</h2>
+                <h2 className="text-base font-semibold text-foreground">{tr.sec4}</h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
@@ -692,9 +918,9 @@ export default function Home() {
                   name="emergencyContactName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>ชื่อ-นามสกุล <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.emg_name} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="ชื่อ-นามสกุล" {...field} data-testid="input-emergencyContactName" />
+                        <Input placeholder={tr.emg_name} {...field} data-testid="input-emergencyContactName" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -705,9 +931,9 @@ export default function Home() {
                   name="emergencyContactRelation"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>ความสัมพันธ์ <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.emg_rel} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="เช่น บิดา, มารดา, พี่, น้อง" {...field} data-testid="input-emergencyContactRelation" />
+                        <Input placeholder={tr.emg_rel_ph} {...field} data-testid="input-emergencyContactRelation" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -718,7 +944,7 @@ export default function Home() {
                   name="emergencyContactPhone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>เบอร์โทรศัพท์ <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.emg_phone} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <Input type="tel" placeholder="0xx-xxx-xxxx" {...field} data-testid="input-emergencyContactPhone" />
                       </FormControl>
@@ -732,7 +958,7 @@ export default function Home() {
             {/* Section 5 */}
             <section className="space-y-5">
               <div className="border-b border-border pb-2">
-                <h2 className="text-base font-semibold text-foreground">หมวดที่ 5 ข้อมูลการเช่าห้องพัก</h2>
+                <h2 className="text-base font-semibold text-foreground">{tr.sec5}</h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
@@ -740,16 +966,18 @@ export default function Home() {
                   name="building"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>เลือกอาคาร <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.building} <span className="text-destructive">*</span></FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-building">
-                            <SelectValue placeholder="เลือกอาคาร" />
+                            <SelectValue placeholder={tr.building_ph} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {BUILDINGS.map((b) => (
-                            <SelectItem key={b} value={b}>{b}</SelectItem>
+                          {BUILDINGS.map((b, i) => (
+                            <SelectItem key={b} value={b}>
+                              {lang === "en" ? `Building ${["A", "B", "C"][i]}` : b}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -762,16 +990,16 @@ export default function Home() {
                   name="roomNumber"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>เลือกหมายเลขห้อง <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.room} <span className="text-destructive">*</span></FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-roomNumber">
-                            <SelectValue placeholder="เลือกห้อง" />
+                            <SelectValue placeholder={tr.room_ph} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                           {ROOMS.map((r) => (
-                            <SelectItem key={r} value={r}>ห้อง {r}</SelectItem>
+                            <SelectItem key={r} value={r}>{tr.room_prefix} {r}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -784,7 +1012,7 @@ export default function Home() {
                   name="moveInDate"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>วันที่ต้องการเข้าอยู่ <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.move_in} <span className="text-destructive">*</span></FormLabel>
                       <FormControl>
                         <Input type="date" {...field} data-testid="input-moveInDate" />
                       </FormControl>
@@ -797,16 +1025,18 @@ export default function Home() {
                   name="rentalDuration"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>ระยะเวลาการเช่า <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.duration} <span className="text-destructive">*</span></FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-rentalDuration">
-                            <SelectValue placeholder="เลือกระยะเวลา" />
+                            <SelectValue placeholder={tr.duration_ph} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {DURATIONS.map((d) => (
-                            <SelectItem key={d} value={d}>{d}</SelectItem>
+                          {DURATIONS_TH.map((d, i) => (
+                            <SelectItem key={d} value={d}>
+                              {lang === "en" ? DURATIONS_EN[i] : d}
+                            </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
@@ -821,7 +1051,7 @@ export default function Home() {
                 name="smoking"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>สูบบุหรี่หรือไม่ <span className="text-destructive">*</span></FormLabel>
+                    <FormLabel>{tr.smoking} <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={(v) => field.onChange(v === "true")}
@@ -830,11 +1060,11 @@ export default function Home() {
                       >
                         <div className="flex items-center space-x-2">
                           <RadioGroupItem value="true" id="smoking-yes" data-testid="radio-smoking-yes" />
-                          <Label htmlFor="smoking-yes">ใช่</Label>
+                          <Label htmlFor="smoking-yes">{tr.smoke_yes}</Label>
                         </div>
                         <div className="flex items-center space-x-2">
                           <RadioGroupItem value="false" id="smoking-no" data-testid="radio-smoking-no" />
-                          <Label htmlFor="smoking-no">ไม่ใช่</Label>
+                          <Label htmlFor="smoking-no">{tr.smoke_no}</Label>
                         </div>
                       </RadioGroup>
                     </FormControl>
@@ -844,16 +1074,16 @@ export default function Home() {
               />
 
               <div className="space-y-3">
-                <p className="text-sm font-medium text-foreground">อัปโหลดเพิ่มเติม (ถ้ามี)</p>
+                <p className="text-sm font-medium text-foreground">{tr.upload_extra}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
                     name="carRegistrationImagePath"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>รูปทะเบียนรถยนต์</FormLabel>
+                        <FormLabel>{tr.car}</FormLabel>
                         <FileUpload
-                          label="อัปโหลดทะเบียนรถยนต์"
+                          label={tr.car_upload}
                           value={field.value}
                           onUploadSuccess={(path) => field.onChange(path)}
                           onRemove={() => field.onChange(null)}
@@ -867,9 +1097,9 @@ export default function Home() {
                     name="motorcycleRegistrationImagePath"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>รูปทะเบียนรถจักรยานยนต์</FormLabel>
+                        <FormLabel>{tr.moto}</FormLabel>
                         <FileUpload
-                          label="อัปโหลดทะเบียนรถจักรยานยนต์"
+                          label={tr.moto_upload}
                           value={field.value}
                           onUploadSuccess={(path) => field.onChange(path)}
                           onRemove={() => field.onChange(null)}
@@ -885,33 +1115,17 @@ export default function Home() {
             {/* Section 6 */}
             <section className="space-y-5">
               <div className="border-b border-border pb-2">
-                <h2 className="text-base font-semibold text-foreground">หมวดที่ 6 การชำระเงิน</h2>
+                <h2 className="text-base font-semibold text-foreground">{tr.sec6}</h2>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4">
                 <FormField
                   control={form.control}
                   name="depositSlipPath"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>สลิปเงินมัดจำ <span className="text-destructive">*</span></FormLabel>
+                      <FormLabel>{tr.deposit} <span className="text-destructive">*</span></FormLabel>
                       <FileUpload
-                        label="อัปโหลดสลิปเงินมัดจำ"
-                        value={field.value}
-                        onUploadSuccess={(path) => field.onChange(path)}
-                        onRemove={() => field.onChange(null)}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="rentSlipPath"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>สลิปค่าเช่ารายเดือน</FormLabel>
-                      <FileUpload
-                        label="อัปโหลดสลิปค่าเช่า"
+                        label={tr.deposit_upload}
                         value={field.value}
                         onUploadSuccess={(path) => field.onChange(path)}
                         onRemove={() => field.onChange(null)}
@@ -924,17 +1138,19 @@ export default function Home() {
             </section>
 
             {/* Consents */}
-            <section className="space-y-4">
+            <section className="space-y-5">
               <div className="border-b border-border pb-2">
-                <h2 className="text-base font-semibold text-foreground">การยินยอมทางกฎหมาย</h2>
+                <h2 className="text-base font-semibold text-foreground">{tr.sec_consent}</h2>
               </div>
-              <div className="bg-secondary rounded-lg p-5 space-y-4">
-                {[
-                  { name: "consentPrivacy" as const, label: "ยินยอมให้ Sirirak Apartment Songkhla เก็บ รวบรวม และใช้ข้อมูลส่วนบุคคล" },
-                  { name: "consentRentalAgreement" as const, label: "ยอมรับข้อตกลงการเช่าห้องพัก" },
-                  { name: "consentRefundPolicy" as const, label: "ยอมรับเงื่อนไขการคืนเงินประกัน" },
-                  { name: "consentRules" as const, label: "ยอมรับกฎระเบียบของหอพัก" },
-                ].map(({ name, label }) => (
+              <div className="space-y-4">
+                {(
+                  [
+                    { name: "consentPrivacy" as const, label: tr.c_privacy, testid: "check-consentPrivacy" },
+                    { name: "consentRentalAgreement" as const, label: tr.c_rental, testid: "check-consentRentalAgreement" },
+                    { name: "consentRefundPolicy" as const, label: tr.c_refund, testid: "check-consentRefundPolicy" },
+                    { name: "consentRules" as const, label: tr.c_rules, testid: "check-consentRules" },
+                  ] as const
+                ).map(({ name, label, testid }) => (
                   <FormField
                     key={name}
                     control={form.control}
@@ -945,12 +1161,13 @@ export default function Home() {
                           <Checkbox
                             checked={field.value}
                             onCheckedChange={field.onChange}
-                            data-testid={`checkbox-${name}`}
-                            className="mt-0.5"
+                            data-testid={testid}
                           />
                         </FormControl>
-                        <div className="space-y-1 leading-none">
-                          <FormLabel className="font-normal text-foreground cursor-pointer">{label}</FormLabel>
+                        <div>
+                          <FormLabel className="font-normal leading-relaxed cursor-pointer">
+                            {label}
+                          </FormLabel>
                           <FormMessage />
                         </div>
                       </FormItem>
@@ -964,7 +1181,7 @@ export default function Home() {
             {createTenant.isError && (
               <div className="bg-destructive/10 border border-destructive/20 rounded-md p-4">
                 <p className="text-sm text-destructive font-medium">
-                  {(createTenant.error as any)?.data?.error || "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง"}
+                  {(createTenant.error as any)?.data?.error || tr.err_default}
                 </p>
               </div>
             )}
@@ -975,7 +1192,7 @@ export default function Home() {
               disabled={!allConsents || createTenant.isPending}
               data-testid="button-submit"
             >
-              {createTenant.isPending ? "กำลังส่งข้อมูล..." : "ลงทะเบียนเข้าพัก"}
+              {createTenant.isPending ? tr.submitting : tr.submit}
             </Button>
           </form>
         </Form>
@@ -984,11 +1201,10 @@ export default function Home() {
         <section className="mt-12 pt-8 border-t border-border">
           <div className="flex items-center gap-2 mb-5">
             <div className="w-1 h-5 bg-primary rounded-full shrink-0" />
-            <h2 className="text-base font-semibold text-foreground">พาร์ตเนอร์ของเรา</h2>
-            <span className="text-xs text-muted-foreground ml-1">บริการที่แนะนำสำหรับผู้พักอาศัย</span>
+            <h2 className="text-base font-semibold text-foreground">{tr.partners}</h2>
+            <span className="text-xs text-muted-foreground ml-1">{tr.partners_sub}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Southern Taxi */}
             <a
               href={siteSettings?.taxiUrl?.trim() || undefined}
               target="_blank"
@@ -1008,7 +1224,7 @@ export default function Home() {
                   <p className="text-sm font-semibold text-foreground">Southern Taxi & Tours</p>
                   <p className="text-xs text-muted-foreground">Premium Transport in Southern Thailand</p>
                 </div>
-                <span className="text-xs text-primary font-medium shrink-0">เยี่ยมชม →</span>
+                <span className="text-xs text-primary font-medium shrink-0">{tr.visit}</span>
               </div>
             </a>
           </div>
@@ -1016,7 +1232,6 @@ export default function Home() {
 
         {/* Footer */}
         <footer className="mt-12 pt-8 border-t border-border space-y-6">
-          {/* Map */}
           <div className="rounded-xl overflow-hidden border border-border shadow-sm">
             <iframe
               title="ที่ตั้งหอพักศิริรักษ์ สงขลา"
@@ -1030,24 +1245,23 @@ export default function Home() {
             />
           </div>
 
-          {/* Location & contact */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted-foreground pb-2">
             <div className="space-y-1">
-              <p className="font-semibold text-foreground text-sm">📍 ที่ตั้งหอพัก</p>
-              <p>17 หอพักศิริรักษ์ 5 ถนนราษฎร์อุทิศ 1</p>
-              <p>ตำบลบ่อยาง อำเภอเมืองสงขลา สงขลา 90000</p>
+              <p className="font-semibold text-foreground text-sm">{tr.loc_title}</p>
+              <p>{tr.loc1}</p>
+              <p>{tr.loc2}</p>
               <a
                 href="https://maps.app.goo.gl/58YwPR2BxsYvNFBR8"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary hover:underline inline-block mt-1"
               >
-                เปิดใน Google Maps →
+                {tr.maps}
               </a>
             </div>
             <div className="space-y-1 sm:text-right">
               <p className="font-semibold text-foreground text-sm">Sirirak Apartment Songkhla</p>
-              <p>ศิริรักษ์ สงขลา หอพักนักศึกษาราคาประหยัด</p>
+              <p>{tr.tagline}</p>
               {siteSettings?.contactEmail && <p>{siteSettings.contactEmail}</p>}
             </div>
           </div>
