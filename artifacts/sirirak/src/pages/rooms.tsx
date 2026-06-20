@@ -406,7 +406,7 @@ export default function Rooms() {
   const roomCode = params.roomCode;
 
   if (roomCode && building) {
-    return <RoomDetailPage roomCode={`${building}-${roomCode}`} />;
+    return <RoomDetailPage roomCode={roomCode} />;
   }
   if (building) {
     return <RoomListPage buildingName={building} />;
