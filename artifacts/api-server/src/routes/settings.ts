@@ -17,7 +17,7 @@ const DEFAULTS: Record<SettingKey, string> = {
   contactPersons: "คุณเบส, คุณนพ",
   contactPhones: "093-5847570 (คุณเบส) | 082-8253916 (คุณนพ)",
   contactEmail: "sirirakapartment.songkhla@gmail.com",
-  taxiUrl: "",
+  taxiUrl: "https://southerntaxi.simdif.com",
   taxiLabel: "เรียกแท็กซี่บริการผู้พักอาศัย",
 };
 
@@ -29,7 +29,7 @@ async function loadSettings(): Promise<Record<SettingKey, string>> {
   const result = { ...DEFAULTS };
   for (const row of rows) {
     if ((SETTING_KEYS as readonly string[]).includes(row.key)) {
-      result[row.key as SettingKey] = row.value;
+      result[row.key as SettingKey] = row.value.trim() || DEFAULTS[row.key as SettingKey];
     }
   }
   return result;

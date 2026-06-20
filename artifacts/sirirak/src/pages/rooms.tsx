@@ -29,17 +29,27 @@ function BuildingsPage() {
 
   return (
     <div className="min-h-screen bg-dots">
-      <header className="bg-primary text-primary-foreground py-4 px-4 shadow-sm">
-        <div className="max-w-3xl mx-auto flex items-center gap-3">
+      {/* Cover Header */}
+      <header className="relative overflow-hidden bg-slate-800">
+        <img
+          src="/cover.jpeg"
+          alt="หอพักศิริรักษ์ สงขลา"
+          className="w-full h-36 sm:h-44 object-cover object-center block"
+        />
+        <div className="absolute inset-0 bg-black/20" />
+        <div className="absolute top-3 left-3">
           <Link href="/">
-            <button className="p-1.5 rounded-full hover:bg-white/20 transition-colors" aria-label="กลับหน้าหลัก">
+            <button
+              className="p-1.5 rounded-full bg-black/30 hover:bg-black/50 text-white transition-colors backdrop-blur-sm"
+              aria-label="กลับหน้าหลัก"
+            >
               <ArrowLeft className="w-5 h-5" />
             </button>
           </Link>
-          <div>
-            <h1 className="text-lg font-semibold">ตัวอย่างห้องพัก</h1>
-            <p className="text-xs text-primary-foreground/70">หอพักศิริรักษ์ สงขลา</p>
-          </div>
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 bg-primary/90 text-primary-foreground py-2 px-4">
+          <p className="text-sm font-semibold">ดูตัวอย่างห้องพัก</p>
+          <p className="text-xs opacity-75">หอพักศิริรักษ์ สงขลา</p>
         </div>
       </header>
 
