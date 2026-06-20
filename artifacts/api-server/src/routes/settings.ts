@@ -17,7 +17,7 @@ const DEFAULTS: Record<SettingKey, string> = {
   contactPersons: "คุณเบส, คุณนพ",
   contactPhones: "093-7363396 (คุณเบส) | 082-8253916 (คุณนพ)",
   contactEmail: "sirirakapartment.songkhla@gmail.com",
-  taxiUrl: "https://southerntaxi.simdif.com",
+  taxiUrl: "https://line.me/R/ti/p/@893uerhx",
   taxiLabel: "เรียกแท็กซี่บริการผู้พักอาศัย",
 };
 

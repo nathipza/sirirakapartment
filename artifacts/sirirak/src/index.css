@@ -230,10 +230,17 @@
 
 @layer utilities {
   .bg-dots {
-    background-color: #fdf8f2;
-    background-image:
-      linear-gradient(hsl(33 30% 88% / 0.55) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(33 30% 88% / 0.55) 1px, transparent 1px);
-    background-size: 36px 36px;
+    background-image: url('/bg-interior.jpeg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-color: #f8f6f3;
+  }
+  @media (max-width: 768px) {
+    .bg-dots {
+      background-attachment: scroll;
+      background-position: 60% top;
+    }
   }
 }
