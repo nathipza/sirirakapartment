@@ -234,13 +234,7 @@
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
-    background-attachment: fixed;
+    background-attachment: scroll;
     background-color: #f8f6f3;
-  }
-  @media (max-width: 768px) {
-    .bg-dots {
-      background-attachment: scroll;
-      background-position: 60% top;
-    }
   }
 }
