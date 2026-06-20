@@ -16,6 +16,10 @@ tags:
     description: File storage operations
   - name: buildings
     description: Building and room management
+  - name: residents
+    description: Resident management (admin only)
+  - name: settings
+    description: Site settings
 paths:
   /healthz:
     get:
@@ -362,6 +366,165 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/residents:
+    get:
+      operationId: listResidents
+      tags: [residents]
+      summary: List residents (admin)
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: building
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of residents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Resident"
+    post:
+      operationId: createResident
+      tags: [residents]
+      summary: Create a resident (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResidentInput"
+      responses:
+        "201":
+          description: Resident created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resident"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/residents/{id}:
+    get:
+      operationId: getResident
+      tags: [residents]
+      summary: Get resident detail (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resident detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resident"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateResident
+      tags: [residents]
+      summary: Update a resident (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResidentInput"
+      responses:
+        "200":
+          description: Resident updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Resident"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteResident
+      tags: [residents]
+      summary: Delete a resident (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Resident deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get public site settings
+      responses:
+        "200":
+          description: Site settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+
+  /admin/settings:
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update site settings (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteSettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
 
   /storage/uploads/request-url:
     post:
@@ -820,4 +983,135 @@ components:
         uploadURL:
           type: string
         objectPath:
+          type: string
+
+    ResidentVehicle:
+      type: object
+      required: [vehicleType, brand, model, color, licensePlate, licenseProvince]
+      properties:
+        id:
+          type: integer
+        vehicleType:
+          type: string
+        brand:
+          type: string
+        model:
+          type: string
+        color:
+          type: string
+        licensePlate:
+          type: string
+        licenseProvince:
+          type: string
+
+    ResidentEmergencyContact:
+      type: object
+      required: [contactName, phone, relation]
+      properties:
+        id:
+          type: integer
+        contactName:
+          type: string
+        phone:
+          type: string
+        phoneAlt:
+          type: ["string", "null"]
+        relation:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    Resident:
+      type: object
+      required: [id, firstName, lastName, phone, building, roomNumber, moveInDate, createdAt, vehicles, emergencyContacts]
+      properties:
+        id:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        building:
+          type: string
+        roomNumber:
+          type: string
+        moveInDate:
+          type: string
+        contractEndDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        vehicles:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResidentVehicle"
+        emergencyContacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResidentEmergencyContact"
+
+    ResidentInput:
+      type: object
+      required: [firstName, lastName, phone, building, roomNumber, moveInDate]
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: ["string", "null"]
+        building:
+          type: string
+        roomNumber:
+          type: string
+        moveInDate:
+          type: string
+        contractEndDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        vehicles:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResidentVehicle"
+        emergencyContacts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResidentEmergencyContact"
+
+    SiteSettings:
+      type: object
+      required: [contactPersons, contactPhones, contactEmail, taxiUrl, taxiLabel]
+      properties:
+        contactPersons:
+          type: string
+        contactPhones:
+          type: string
+        contactEmail:
+          type: string
+        taxiUrl:
+          type: string
+        taxiLabel:
+          type: string
+
+    SiteSettingsInput:
+      type: object
+      properties:
+        contactPersons:
+          type: string
+        contactPhones:
+          type: string
+        contactEmail:
+          type: string
+        taxiUrl:
+          type: string
+        taxiLabel:
           type: string

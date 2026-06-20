@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useCreateTenant } from "@workspace/api-client-react";
+import { useCreateTenant, useGetSettings, getGetSettingsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getListTenantsQueryKey, getGetTenantStatsQueryKey } from "@workspace/api-client-react";
 import { FileUpload } from "@/components/file-upload";
@@ -26,8 +26,80 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Phone, Mail, CheckCircle2, Settings, BedDouble, ArrowRight } from "lucide-react";
+import { CheckCircle2, Settings, BedDouble, Phone, Car } from "lucide-react";
 import { Link } from "wouter";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+
+function HomeNavBar() {
+  const { data: settings } = useGetSettings({
+    query: { queryKey: getGetSettingsQueryKey() },
+  });
+  const [taxiOpen, setTaxiOpen] = useState(false);
+  const taxiUrl = settings?.taxiUrl?.trim() ?? "";
+  const taxiLabel = settings?.taxiLabel?.trim() || "เรียกแท็กซี่บริการผู้พักอาศัย";
+
+  const goTaxi = () => {
+    if (!taxiUrl) return;
+    window.open(taxiUrl, "_blank", "noopener,noreferrer");
+    setTaxiOpen(false);
+  };
+
+  return (
+    <>
+      <nav className="bg-[#FF9900] text-white">
+        <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/25">
+          <Link href="/rooms">
+            <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors" data-testid="nav-rooms">
+              <BedDouble className="w-4 h-4 shrink-0" />
+              ดูตัวอย่างห้องพัก
+            </button>
+          </Link>
+          <Link href="/contact">
+            <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors" data-testid="nav-contact">
+              <Phone className="w-4 h-4 shrink-0" />
+              ติดต่อผู้ดูแลที่พัก
+            </button>
+          </Link>
+          <button
+            onClick={() => setTaxiOpen(true)}
+            className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            disabled={!taxiUrl}
+            data-testid="nav-taxi"
+          >
+            <Car className="w-4 h-4 shrink-0" />
+            {taxiLabel}
+          </button>
+        </div>
+      </nav>
+
+      <Dialog open={taxiOpen} onOpenChange={setTaxiOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>กำลังออกจากเว็บไซต์</DialogTitle>
+            <DialogDescription>
+              คุณกำลังจะไปยังเว็บไซต์ของพาร์ตเนอร์ภายนอก ต้องการดำเนินการต่อหรือไม่?
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setTaxiOpen(false)} data-testid="taxi-cancel">
+              ยกเลิก
+            </Button>
+            <Button onClick={goTaxi} className="bg-[#FF9900] hover:bg-[#e88a00] text-white" data-testid="taxi-confirm">
+              ไปยังเว็บไซต์พาร์ตเนอร์
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
 
 const tenantSchema = z.object({
   prefix: z.string().min(1, "กรุณาเลือกคำนำหน้า"),
@@ -90,6 +162,13 @@ export default function Home() {
   const [submitted, setSubmitted] = useState(false);
   const queryClient = useQueryClient();
   const createTenant = useCreateTenant();
+  const { data: siteSettings } = useGetSettings({
+    query: { queryKey: getGetSettingsQueryKey() },
+  });
+  const successPhones = (siteSettings?.contactPhones ?? "")
+    .split("|")
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   const form = useForm<TenantFormValues>({
     resolver: zodResolver(tenantSchema),
@@ -187,9 +266,10 @@ export default function Home() {
           <div className="bg-secondary rounded-lg p-6 text-left space-y-3">
             <p className="font-medium text-foreground">หากมีข้อสงสัย กรุณาติดต่อ</p>
             <div className="space-y-2 text-sm text-muted-foreground">
-              <p>📞 093-5847570 (คุณเบส)</p>
-              <p>📞 082-8253916 (คุณนพ)</p>
-              <p>✉️ sirirakapartment.songkhla@gmail.com</p>
+              {successPhones.map((phone, i) => (
+                <p key={i}>📞 {phone}</p>
+              ))}
+              {siteSettings?.contactEmail && <p>✉️ {siteSettings.contactEmail}</p>}
             </div>
           </div>
           <Button
@@ -233,46 +313,8 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Rooms link banner */}
-      <div className="border-b border-border bg-white">
-        <div className="max-w-3xl mx-auto flex items-center justify-between px-4 py-3.5">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-              <BedDouble className="w-4 h-4 text-primary" />
-            </div>
-            <div>
-              <p className="text-[11px] text-muted-foreground leading-none mb-0.5">ก่อนลงทะเบียน</p>
-              <p className="text-sm font-semibold text-foreground leading-none">ชมห้องพักว่างของเรา</p>
-            </div>
-          </div>
-          <a
-            href="/rooms"
-            className="group flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-          >
-            ดูห้องพัก
-            <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-          </a>
-        </div>
-      </div>
-
-      {/* Contact Info */}
-      <div className="bg-secondary border-b border-border py-4 px-4">
-        <div className="max-w-3xl mx-auto">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">ข้อมูลติดต่อ</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            <div className="flex items-center gap-2 text-foreground">
-              <Phone className="w-4 h-4 text-primary shrink-0" />
-              <span>093-5847570 (คุณเบส) | 082-8253916 (คุณนพ)</span>
-            </div>
-            <div className="flex items-center gap-2 text-foreground">
-              <Mail className="w-4 h-4 text-primary shrink-0" />
-              <a href="mailto:sirirakapartment.songkhla@gmail.com" className="text-primary hover:underline truncate">
-                sirirakapartment.songkhla@gmail.com
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Orange nav bar */}
+      <HomeNavBar />
 
       {/* Form */}
       <main className="max-w-3xl mx-auto px-4 py-8">
@@ -948,10 +990,11 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Southern Taxi */}
             <a
-              href="https://southerntaxi.simdif.com"
+              href={siteSettings?.taxiUrl?.trim() || undefined}
               target="_blank"
               rel="noopener noreferrer"
-              className="group block rounded-xl overflow-hidden border border-border bg-background hover:border-primary/50 hover:shadow-lg transition-all duration-200"
+              aria-disabled={!siteSettings?.taxiUrl?.trim()}
+              className="group block rounded-xl overflow-hidden border border-border bg-background hover:border-primary/50 hover:shadow-lg transition-all duration-200 aria-disabled:opacity-60 aria-disabled:pointer-events-none"
             >
               <div className="overflow-hidden">
                 <img
@@ -1005,7 +1048,7 @@ export default function Home() {
             <div className="space-y-1 sm:text-right">
               <p className="font-semibold text-foreground text-sm">Sirirak Apartment Songkhla</p>
               <p>ศิริรักษ์ สงขลา หอพักนักศึกษาราคาประหยัด</p>
-              <p>sirirakapartment.songkhla@gmail.com</p>
+              {siteSettings?.contactEmail && <p>{siteSettings.contactEmail}</p>}
             </div>
           </div>
         </footer>

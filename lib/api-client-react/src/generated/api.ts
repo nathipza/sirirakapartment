@@ -23,13 +23,18 @@ import type {
   Building,
   ErrorResponse,
   HealthStatus,
+  ListResidentsParams,
   ListTenantsParams,
+  Resident,
+  ResidentInput,
   Room,
   RoomDetail,
   RoomImage,
   RoomImageInput,
   RoomInput,
   RoomUpdateInput,
+  SiteSettings,
+  SiteSettingsInput,
   StatusUpdate,
   Tenant,
   TenantInput,
@@ -1094,6 +1099,528 @@ export const useDeleteRoomImage = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getDeleteRoomImageMutationOptions(options));
+    }
+
+export const getListResidentsUrl = (params?: ListResidentsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/residents?${stringifiedParams}` : `/api/admin/residents`
+}
+
+/**
+ * @summary List residents (admin)
+ */
+export const listResidents = async (params?: ListResidentsParams, options?: RequestInit): Promise<Resident[]> => {
+
+  return customFetch<Resident[]>(getListResidentsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListResidentsQueryKey = (params?: ListResidentsParams,) => {
+    return [
+    `/api/admin/residents`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListResidentsQueryOptions = <TData = Awaited<ReturnType<typeof listResidents>>, TError = ErrorType<unknown>>(params?: ListResidentsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listResidents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListResidentsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listResidents>>> = ({ signal }) => listResidents(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listResidents>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListResidentsQueryResult = NonNullable<Awaited<ReturnType<typeof listResidents>>>
+export type ListResidentsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List residents (admin)
+ */
+
+export function useListResidents<TData = Awaited<ReturnType<typeof listResidents>>, TError = ErrorType<unknown>>(
+ params?: ListResidentsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listResidents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListResidentsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateResidentUrl = () => {
+
+
+
+
+  return `/api/admin/residents`
+}
+
+/**
+ * @summary Create a resident (admin)
+ */
+export const createResident = async (residentInput: ResidentInput, options?: RequestInit): Promise<Resident> => {
+
+  return customFetch<Resident>(getCreateResidentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      residentInput,)
+  }
+);}
+
+
+
+
+export const getCreateResidentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createResident>>, TError,{data: BodyType<ResidentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createResident>>, TError,{data: BodyType<ResidentInput>}, TContext> => {
+
+const mutationKey = ['createResident'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createResident>>, {data: BodyType<ResidentInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createResident(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateResidentMutationResult = NonNullable<Awaited<ReturnType<typeof createResident>>>
+    export type CreateResidentMutationBody = BodyType<ResidentInput>
+    export type CreateResidentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create a resident (admin)
+ */
+export const useCreateResident = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createResident>>, TError,{data: BodyType<ResidentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createResident>>,
+        TError,
+        {data: BodyType<ResidentInput>},
+        TContext
+      > => {
+      return useMutation(getCreateResidentMutationOptions(options));
+    }
+
+export const getGetResidentUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/residents/${id}`
+}
+
+/**
+ * @summary Get resident detail (admin)
+ */
+export const getResident = async (id: number, options?: RequestInit): Promise<Resident> => {
+
+  return customFetch<Resident>(getGetResidentUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetResidentQueryKey = (id: number,) => {
+    return [
+    `/api/admin/residents/${id}`
+    ] as const;
+    }
+
+
+export const getGetResidentQueryOptions = <TData = Awaited<ReturnType<typeof getResident>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getResident>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetResidentQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getResident>>> = ({ signal }) => getResident(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getResident>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetResidentQueryResult = NonNullable<Awaited<ReturnType<typeof getResident>>>
+export type GetResidentQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get resident detail (admin)
+ */
+
+export function useGetResident<TData = Awaited<ReturnType<typeof getResident>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getResident>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetResidentQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateResidentUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/residents/${id}`
+}
+
+/**
+ * @summary Update a resident (admin)
+ */
+export const updateResident = async (id: number,
+    residentInput: ResidentInput, options?: RequestInit): Promise<Resident> => {
+
+  return customFetch<Resident>(getUpdateResidentUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      residentInput,)
+  }
+);}
+
+
+
+
+export const getUpdateResidentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateResident>>, TError,{id: number;data: BodyType<ResidentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateResident>>, TError,{id: number;data: BodyType<ResidentInput>}, TContext> => {
+
+const mutationKey = ['updateResident'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateResident>>, {id: number;data: BodyType<ResidentInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateResident(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateResidentMutationResult = NonNullable<Awaited<ReturnType<typeof updateResident>>>
+    export type UpdateResidentMutationBody = BodyType<ResidentInput>
+    export type UpdateResidentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update a resident (admin)
+ */
+export const useUpdateResident = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateResident>>, TError,{id: number;data: BodyType<ResidentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateResident>>,
+        TError,
+        {id: number;data: BodyType<ResidentInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateResidentMutationOptions(options));
+    }
+
+export const getDeleteResidentUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/residents/${id}`
+}
+
+/**
+ * @summary Delete a resident (admin)
+ */
+export const deleteResident = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteResidentUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteResidentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteResident>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteResident>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteResident'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteResident>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteResident(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteResidentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteResident>>>
+
+    export type DeleteResidentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a resident (admin)
+ */
+export const useDeleteResident = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteResident>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteResident>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteResidentMutationOptions(options));
+    }
+
+export const getGetSettingsUrl = () => {
+
+
+
+
+  return `/api/settings`
+}
+
+/**
+ * @summary Get public site settings
+ */
+export const getSettings = async ( options?: RequestInit): Promise<SiteSettings> => {
+
+  return customFetch<SiteSettings>(getGetSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSettingsQueryKey = () => {
+    return [
+    `/api/settings`
+    ] as const;
+    }
+
+
+export const getGetSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getSettings>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSettings>>> = ({ signal }) => getSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSettings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getSettings>>>
+export type GetSettingsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get public site settings
+ */
+
+export function useGetSettings<TData = Awaited<ReturnType<typeof getSettings>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSettings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpdateSettingsUrl = () => {
+
+
+
+
+  return `/api/admin/settings`
+}
+
+/**
+ * @summary Update site settings (admin)
+ */
+export const updateSettings = async (siteSettingsInput: SiteSettingsInput, options?: RequestInit): Promise<SiteSettings> => {
+
+  return customFetch<SiteSettings>(getUpdateSettingsUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      siteSettingsInput,)
+  }
+);}
+
+
+
+
+export const getUpdateSettingsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSettings>>, TError,{data: BodyType<SiteSettingsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateSettings>>, TError,{data: BodyType<SiteSettingsInput>}, TContext> => {
+
+const mutationKey = ['updateSettings'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateSettings>>, {data: BodyType<SiteSettingsInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateSettings(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateSettings>>>
+    export type UpdateSettingsMutationBody = BodyType<SiteSettingsInput>
+    export type UpdateSettingsMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update site settings (admin)
+ */
+export const useUpdateSettings = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateSettings>>, TError,{data: BodyType<SiteSettingsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateSettings>>,
+        TError,
+        {data: BodyType<SiteSettingsInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateSettingsMutationOptions(options));
     }
 
 export const getRequestUploadUrlUrl = () => {

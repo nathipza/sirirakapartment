@@ -219,10 +219,89 @@ export interface UploadUrlResponse {
   objectPath: string;
 }
 
+export interface ResidentVehicle {
+  id?: number;
+  vehicleType: string;
+  brand: string;
+  model: string;
+  color: string;
+  licensePlate: string;
+  licenseProvince: string;
+}
+
+export interface ResidentEmergencyContact {
+  id?: number;
+  contactName: string;
+  phone: string;
+  /** @nullable */
+  phoneAlt?: string | null;
+  relation: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface Resident {
+  id: number;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  /** @nullable */
+  email?: string | null;
+  building: string;
+  roomNumber: string;
+  moveInDate: string;
+  /** @nullable */
+  contractEndDate?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+  vehicles: ResidentVehicle[];
+  emergencyContacts: ResidentEmergencyContact[];
+}
+
+export interface ResidentInput {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  /** @nullable */
+  email?: string | null;
+  building: string;
+  roomNumber: string;
+  moveInDate: string;
+  /** @nullable */
+  contractEndDate?: string | null;
+  /** @nullable */
+  notes?: string | null;
+  vehicles?: ResidentVehicle[];
+  emergencyContacts?: ResidentEmergencyContact[];
+}
+
+export interface SiteSettings {
+  contactPersons: string;
+  contactPhones: string;
+  contactEmail: string;
+  taxiUrl: string;
+  taxiLabel: string;
+}
+
+export interface SiteSettingsInput {
+  contactPersons?: string;
+  contactPhones?: string;
+  contactEmail?: string;
+  taxiUrl?: string;
+  taxiLabel?: string;
+}
+
 export type ListTenantsParams = {
 search?: string;
 status?: string;
 page?: number;
 limit?: number;
+};
+
+export type ListResidentsParams = {
+search?: string;
+building?: string;
+status?: string;
 };
 

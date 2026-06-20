@@ -385,6 +385,228 @@ export const DeleteRoomImageParams = zod.object({
 
 
 /**
+ * @summary List residents (admin)
+ */
+export const ListResidentsQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "building": zod.coerce.string().optional(),
+  "status": zod.coerce.string().optional()
+})
+
+export const ListResidentsResponseItem = zod.object({
+  "id": zod.number(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string().nullish(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "moveInDate": zod.string(),
+  "contractEndDate": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "vehicles": zod.array(zod.object({
+  "id": zod.number().optional(),
+  "vehicleType": zod.string(),
+  "brand": zod.string(),
+  "model": zod.string(),
+  "color": zod.string(),
+  "licensePlate": zod.string(),
+  "licenseProvince": zod.string()
+})),
+  "emergencyContacts": zod.array(zod.object({
+  "id": zod.number().optional(),
+  "contactName": zod.string(),
+  "phone": zod.string(),
+  "phoneAlt": zod.string().nullish(),
+  "relation": zod.string(),
+  "notes": zod.string().nullish()
+}))
+})
+export const ListResidentsResponse = zod.array(ListResidentsResponseItem)
+
+
+/**
+ * @summary Create a resident (admin)
+ */
+export const CreateResidentBody = zod.object({
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string().nullish(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "moveInDate": zod.string(),
+  "contractEndDate": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "vehicles": zod.array(zod.object({
+  "id": zod.number().optional(),
+  "vehicleType": zod.string(),
+  "brand": zod.string(),
+  "model": zod.string(),
+  "color": zod.string(),
+  "licensePlate": zod.string(),
+  "licenseProvince": zod.string()
+})).optional(),
+  "emergencyContacts": zod.array(zod.object({
+  "id": zod.number().optional(),
+  "contactName": zod.string(),
+  "phone": zod.string(),
+  "phoneAlt": zod.string().nullish(),
+  "relation": zod.string(),
+  "notes": zod.string().nullish()
+})).optional()
+})
+
+
+/**
+ * @summary Get resident detail (admin)
+ */
+export const GetResidentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetResidentResponse = zod.object({
+  "id": zod.number(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string().nullish(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "moveInDate": zod.string(),
+  "contractEndDate": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "vehicles": zod.array(zod.object({
+  "id": zod.number().optional(),
+  "vehicleType": zod.string(),
+  "brand": zod.string(),
+  "model": zod.string(),
+  "color": zod.string(),
+  "licensePlate": zod.string(),
+  "licenseProvince": zod.string()
+})),
+  "emergencyContacts": zod.array(zod.object({
+  "id": zod.number().optional(),
+  "contactName": zod.string(),
+  "phone": zod.string(),
+  "phoneAlt": zod.string().nullish(),
+  "relation": zod.string(),
+  "notes": zod.string().nullish()
+}))
+})
+
+
+/**
+ * @summary Update a resident (admin)
+ */
+export const UpdateResidentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateResidentBody = zod.object({
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string().nullish(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "moveInDate": zod.string(),
+  "contractEndDate": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "vehicles": zod.array(zod.object({
+  "id": zod.number().optional(),
+  "vehicleType": zod.string(),
+  "brand": zod.string(),
+  "model": zod.string(),
+  "color": zod.string(),
+  "licensePlate": zod.string(),
+  "licenseProvince": zod.string()
+})).optional(),
+  "emergencyContacts": zod.array(zod.object({
+  "id": zod.number().optional(),
+  "contactName": zod.string(),
+  "phone": zod.string(),
+  "phoneAlt": zod.string().nullish(),
+  "relation": zod.string(),
+  "notes": zod.string().nullish()
+})).optional()
+})
+
+export const UpdateResidentResponse = zod.object({
+  "id": zod.number(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string().nullish(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "moveInDate": zod.string(),
+  "contractEndDate": zod.string().nullish(),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "vehicles": zod.array(zod.object({
+  "id": zod.number().optional(),
+  "vehicleType": zod.string(),
+  "brand": zod.string(),
+  "model": zod.string(),
+  "color": zod.string(),
+  "licensePlate": zod.string(),
+  "licenseProvince": zod.string()
+})),
+  "emergencyContacts": zod.array(zod.object({
+  "id": zod.number().optional(),
+  "contactName": zod.string(),
+  "phone": zod.string(),
+  "phoneAlt": zod.string().nullish(),
+  "relation": zod.string(),
+  "notes": zod.string().nullish()
+}))
+})
+
+
+/**
+ * @summary Delete a resident (admin)
+ */
+export const DeleteResidentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
+ * @summary Get public site settings
+ */
+export const GetSettingsResponse = zod.object({
+  "contactPersons": zod.string(),
+  "contactPhones": zod.string(),
+  "contactEmail": zod.string(),
+  "taxiUrl": zod.string(),
+  "taxiLabel": zod.string()
+})
+
+
+/**
+ * @summary Update site settings (admin)
+ */
+export const UpdateSettingsBody = zod.object({
+  "contactPersons": zod.string().optional(),
+  "contactPhones": zod.string().optional(),
+  "contactEmail": zod.string().optional(),
+  "taxiUrl": zod.string().optional(),
+  "taxiLabel": zod.string().optional()
+})
+
+export const UpdateSettingsResponse = zod.object({
+  "contactPersons": zod.string(),
+  "contactPhones": zod.string(),
+  "contactEmail": zod.string(),
+  "taxiUrl": zod.string(),
+  "taxiLabel": zod.string()
+})
+
+
+/**
  * @summary Request a presigned upload URL
  */
 export const RequestUploadUrlBody = zod.object({
