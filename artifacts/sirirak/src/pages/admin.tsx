@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useListTenants, useUpdateTenantStatus, useGetTenantStats, getListTenantsQueryKey, getGetTenantStatsQueryKey } from "@workspace/api-client-react";
+import { useListTenants, useUpdateTenantStatus, useGetTenantStats, useDeleteTenant, getListTenantsQueryKey, getGetTenantStatsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useAdminAuth } from "@/hooks/use-admin-auth";
@@ -24,7 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Search, ArrowLeft, ExternalLink, LogOut, Eye, CheckCircle, XCircle, BedDouble, Users, UserCog, Settings } from "lucide-react";
+import { Search, ArrowLeft, ExternalLink, LogOut, Eye, CheckCircle, XCircle, BedDouble, Users, UserCog, Settings, Trash2, Loader2 } from "lucide-react";
 
 type Tenant = {
   id: number;
@@ -202,12 +202,53 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+function DeleteTenantConfirm({ tenant, onClose, onDeleted }: {
+  tenant: Tenant;
+  onClose: () => void;
+  onDeleted: () => void;
+}) {
+  const qc = useQueryClient();
+  const deleteTenantMutation = useDeleteTenant();
+
+  const handle = async () => {
+    await deleteTenantMutation.mutateAsync({ id: tenant.id });
+    qc.invalidateQueries({ queryKey: getListTenantsQueryKey() });
+    qc.invalidateQueries({ queryKey: getGetTenantStatsQueryKey() });
+    onDeleted();
+  };
+
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>ลบข้อมูลผู้เช่า?</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm text-muted-foreground">
+          ต้องการลบข้อมูลของ <strong>{tenant.prefix}{tenant.firstName} {tenant.lastName}</strong> ออกจากระบบหรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้
+        </p>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="outline" onClick={onClose}>ยกเลิก</Button>
+          <Button
+            variant="destructive"
+            onClick={handle}
+            disabled={deleteTenantMutation.isPending}
+            data-testid="button-confirm-delete-tenant"
+          >
+            {deleteTenantMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยันลบ"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function AdminDashboard({ logout }: { logout: () => void }) {
   const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "settings">("tenants");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
+  const [tenantToDelete, setTenantToDelete] = useState<Tenant | null>(null);
   const queryClient = useQueryClient();
 
   const params = {
@@ -481,6 +522,16 @@ function AdminDashboard({ logout }: { logout: () => void }) {
                               <XCircle className="w-4 h-4" />
                             </Button>
                           )}
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                            title="ลบ"
+                            onClick={() => setTenantToDelete(tenant as unknown as Tenant)}
+                            data-testid={`button-delete-${tenant.id}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -524,6 +575,13 @@ function AdminDashboard({ logout }: { logout: () => void }) {
       </main>
 
       <TenantDetailModal tenant={selectedTenant} onClose={() => setSelectedTenant(null)} />
+      {tenantToDelete && (
+        <DeleteTenantConfirm
+          tenant={tenantToDelete}
+          onClose={() => setTenantToDelete(null)}
+          onDeleted={() => setTenantToDelete(null)}
+        />
+      )}
     </div>
   );
 }

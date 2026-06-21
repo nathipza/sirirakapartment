@@ -175,6 +175,14 @@ export const GetTenantResponse = zod.object({
 
 
 /**
+ * @summary Delete tenant registration (admin)
+ */
+export const DeleteTenantParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Update tenant payment status (admin)
  */
 export const UpdateTenantStatusParams = zod.object({
@@ -421,7 +429,12 @@ export const ListResidentsResponseItem = zod.object({
   "phoneAlt": zod.string().nullish(),
   "relation": zod.string(),
   "notes": zod.string().nullish()
-}))
+})),
+  "roommates": zod.array(zod.object({
+  "name": zod.string(),
+  "phone": zod.string(),
+  "notes": zod.string().nullish()
+})).optional()
 })
 export const ListResidentsResponse = zod.array(ListResidentsResponseItem)
 
@@ -454,6 +467,11 @@ export const CreateResidentBody = zod.object({
   "phone": zod.string(),
   "phoneAlt": zod.string().nullish(),
   "relation": zod.string(),
+  "notes": zod.string().nullish()
+})).optional(),
+  "roommates": zod.array(zod.object({
+  "name": zod.string(),
+  "phone": zod.string(),
   "notes": zod.string().nullish()
 })).optional()
 })
@@ -494,7 +512,12 @@ export const GetResidentResponse = zod.object({
   "phoneAlt": zod.string().nullish(),
   "relation": zod.string(),
   "notes": zod.string().nullish()
-}))
+})),
+  "roommates": zod.array(zod.object({
+  "name": zod.string(),
+  "phone": zod.string(),
+  "notes": zod.string().nullish()
+})).optional()
 })
 
 
@@ -531,6 +554,11 @@ export const UpdateResidentBody = zod.object({
   "phoneAlt": zod.string().nullish(),
   "relation": zod.string(),
   "notes": zod.string().nullish()
+})).optional(),
+  "roommates": zod.array(zod.object({
+  "name": zod.string(),
+  "phone": zod.string(),
+  "notes": zod.string().nullish()
 })).optional()
 })
 
@@ -562,7 +590,12 @@ export const UpdateResidentResponse = zod.object({
   "phoneAlt": zod.string().nullish(),
   "relation": zod.string(),
   "notes": zod.string().nullish()
-}))
+})),
+  "roommates": zod.array(zod.object({
+  "name": zod.string(),
+  "phone": zod.string(),
+  "notes": zod.string().nullish()
+})).optional()
 })
 
 

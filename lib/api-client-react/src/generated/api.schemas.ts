@@ -219,6 +219,13 @@ export interface UploadUrlResponse {
   objectPath: string;
 }
 
+export interface Roommate {
+  name: string;
+  phone: string;
+  /** @nullable */
+  notes?: string | null;
+}
+
 export interface ResidentVehicle {
   id?: number;
   vehicleType: string;
@@ -257,6 +264,7 @@ export interface Resident {
   createdAt: string;
   vehicles: ResidentVehicle[];
   emergencyContacts: ResidentEmergencyContact[];
+  roommates?: Roommate[];
 }
 
 export interface ResidentInput {
@@ -274,6 +282,7 @@ export interface ResidentInput {
   notes?: string | null;
   vehicles?: ResidentVehicle[];
   emergencyContacts?: ResidentEmergencyContact[];
+  roommates?: Roommate[];
 }
 
 export interface SiteSettings {

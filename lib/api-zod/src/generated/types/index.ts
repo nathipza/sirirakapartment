@@ -20,6 +20,7 @@ export * from './roomDetail';
 export * from './roomImage';
 export * from './roomImageInput';
 export * from './roomInput';
+export * from './roommate';
 export * from './roomUpdateInput';
 export * from './siteSettings';
 export * from './siteSettingsInput';

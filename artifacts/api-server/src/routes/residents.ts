@@ -26,6 +26,10 @@ function formatResident(
   vehicles: VehicleRow[],
   contacts: ContactRow[],
 ) {
+  let roommates: { name: string; phone: string; notes: string | null }[] = [];
+  if (resident.roommates) {
+    try { roommates = JSON.parse(resident.roommates); } catch { roommates = []; }
+  }
   return {
     ...resident,
     moveInDate: resident.moveInDate ?? "",
@@ -51,6 +55,7 @@ function formatResident(
       relation: c.relation,
       notes: c.notes,
     })),
+    roommates,
   };
 }
 
@@ -203,6 +208,7 @@ residentsRouter.post("/admin/residents", async (req, res): Promise<void> => {
           moveInDate: data.moveInDate,
           contractEndDate: data.contractEndDate ?? null,
           notes: data.notes ?? null,
+          roommates: data.roommates && data.roommates.length > 0 ? JSON.stringify(data.roommates) : null,
         })
         .returning();
       if (!created) {
@@ -262,6 +268,7 @@ residentsRouter.put("/admin/residents/:id", async (req, res): Promise<void> => {
           moveInDate: data.moveInDate,
           contractEndDate: data.contractEndDate ?? null,
           notes: data.notes ?? null,
+          roommates: data.roommates && data.roommates.length > 0 ? JSON.stringify(data.roommates) : null,
           updatedAt: new Date(),
         })
         .where(eq(residentsTable.id, id))

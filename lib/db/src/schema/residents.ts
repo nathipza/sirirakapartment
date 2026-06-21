@@ -11,6 +11,7 @@ export const residentsTable = pgTable("residents", {
   moveInDate: date("move_in_date", { mode: "string" }).notNull(),
   contractEndDate: date("contract_end_date", { mode: "string" }),
   notes: text("notes"),
+  roommates: text("roommates"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

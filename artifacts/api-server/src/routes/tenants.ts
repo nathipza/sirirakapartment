@@ -170,6 +170,28 @@ router.patch("/tenants/:id/status", async (req, res): Promise<void> => {
   }
 });
 
+router.delete("/tenants/:id", async (req, res): Promise<void> => {
+  const params = GetTenantParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  try {
+    const [deleted] = await db
+      .delete(tenantsTable)
+      .where(eq(tenantsTable.id, params.data.id))
+      .returning({ id: tenantsTable.id });
+    if (!deleted) {
+      res.status(404).json({ error: "ไม่พบข้อมูลผู้เช่า" });
+      return;
+    }
+    res.status(204).send();
+  } catch (err) {
+    req.log.error({ err }, "Error deleting tenant");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 function formatTenant(tenant: typeof tenantsTable.$inferSelect) {
   return {
     ...tenant,

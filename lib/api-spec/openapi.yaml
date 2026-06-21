@@ -122,6 +122,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteTenant
+      tags: [tenants]
+      summary: Delete tenant registration (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Tenant deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /tenants/{id}/status:
     patch:
@@ -985,6 +1004,17 @@ components:
         objectPath:
           type: string
 
+    Roommate:
+      type: object
+      required: [name, phone]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        notes:
+          type: ["string", "null"]
+
     ResidentVehicle:
       type: object
       required: [vehicleType, brand, model, color, licensePlate, licenseProvince]
@@ -1055,6 +1085,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ResidentEmergencyContact"
+        roommates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Roommate"
 
     ResidentInput:
       type: object
@@ -1086,6 +1120,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ResidentEmergencyContact"
+        roommates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Roommate"
 
     SiteSettings:
       type: object

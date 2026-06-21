@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useListResidents,
+  useListTenants,
   useCreateResident,
   useUpdateResident,
   useDeleteResident,
@@ -11,6 +12,7 @@ import {
   type ResidentVehicle,
   type ResidentEmergencyContact,
   type ResidentInput,
+  type Roommate,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,18 +32,22 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Search, Plus, Pencil, Trash2, Loader2, Users, Car, Phone, X } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, Loader2, Users, Car, Phone, X, UserPlus, Download } from "lucide-react";
 
 const VEHICLE_TYPES = ["รถยนต์", "รถจักรยานยนต์", "รถกระบะ", "อื่นๆ"];
 
 type VehicleForm = ResidentVehicle;
 type ContactForm = ResidentEmergencyContact;
+type RoommateForm = { name: string; phone: string; notes: string };
 
 function emptyVehicle(): VehicleForm {
   return { vehicleType: "รถยนต์", brand: "", model: "", color: "", licensePlate: "", licenseProvince: "" };
 }
 function emptyContact(): ContactForm {
   return { contactName: "", phone: "", phoneAlt: "", relation: "", notes: "" };
+}
+function emptyRoommate(): RoommateForm {
+  return { name: "", phone: "", notes: "" };
 }
 
 /* ── Resident form modal ── */
@@ -50,24 +56,27 @@ function ResidentFormModal({
   buildingOptions,
   onClose,
   onSaved,
+  prefill,
 }: {
   editResident: Resident | null;
   buildingOptions: string[];
   onClose: () => void;
   onSaved: () => void;
+  prefill?: Partial<ResidentInput>;
 }) {
   const isEdit = !!editResident;
-  const [firstName, setFirstName] = useState(editResident?.firstName ?? "");
-  const [lastName, setLastName] = useState(editResident?.lastName ?? "");
-  const [phone, setPhone] = useState(editResident?.phone ?? "");
-  const [email, setEmail] = useState(editResident?.email ?? "");
-  const [building, setBuilding] = useState(editResident?.building ?? buildingOptions[0] ?? "");
-  const [roomNumber, setRoomNumber] = useState(editResident?.roomNumber ?? "");
-  const [moveInDate, setMoveInDate] = useState(editResident?.moveInDate ?? "");
+  const [firstName, setFirstName] = useState(editResident?.firstName ?? prefill?.firstName ?? "");
+  const [lastName, setLastName] = useState(editResident?.lastName ?? prefill?.lastName ?? "");
+  const [phone, setPhone] = useState(editResident?.phone ?? prefill?.phone ?? "");
+  const [email, setEmail] = useState(editResident?.email ?? prefill?.email ?? "");
+  const [building, setBuilding] = useState(editResident?.building ?? prefill?.building ?? buildingOptions[0] ?? "");
+  const [roomNumber, setRoomNumber] = useState(editResident?.roomNumber ?? prefill?.roomNumber ?? "");
+  const [moveInDate, setMoveInDate] = useState(editResident?.moveInDate ?? prefill?.moveInDate ?? "");
   const [contractEndDate, setContractEndDate] = useState(editResident?.contractEndDate ?? "");
   const [notes, setNotes] = useState(editResident?.notes ?? "");
   const [vehicles, setVehicles] = useState<VehicleForm[]>(editResident?.vehicles ?? []);
-  const [contacts, setContacts] = useState<ContactForm[]>(editResident?.emergencyContacts ?? []);
+  const [contacts, setContacts] = useState<ContactForm[]>(editResident?.emergencyContacts ?? (prefill?.emergencyContacts as ContactForm[] | undefined) ?? []);
+  const [roommates, setRoomates] = useState<RoommateForm[]>((editResident?.roommates as RoommateForm[] | undefined) ?? []);
   const [error, setError] = useState<string | null>(null);
 
   const qc = useQueryClient();
@@ -79,6 +88,8 @@ function ResidentFormModal({
     setVehicles((v) => v.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
   const updateContact = (i: number, patch: Partial<ContactForm>) =>
     setContacts((c) => c.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
+  const updateRoommate = (i: number, patch: Partial<RoommateForm>) =>
+    setRoomates((r) => r.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,6 +104,10 @@ function ResidentFormModal({
     }
     for (const c of contacts) {
       if (!c.contactName.trim() || !c.phone.trim()) { setError("กรุณากรอกชื่อและเบอร์โทรผู้ติดต่อฉุกเฉินให้ครบ"); return; }
+    }
+
+    for (const r of roommates) {
+      if (!r.name.trim()) { setError("กรุณากรอกชื่อผู้ร่วมห้องให้ครบ"); return; }
     }
 
     const payload: ResidentInput = {
@@ -119,6 +134,11 @@ function ResidentFormModal({
         phoneAlt: c.phoneAlt?.trim() || null,
         relation: c.relation.trim(),
         notes: c.notes?.trim() || null,
+      })),
+      roommates: roommates.map((r) => ({
+        name: r.name.trim(),
+        phone: r.phone.trim(),
+        notes: r.notes.trim() || null,
       })),
     };
 
@@ -288,6 +308,38 @@ function ResidentFormModal({
             ))}
           </div>
 
+          {/* Roommates */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-foreground flex items-center gap-1.5"><UserPlus className="w-4 h-4" />ผู้ร่วมห้อง</p>
+              <Button type="button" size="sm" variant="outline" onClick={() => setRoomates((r) => [...r, emptyRoommate()])} data-testid="button-add-roommate">
+                <Plus className="w-3.5 h-3.5 mr-1" />เพิ่มผู้ร่วมห้อง
+              </Button>
+            </div>
+            {roommates.length === 0 && <p className="text-xs text-muted-foreground">ยังไม่มีข้อมูลผู้ร่วมห้อง</p>}
+            {roommates.map((r, i) => (
+              <div key={i} className="rounded-lg border border-border p-3 space-y-3 relative">
+                <button type="button" onClick={() => setRoomates((arr) => arr.filter((_, idx) => idx !== i))} className="absolute top-2 right-2 text-muted-foreground hover:text-destructive" aria-label="ลบผู้ร่วมห้อง">
+                  <X className="w-4 h-4" />
+                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">ชื่อ-นามสกุล <span className="text-destructive">*</span></Label>
+                    <Input value={r.name} onChange={(e) => updateRoommate(i, { name: e.target.value })} placeholder="ชื่อผู้ร่วมห้อง" data-testid={`input-roommate-name-${i}`} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">เบอร์โทรศัพท์</Label>
+                    <Input value={r.phone} onChange={(e) => updateRoommate(i, { phone: e.target.value })} placeholder="เบอร์โทร" data-testid={`input-roommate-phone-${i}`} />
+                  </div>
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label className="text-xs">หมายเหตุ</Label>
+                    <Input value={r.notes} onChange={(e) => updateRoommate(i, { notes: e.target.value })} placeholder="เช่น ความสัมพันธ์ หรือข้อมูลเพิ่มเติม" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
           {/* Notes */}
           <div className="space-y-1.5">
             <Label>หมายเหตุเพิ่มเติม</Label>
@@ -394,6 +446,21 @@ function ResidentDetailModal({ resident, onClose }: { resident: Resident | null;
             )}
           </div>
 
+          <div>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5"><UserPlus className="w-3.5 h-3.5" />ผู้ร่วมห้อง ({(resident.roommates ?? []).length})</p>
+            {(resident.roommates ?? []).length === 0 ? <p className="text-muted-foreground text-xs">ไม่มี</p> : (
+              <div className="space-y-2">
+                {(resident.roommates ?? []).map((r: Roommate, i: number) => (
+                  <div key={i} className="rounded-lg border border-border p-2.5">
+                    <p className="font-medium text-foreground">{r.name}</p>
+                    {r.phone && <p className="text-xs text-muted-foreground">{r.phone}</p>}
+                    {r.notes && <p className="text-xs text-muted-foreground mt-0.5">{r.notes}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           {resident.notes && (
             <div>
               <p className="text-xs text-muted-foreground">หมายเหตุ</p>
@@ -406,11 +473,104 @@ function ResidentDetailModal({ resident, onClose }: { resident: Resident | null;
   );
 }
 
+/* ── Import confirmed tenants modal ── */
+function ImportTenantsModal({ onClose, onImported }: { onClose: () => void; onImported: () => void }) {
+  const qc = useQueryClient();
+  const createResident = useCreateResident();
+  const [importing, setImporting] = useState<number | null>(null);
+  const [imported, setImported] = useState<Set<number>>(new Set());
+
+  const { data, isLoading } = useListTenants({ status: "confirmed", limit: 100 });
+  const tenants = data?.tenants ?? [];
+
+  const handleImport = async (t: (typeof tenants)[number]) => {
+    setImporting(t.id);
+    try {
+      await createResident.mutateAsync({
+        data: {
+          firstName: t.firstName,
+          lastName: t.lastName,
+          phone: t.phone,
+          email: t.email ?? null,
+          building: t.building,
+          roomNumber: t.roomNumber,
+          moveInDate: t.moveInDate,
+          contractEndDate: null,
+          notes: null,
+          vehicles: [],
+          emergencyContacts: t.emergencyContactName
+            ? [{ contactName: t.emergencyContactName, phone: t.emergencyContactPhone, phoneAlt: null, relation: t.emergencyContactRelation, notes: null }]
+            : [],
+          roommates: [],
+        },
+      });
+      setImported((prev) => new Set([...prev, t.id]));
+      qc.invalidateQueries({ queryKey: getListResidentsQueryKey().slice(0, 1) });
+      onImported();
+    } catch { /* ignore */ } finally {
+      setImporting(null);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Download className="w-5 h-5" />
+            นำเข้าจากผู้ลงทะเบียน (ยืนยันแล้ว)
+          </DialogTitle>
+        </DialogHeader>
+        {isLoading ? (
+          <div className="space-y-2 py-4">
+            {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}
+          </div>
+        ) : tenants.length === 0 ? (
+          <div className="py-12 text-center text-muted-foreground">
+            <Users className="w-10 h-10 mx-auto mb-2 opacity-30" />
+            <p className="text-sm">ไม่มีผู้เช่าที่ได้รับการยืนยันในระบบ</p>
+          </div>
+        ) : (
+          <div className="space-y-2 mt-2">
+            <p className="text-xs text-muted-foreground mb-3">
+              รายชื่อผู้ที่ลงทะเบียนและได้รับการยืนยันแล้ว — คลิก "นำเข้า" เพื่อเพิ่มเป็นผู้พักอาศัย
+            </p>
+            {tenants.map((t) => (
+              <div key={t.id} className="flex items-center justify-between gap-3 rounded-lg border border-border px-4 py-3">
+                <div className="min-w-0">
+                  <p className="font-medium text-foreground text-sm truncate">{t.prefix}{t.firstName} {t.lastName}</p>
+                  <p className="text-xs text-muted-foreground">{t.building} / {t.roomNumber} · {t.phone}</p>
+                </div>
+                <Button
+                  size="sm"
+                  variant={imported.has(t.id) ? "outline" : "default"}
+                  disabled={importing === t.id || imported.has(t.id)}
+                  onClick={() => handleImport(t)}
+                  data-testid={`button-import-tenant-${t.id}`}
+                  className="shrink-0"
+                >
+                  {importing === t.id ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : imported.has(t.id) ? "นำเข้าแล้ว" : "นำเข้า"}
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="flex justify-end mt-4">
+          <Button variant="outline" onClick={onClose}>ปิด</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /* ── Main section ── */
 export function AdminResidentsSection() {
   const [search, setSearch] = useState("");
   const [buildingFilter, setBuildingFilter] = useState("all");
   const [showAdd, setShowAdd] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [editResident, setEditResident] = useState<Resident | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Resident | null>(null);
   const [detail, setDetail] = useState<Resident | null>(null);
@@ -450,6 +610,9 @@ export function AdminResidentsSection() {
             {buildingOptions.map((b) => <SelectItem key={b} value={b}>{b}</SelectItem>)}
           </SelectContent>
         </Select>
+        <Button variant="outline" onClick={() => setShowImport(true)} data-testid="button-import-tenants">
+          <Download className="w-4 h-4 mr-1" />นำเข้าจากผู้ลงทะเบียน
+        </Button>
         <Button onClick={() => setShowAdd(true)} data-testid="button-add-resident">
           <Plus className="w-4 h-4 mr-1" />เพิ่มผู้พักอาศัย
         </Button>
@@ -537,6 +700,12 @@ export function AdminResidentsSection() {
           resident={deleteTarget}
           onClose={() => setDeleteTarget(null)}
           onDeleted={() => setDeleteTarget(null)}
+        />
+      )}
+      {showImport && (
+        <ImportTenantsModal
+          onClose={() => setShowImport(false)}
+          onImported={() => {}}
         />
       )}
       <ResidentDetailModal resident={detail} onClose={() => setDetail(null)} />

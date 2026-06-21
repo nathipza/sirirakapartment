@@ -7,6 +7,7 @@
  */
 import type { ResidentEmergencyContact } from './residentEmergencyContact';
 import type { ResidentVehicle } from './residentVehicle';
+import type { Roommate } from './roommate';
 
 export interface ResidentInput {
   firstName: string;
@@ -23,4 +24,5 @@ export interface ResidentInput {
   notes?: string | null;
   vehicles?: ResidentVehicle[];
   emergencyContacts?: ResidentEmergencyContact[];
+  roommates?: Roommate[];
 }

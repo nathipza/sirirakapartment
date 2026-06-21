@@ -7,6 +7,7 @@
  */
 import type { ResidentEmergencyContact } from './residentEmergencyContact';
 import type { ResidentVehicle } from './residentVehicle';
+import type { Roommate } from './roommate';
 
 export interface Resident {
   id: number;
@@ -25,4 +26,5 @@ export interface Resident {
   createdAt: string;
   vehicles: ResidentVehicle[];
   emergencyContacts: ResidentEmergencyContact[];
+  roommates?: Roommate[];
 }
