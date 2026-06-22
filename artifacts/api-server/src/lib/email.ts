@@ -305,3 +305,67 @@ export async function sendTenantRejectionEmail(tenant: {
     logger.error({ err }, "Failed to send tenant rejection email");
   }
 }
+
+export async function sendEmployeeWelcomeEmail(employee: {
+  fullName: string;
+  nickname: string;
+  position: string;
+  email: string;
+}): Promise<void> {
+  const transporter = createTransporter();
+  if (!transporter) {
+    logger.warn("SMTP not configured — skipping employee welcome email");
+    return;
+  }
+
+  const baseUrl = getBaseUrl();
+
+  const html = `
+    <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
+      ${coverImageHtml(baseUrl)}
+      <h2 style="color:#1d4ed8;margin-top:8px;">${BRAND}</h2>
+      <p style="color:#555;margin-top:0;">${TAGLINE}</p>
+
+      <div style="background:#f0f9ff;border-left:4px solid #0ea5e9;padding:20px;margin:20px 0;border-radius:6px;">
+        <h3 style="margin:0 0 8px 0;color:#0369a1;font-size:18px;">🎉 ยินดีต้อนรับสู่ครอบครัว Sirirak!</h3>
+        <p style="margin:0;font-size:16px;color:#0c4a6e;">
+          เรียน คุณ<strong>${employee.fullName}</strong> (${employee.nickname})
+        </p>
+      </div>
+
+      <p style="font-size:15px;line-height:1.8;color:#333;">
+        ทางทีมงาน <strong>${BRAND}</strong> มีความยินดีเป็นอย่างยิ่งที่ได้ต้อนรับคุณเข้าสู่ทีมงานของเราในตำแหน่ง
+        <strong style="color:#1d4ed8;">${employee.position}</strong>
+      </p>
+
+      <p style="font-size:15px;line-height:1.8;color:#333;">
+        เราหวังเป็นอย่างยิ่งว่าเราจะได้ร่วมงานกันอย่างราบรื่นและมีความสุข
+        ขอให้คุณมีความสำเร็จและความก้าวหน้าในหน้าที่การงานตลอดไปนะครับ/นะครับ 😊
+      </p>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:20px 0;">
+        <p style="margin:0 0 8px 0;font-weight:bold;color:#334155;">ข้อมูลการติดต่อ</p>
+        <p style="margin:4px 0;color:#555;">📞 093-7363396 (คุณเบส)</p>
+        <p style="margin:4px 0;color:#555;">📞 082-8253916 (คุณนพ)</p>
+        <p style="margin:4px 0;color:#555;">✉️ <a href="mailto:${ADMIN_EMAIL}" style="color:#1d4ed8;">${ADMIN_EMAIL}</a></p>
+      </div>
+
+      <p style="font-size:15px;color:#333;">ขอบคุณและยินดีต้อนรับอีกครั้ง 🙏</p>
+      <p style="color:#888;font-size:13px;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:16px;">
+        อีเมลนี้ส่งโดยอัตโนมัติจากระบบ ${BRAND} — กรุณาอย่าตอบกลับอีเมลฉบับนี้โดยตรง
+      </p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"${BRAND}" <${process.env["SMTP_USER"]}>`,
+      to: employee.email,
+      subject: `ยินดีต้อนรับเข้าสู่ทีมงาน ${BRAND} 🎉`,
+      html,
+    });
+    logger.info({ to: employee.email }, "Employee welcome email sent");
+  } catch (err) {
+    logger.error({ err }, "Failed to send employee welcome email");
+  }
+}

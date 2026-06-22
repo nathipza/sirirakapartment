@@ -2,6 +2,8 @@ import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, employeesTable } from "@workspace/db";
 import { CreateEmployeeBody, UpdateEmployeeBody, GetEmployeeParams, DeleteEmployeeParams } from "@workspace/api-zod";
+import { sendEmployeeWelcomeEmail } from "../lib/email";
+import { logger } from "../lib/logger";
 
 export const employeesRouter: IRouter = Router();
 
@@ -56,6 +58,14 @@ employeesRouter.post("/admin/employees", async (req, res): Promise<void> => {
       trueMoneyNumber: d.trueMoneyNumber ?? null,
     }).returning();
     if (!employee) { res.status(500).json({ error: "Failed to create employee" }); return; }
+    if (employee.email) {
+      sendEmployeeWelcomeEmail({
+        fullName: employee.fullName,
+        nickname: employee.nickname,
+        position: employee.position,
+        email: employee.email,
+      }).catch((err) => logger.error({ err }, "Employee welcome email failed"));
+    }
     res.status(201).json(fmt(employee));
   } catch (err) {
     req.log.error({ err }, "Error creating employee");
