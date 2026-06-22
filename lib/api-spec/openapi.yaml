@@ -699,6 +699,16 @@ components:
           type: ["string", "null"]
         coResidentLastName:
           type: ["string", "null"]
+        paymentDepositAmount:
+          type: ["string", "null"]
+        paymentAdvanceAmount:
+          type: ["string", "null"]
+        paymentRentAmount:
+          type: ["string", "null"]
+        paymentOtherAmount:
+          type: ["string", "null"]
+        depositSlipPaths:
+          type: ["string", "null"]
         consentPrivacy:
           type: boolean
         consentRentalAgreement:
@@ -814,6 +824,16 @@ components:
         coResidentFirstName:
           type: ["string", "null"]
         coResidentLastName:
+          type: ["string", "null"]
+        paymentDepositAmount:
+          type: ["string", "null"]
+        paymentAdvanceAmount:
+          type: ["string", "null"]
+        paymentRentAmount:
+          type: ["string", "null"]
+        paymentOtherAmount:
+          type: ["string", "null"]
+        depositSlipPaths:
           type: ["string", "null"]
         consentPrivacy:
           type: boolean

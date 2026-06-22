@@ -72,6 +72,11 @@ export async function sendAdminNotificationEmail(tenant: {
   passportImagePath?: string | null;
   depositSlipPath?: string | null;
   rentSlipPath?: string | null;
+  paymentDepositAmount?: string | null;
+  paymentAdvanceAmount?: string | null;
+  paymentRentAmount?: string | null;
+  paymentOtherAmount?: string | null;
+  depositSlipPaths?: string | null;
 }): Promise<void> {
   const transporter = createTransporter();
   if (!transporter) {
@@ -81,13 +86,26 @@ export async function sendAdminNotificationEmail(tenant: {
 
   const baseUrl = getBaseUrl();
 
-  const docLinks = [
-    tenant.idCardImagePath ? `<a href="${baseUrl}/api/storage${tenant.idCardImagePath}">บัตรประชาชน</a>` : null,
-    tenant.houseRegistrationImagePath ? `<a href="${baseUrl}/api/storage${tenant.houseRegistrationImagePath}">ทะเบียนบ้าน</a>` : null,
-    tenant.passportImagePath ? `<a href="${baseUrl}/api/storage${tenant.passportImagePath}">หนังสือเดินทาง</a>` : null,
-    tenant.depositSlipPath ? `<a href="${baseUrl}/api/storage${tenant.depositSlipPath}">สลิปการโอนเงิน</a>` : null,
-    tenant.rentSlipPath ? `<a href="${baseUrl}/api/storage${tenant.rentSlipPath}">สลิปค่าเช่า</a>` : null,
-  ].filter(Boolean).join(" | ");
+  const slipLinks: string[] = [];
+  if (tenant.idCardImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.idCardImagePath}">บัตรประชาชน</a>`);
+  if (tenant.houseRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.houseRegistrationImagePath}">ทะเบียนบ้าน</a>`);
+  if (tenant.passportImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.passportImagePath}">หนังสือเดินทาง</a>`);
+  if (tenant.depositSlipPath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.depositSlipPath}">สลิปการโอนเงิน</a>`);
+  if (tenant.rentSlipPath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.rentSlipPath}">สลิปค่าเช่า</a>`);
+  if (tenant.depositSlipPaths) {
+    try {
+      const paths: string[] = JSON.parse(tenant.depositSlipPaths);
+      paths.forEach((p, i) => slipLinks.push(`<a href="${baseUrl}/api/storage${p}">สลิปที่ ${i + 1}</a>`));
+    } catch { /* ignore */ }
+  }
+  const docLinks = slipLinks.join(" | ");
+
+  const paymentRows = [
+    tenant.paymentDepositAmount ? `<tr><td><b>ค่าประกัน</b></td><td>${Number(tenant.paymentDepositAmount).toLocaleString("th-TH")} บาท</td></tr>` : "",
+    tenant.paymentAdvanceAmount ? `<tr><td><b>ค่าล่วงหน้า</b></td><td>${Number(tenant.paymentAdvanceAmount).toLocaleString("th-TH")} บาท</td></tr>` : "",
+    tenant.paymentRentAmount ? `<tr><td><b>ค่าเช่า</b></td><td>${Number(tenant.paymentRentAmount).toLocaleString("th-TH")} บาท</td></tr>` : "",
+    tenant.paymentOtherAmount ? `<tr><td><b>ค่าอื่นๆ</b></td><td>${Number(tenant.paymentOtherAmount).toLocaleString("th-TH")} บาท</td></tr>` : "",
+  ].filter(Boolean).join("");
 
   const html = `
     <div style="font-family:sans-serif;max-width:640px;margin:0 auto;">
@@ -109,6 +127,7 @@ export async function sendAdminNotificationEmail(tenant: {
         <tr><td><b>วันที่เข้าอยู่</b></td><td>${tenant.moveInDate}</td></tr>
         <tr><td><b>ระยะเวลา</b></td><td>${tenant.rentalDuration}</td></tr>
         <tr><td><b>สูบบุหรี่</b></td><td>${tenant.smoking ? "🚬 ใช่" : "✅ ไม่สูบบุหรี่"}</td></tr>
+        ${paymentRows ? `<tr style="background:#f0f4ff;"><td colspan="2"><b>💳 ยอดชำระเงิน</b></td></tr>${paymentRows}` : ""}
         <tr style="background:#f0f4ff;"><td colspan="2"><b>✅ การยินยอม</b></td></tr>
         <tr><td><b>ยินยอมเก็บข้อมูลส่วนบุคคล</b></td><td>${checkBox(tenant.consentPrivacy)}</td></tr>
         <tr><td><b>ยอมรับข้อตกลงการเช่า</b></td><td>${checkBox(tenant.consentRentalAgreement)}</td></tr>

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { MultiFileUpload } from "@/components/multi-file-upload";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -109,6 +111,16 @@ const T = {
     car_upload: "อัปโหลดทะเบียนรถยนต์",
     moto: "รูปทะเบียนรถจักรยานยนต์",
     moto_upload: "อัปโหลดทะเบียนรถจักรยานยนต์",
+    payment_qr_a: "ชำระเงินตึก A",
+    payment_qr_b: "ชำระเงินตึก B",
+    payment_amounts: "โปรดกรอกจำนวนเงินที่สแกนจ่าย",
+    payment_deposit: "ค่าประกัน",
+    payment_advance: "ค่าล่วงหน้า",
+    payment_rent: "ค่าเช่า",
+    payment_other: "ค่าอื่นๆ (ถ้ามี)",
+    payment_note: "หากท่านไม่ได้ชำระข้อใดกรุณาเว้นช่องว่าง",
+    slip_upload: "อัปโหลดสลิปการโอนเงิน (สูงสุด 5 ใบ ขนาดไม่เกิน 15MB)",
+    slip_warning: "กรณีอัปโหลดสลิปผิดหรือต้องการแก้ไขข้อมูลโปรดติดต่อ 082-8253916 (คุณนพ)",
     deposit: "สลิปการโอนเงิน",
     deposit_upload: "อัปโหลดสลิปการโอนเงิน",
     c_privacy: "ยินยอมให้ Sirirak Apartment Songkhla เก็บ รวบรวม และใช้ข้อมูลส่วนบุคคล",
@@ -208,6 +220,16 @@ const T = {
     car_upload: "Upload Car Registration",
     moto: "Motorcycle Registration",
     moto_upload: "Upload Motorcycle Registration",
+    payment_qr_a: "Pay Building A",
+    payment_qr_b: "Pay Building B",
+    payment_amounts: "Please enter the amount you paid",
+    payment_deposit: "Security Deposit",
+    payment_advance: "Advance Payment",
+    payment_rent: "Rent",
+    payment_other: "Other Fees (if any)",
+    payment_note: "If you did not pay any item, please leave it blank",
+    slip_upload: "Upload Transfer Slips (max 5, each up to 15MB)",
+    slip_warning: "If you uploaded the wrong slip or need to make changes, please contact 082-8253916 (Khun Nop)",
     deposit: "Transfer Slip",
     deposit_upload: "Upload Transfer Slip",
     c_privacy: "I consent to Sirirak Apartment Songkhla collecting and using my personal data",
@@ -311,6 +333,11 @@ const tenantSchema = z.object({
   smoking: z.boolean(),
   coResidentFirstName: z.string().optional(),
   coResidentLastName: z.string().optional(),
+  paymentDepositAmount: z.string().optional(),
+  paymentAdvanceAmount: z.string().optional(),
+  paymentRentAmount: z.string().optional(),
+  paymentOtherAmount: z.string().optional(),
+  depositSlipPaths: z.array(z.string()).default([]),
   idCardImagePath: z.string().optional().nullable(),
   houseRegistrationImagePath: z.string().optional().nullable(),
   passportImagePath: z.string().optional().nullable(),
@@ -344,6 +371,7 @@ const DURATIONS_EN = ["1 Month", "3 Months", "6 Months", "12 Months"];
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function Home() {
   const [submitted, setSubmitted] = useState(false);
+  const [qrOpen, setQrOpen] = useState<"A" | "B" | null>(null);
   const queryClient = useQueryClient();
   const createTenant = useCreateTenant();
   const { lang, toggleLang } = useLang();
@@ -389,6 +417,11 @@ export default function Home() {
       smoking: false,
       coResidentFirstName: "",
       coResidentLastName: "",
+      paymentDepositAmount: "",
+      paymentAdvanceAmount: "",
+      paymentRentAmount: "",
+      paymentOtherAmount: "",
+      depositSlipPaths: [],
       idCardImagePath: null,
       houseRegistrationImagePath: null,
       passportImagePath: null,
@@ -425,6 +458,11 @@ export default function Home() {
           addressPostalCode: values.addressPostalCode || null,
           coResidentFirstName: values.coResidentFirstName || null,
           coResidentLastName: values.coResidentLastName || null,
+          paymentDepositAmount: values.paymentDepositAmount || null,
+          paymentAdvanceAmount: values.paymentAdvanceAmount || null,
+          paymentRentAmount: values.paymentRentAmount || null,
+          paymentOtherAmount: values.paymentOtherAmount || null,
+          depositSlipPaths: values.depositSlipPaths.length > 0 ? JSON.stringify(values.depositSlipPaths) : null,
           idCardImagePath: values.idCardImagePath || null,
           houseRegistrationImagePath: values.houseRegistrationImagePath || null,
           passportImagePath: values.passportImagePath || null,
@@ -1132,23 +1170,105 @@ export default function Home() {
               <div className="border-b border-border pb-2">
                 <h2 className="text-base font-semibold text-foreground">{tr.sec6}</h2>
               </div>
-              <div className="grid grid-cols-1 gap-4">
-                <FormField
-                  control={form.control}
-                  name="depositSlipPath"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{tr.deposit} <span className="text-destructive">*</span></FormLabel>
-                      <FileUpload
-                        label={tr.deposit_upload}
-                        value={field.value}
-                        onUploadSuccess={(path) => field.onChange(path)}
-                        onRemove={() => field.onChange(null)}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
+
+              {/* QR payment buttons */}
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setQrOpen("A")}
+                  className="px-5 py-2.5 rounded-md text-sm font-semibold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 transition-colors"
+                >
+                  {tr.payment_qr_a}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQrOpen("B")}
+                  className="px-5 py-2.5 rounded-md text-sm font-semibold text-white bg-green-600 hover:bg-green-700 active:bg-green-800 transition-colors"
+                >
+                  {tr.payment_qr_b}
+                </button>
+              </div>
+
+              {/* QR code dialog */}
+              <Dialog open={qrOpen !== null} onOpenChange={() => setQrOpen(null)}>
+                <DialogContent className="max-w-sm p-4">
+                  <img
+                    src={qrOpen === "A" ? "/qr-building-a.jpeg" : "/qr-building-b.jpeg"}
+                    alt={`QR Code ตึก ${qrOpen}`}
+                    className="w-full rounded-lg"
+                  />
+                </DialogContent>
+              </Dialog>
+
+              {/* Payment amounts */}
+              <div className="space-y-3 rounded-lg border border-border p-4">
+                <p className="text-sm font-medium text-foreground">{tr.payment_amounts}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="paymentDepositAmount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{tr.payment_deposit}</FormLabel>
+                        <FormControl>
+                          <Input type="number" min="0" placeholder="0" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="paymentAdvanceAmount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{tr.payment_advance}</FormLabel>
+                        <FormControl>
+                          <Input type="number" min="0" placeholder="0" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="paymentRentAmount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{tr.payment_rent}</FormLabel>
+                        <FormControl>
+                          <Input type="number" min="0" placeholder="0" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="paymentOtherAmount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{tr.payment_other}</FormLabel>
+                        <FormControl>
+                          <Input type="number" min="0" placeholder="0" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <p className="text-sm font-medium text-destructive">{tr.payment_note}</p>
+              </div>
+
+              {/* Multi-slip upload */}
+              <div className="space-y-3">
+                <p className="text-sm font-medium text-foreground">{tr.slip_upload}</p>
+                <MultiFileUpload
+                  max={5}
+                  value={form.watch("depositSlipPaths")}
+                  onChange={(paths) => form.setValue("depositSlipPaths", paths)}
                 />
+                <p className="text-sm font-medium text-destructive">{tr.slip_warning}</p>
               </div>
             </section>
 

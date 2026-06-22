@@ -59,6 +59,16 @@ export interface TenantInput {
   coResidentFirstName?: string | null;
   /** @nullable */
   coResidentLastName?: string | null;
+  /** @nullable */
+  paymentDepositAmount?: string | null;
+  /** @nullable */
+  paymentAdvanceAmount?: string | null;
+  /** @nullable */
+  paymentRentAmount?: string | null;
+  /** @nullable */
+  paymentOtherAmount?: string | null;
+  /** @nullable */
+  depositSlipPaths?: string | null;
   consentPrivacy: boolean;
   consentRentalAgreement: boolean;
   consentRefundPolicy: boolean;

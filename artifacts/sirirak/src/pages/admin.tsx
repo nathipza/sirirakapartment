@@ -69,6 +69,11 @@ type Tenant = {
   rentSlipPath?: string | null;
   coResidentFirstName?: string | null;
   coResidentLastName?: string | null;
+  paymentDepositAmount?: string | null;
+  paymentAdvanceAmount?: string | null;
+  paymentRentAmount?: string | null;
+  paymentOtherAmount?: string | null;
+  depositSlipPaths?: string | null;
   createdAt: string;
 };
 
@@ -170,6 +175,14 @@ function TenantDetailModal({ tenant, onClose }: { tenant: Tenant | null; onClose
             <Row label="ยอมรับเงื่อนไขการคืนเงิน" value={tenant.consentRefundPolicy ? "✅ ยืนยัน" : "❌ ไม่ยืนยัน"} />
             <Row label="ยอมรับกฎระเบียบหอพัก" value={tenant.consentRules ? "✅ ยืนยัน" : "❌ ไม่ยืนยัน"} />
           </Section>
+          {(tenant.paymentDepositAmount || tenant.paymentAdvanceAmount || tenant.paymentRentAmount || tenant.paymentOtherAmount) && (
+            <Section title="ยอดชำระเงิน">
+              {tenant.paymentDepositAmount && <Row label="ค่าประกัน" value={`${Number(tenant.paymentDepositAmount).toLocaleString("th-TH")} บาท`} />}
+              {tenant.paymentAdvanceAmount && <Row label="ค่าล่วงหน้า" value={`${Number(tenant.paymentAdvanceAmount).toLocaleString("th-TH")} บาท`} />}
+              {tenant.paymentRentAmount && <Row label="ค่าเช่า" value={`${Number(tenant.paymentRentAmount).toLocaleString("th-TH")} บาท`} />}
+              {tenant.paymentOtherAmount && <Row label="ค่าอื่นๆ" value={`${Number(tenant.paymentOtherAmount).toLocaleString("th-TH")} บาท`} />}
+            </Section>
+          )}
           <Section title="เอกสารแนบ">
             <div className="flex flex-wrap gap-3">
               <DocLink label="บัตรประชาชน" path={tenant.idCardImagePath} />
@@ -179,8 +192,14 @@ function TenantDetailModal({ tenant, onClose }: { tenant: Tenant | null; onClose
               <DocLink label="ทะเบียนรถจักรยานยนต์" path={tenant.motorcycleRegistrationImagePath} />
               <DocLink label="สลิปการโอนเงิน" path={tenant.depositSlipPath} />
               <DocLink label="สลิปค่าเช่า" path={tenant.rentSlipPath} />
+              {tenant.depositSlipPaths && (() => {
+                try {
+                  const paths: string[] = JSON.parse(tenant.depositSlipPaths);
+                  return paths.map((p, i) => <DocLink key={i} label={`สลิปที่ ${i + 1}`} path={p} />);
+                } catch { return null; }
+              })()}
               {!tenant.idCardImagePath && !tenant.houseRegistrationImagePath && !tenant.passportImagePath &&
-                !tenant.depositSlipPath && !tenant.rentSlipPath && (
+                !tenant.depositSlipPath && !tenant.rentSlipPath && !tenant.depositSlipPaths && (
                 <span className="text-muted-foreground">ไม่มีเอกสาร</span>
               )}
             </div>
