@@ -1,0 +1,514 @@
+import { useState } from "react";
+import {
+  useListEmployees,
+  useCreateEmployee,
+  useUpdateEmployee,
+  useDeleteEmployee,
+  getListEmployeesQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { FileUpload } from "@/components/file-upload";
+import { Plus, Eye, Pencil, Trash2, Loader2, UserRound } from "lucide-react";
+
+type Employee = {
+  id: number;
+  fullName: string;
+  nickname: string;
+  idCardNumber?: string | null;
+  position: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  phone: string;
+  lineId?: string | null;
+  email?: string | null;
+  buildingA: boolean;
+  buildingB: boolean;
+  salaryA?: number | null;
+  salaryB?: number | null;
+  payDayA?: number | null;
+  payDayB?: number | null;
+  idCardImagePath?: string | null;
+  houseRegistrationImagePath?: string | null;
+  createdAt: string;
+};
+
+type FormData = {
+  fullName: string;
+  nickname: string;
+  idCardNumber: string;
+  position: string;
+  startDate: string;
+  endDate: string;
+  phone: string;
+  lineId: string;
+  email: string;
+  buildingA: boolean;
+  buildingB: boolean;
+  salaryA: string;
+  salaryB: string;
+  payDayA: string;
+  payDayB: string;
+  idCardImagePath: string | null;
+  houseRegistrationImagePath: string | null;
+};
+
+const emptyForm: FormData = {
+  fullName: "",
+  nickname: "",
+  idCardNumber: "",
+  position: "",
+  startDate: "",
+  endDate: "",
+  phone: "",
+  lineId: "",
+  email: "",
+  buildingA: false,
+  buildingB: false,
+  salaryA: "",
+  salaryB: "",
+  payDayA: "",
+  payDayB: "",
+  idCardImagePath: null,
+  houseRegistrationImagePath: null,
+};
+
+function toForm(e: Employee): FormData {
+  return {
+    fullName: e.fullName,
+    nickname: e.nickname,
+    idCardNumber: e.idCardNumber ?? "",
+    position: e.position,
+    startDate: e.startDate ?? "",
+    endDate: e.endDate ?? "",
+    phone: e.phone,
+    lineId: e.lineId ?? "",
+    email: e.email ?? "",
+    buildingA: e.buildingA,
+    buildingB: e.buildingB,
+    salaryA: e.salaryA != null ? String(e.salaryA) : "",
+    salaryB: e.salaryB != null ? String(e.salaryB) : "",
+    payDayA: e.payDayA != null ? String(e.payDayA) : "",
+    payDayB: e.payDayB != null ? String(e.payDayB) : "",
+    idCardImagePath: e.idCardImagePath ?? null,
+    houseRegistrationImagePath: e.houseRegistrationImagePath ?? null,
+  };
+}
+
+function netIncome(f: FormData): number {
+  const a = f.buildingA && f.salaryA ? Number(f.salaryA) : 0;
+  const b = f.buildingB && f.salaryB ? Number(f.salaryB) : 0;
+  return a + b;
+}
+
+function DocLink({ label, path }: { label: string; path?: string | null }) {
+  if (!path) return null;
+  return (
+    <a
+      href={`/api/storage/objects${path}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 text-xs text-primary underline hover:text-primary/80"
+    >
+      {label}
+    </a>
+  );
+}
+
+/* ── Employee Form Dialog ─────────────────────────────────── */
+function EmployeeFormDialog({
+  open,
+  onClose,
+  initial,
+  editId,
+}: {
+  open: boolean;
+  onClose: () => void;
+  initial?: FormData;
+  editId?: number;
+}) {
+  const qc = useQueryClient();
+  const [form, setForm] = useState<FormData>(initial ?? emptyForm);
+  const [error, setError] = useState("");
+  const create = useCreateEmployee();
+  const update = useUpdateEmployee();
+
+  const isPending = create.isPending || update.isPending;
+
+  function set<K extends keyof FormData>(k: K, v: FormData[K]) {
+    setForm((prev) => ({ ...prev, [k]: v }));
+  }
+
+  async function handleSubmit() {
+    if (!form.fullName.trim()) { setError("กรุณากรอกชื่อและนามสกุล"); return; }
+    if (!form.nickname.trim()) { setError("กรุณากรอกชื่อเล่น"); return; }
+    if (!form.position.trim()) { setError("กรุณากรอกตำแหน่ง"); return; }
+    if (!form.phone.trim()) { setError("กรุณากรอกเบอร์โทรศัพท์"); return; }
+    setError("");
+    const body = {
+      fullName: form.fullName,
+      nickname: form.nickname,
+      idCardNumber: form.idCardNumber || null,
+      position: form.position,
+      startDate: form.startDate || null,
+      endDate: form.endDate || null,
+      phone: form.phone,
+      lineId: form.lineId || null,
+      email: form.email || null,
+      buildingA: form.buildingA,
+      buildingB: form.buildingB,
+      salaryA: form.buildingA && form.salaryA ? Number(form.salaryA) : null,
+      salaryB: form.buildingB && form.salaryB ? Number(form.salaryB) : null,
+      payDayA: form.buildingA && form.payDayA ? Number(form.payDayA) : null,
+      payDayB: form.buildingB && form.payDayB ? Number(form.payDayB) : null,
+      idCardImagePath: form.idCardImagePath || null,
+      houseRegistrationImagePath: form.houseRegistrationImagePath || null,
+    };
+    try {
+      if (editId != null) {
+        await update.mutateAsync({ id: editId, data: body });
+      } else {
+        await create.mutateAsync({ data: body });
+      }
+      qc.invalidateQueries({ queryKey: getListEmployeesQueryKey() });
+      onClose();
+    } catch {
+      setError("เกิดข้อผิดพลาด กรุณาลองอีกครั้ง");
+    }
+  }
+
+  const F = ({ label, k, type = "text", placeholder = "" }: { label: string; k: keyof FormData; type?: string; placeholder?: string }) => (
+    <div className="space-y-1">
+      <Label className="text-sm">{label}</Label>
+      <Input
+        type={type}
+        placeholder={placeholder}
+        value={form[k] as string}
+        onChange={(e) => set(k, e.target.value as FormData[typeof k])}
+      />
+    </div>
+  );
+
+  const net = netIncome(form);
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{editId != null ? "แก้ไขข้อมูลพนักงาน" : "เพิ่มพนักงานใหม่"}</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4 py-2">
+          {/* ข้อมูลทั่วไป */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <F label="ชื่อและนามสกุล *" k="fullName" placeholder="ชื่อจริง นามสกุล" />
+            <F label="ชื่อเล่น *" k="nickname" placeholder="ชื่อเล่น" />
+            <F label="เลขบัตรประชาชน" k="idCardNumber" placeholder="1-XXXX-XXXXX-XX-X" />
+            <F label="ตำแหน่ง *" k="position" placeholder="เช่น แม่บ้าน, รปภ." />
+            <F label="วันเริ่มงาน" k="startDate" type="date" />
+            <F label="วันสิ้นสุด" k="endDate" type="date" />
+            <F label="เบอร์โทรศัพท์ *" k="phone" type="tel" placeholder="08X-XXXXXXX" />
+            <F label="ID LINE" k="lineId" placeholder="LINE ID" />
+            <div className="sm:col-span-2">
+              <F label="Email" k="email" type="email" placeholder="example@email.com" />
+            </div>
+          </div>
+
+          {/* ทำงานในตึก */}
+          <div className="space-y-2 rounded-lg border border-border p-3">
+            <p className="text-sm font-semibold">ทำงานในตึก</p>
+            <div className="flex flex-wrap gap-4">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.buildingA}
+                  onChange={(e) => set("buildingA", e.target.checked)}
+                  className="w-4 h-4 accent-red-600"
+                />
+                <span className="text-sm font-medium text-red-700">ตึก A</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.buildingB}
+                  onChange={(e) => set("buildingB", e.target.checked)}
+                  className="w-4 h-4 accent-green-600"
+                />
+                <span className="text-sm font-medium text-green-700">ตึก B</span>
+              </label>
+            </div>
+
+            {(form.buildingA || form.buildingB) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                {form.buildingA && (
+                  <>
+                    <div className="space-y-1">
+                      <Label className="text-sm text-red-700">เงินเดือน ตึก A (บาท)</Label>
+                      <Input type="number" min="0" placeholder="0" value={form.salaryA} onChange={(e) => set("salaryA", e.target.value)} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-sm text-red-700">จ่ายทุกวันที่ (ตึก A)</Label>
+                      <Input type="number" min="1" max="31" placeholder="เช่น 5" value={form.payDayA} onChange={(e) => set("payDayA", e.target.value)} />
+                    </div>
+                  </>
+                )}
+                {form.buildingB && (
+                  <>
+                    <div className="space-y-1">
+                      <Label className="text-sm text-green-700">เงินเดือน ตึก B (บาท)</Label>
+                      <Input type="number" min="0" placeholder="0" value={form.salaryB} onChange={(e) => set("salaryB", e.target.value)} />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-sm text-green-700">จ่ายทุกวันที่ (ตึก B)</Label>
+                      <Input type="number" min="1" max="31" placeholder="เช่น 5" value={form.payDayB} onChange={(e) => set("payDayB", e.target.value)} />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {net > 0 && (
+              <div className="mt-2 rounded-md bg-blue-50 border border-blue-200 px-3 py-2 text-sm text-blue-800 font-semibold">
+                รายได้สุทธิต่อคน: {net.toLocaleString("th-TH")} บาท
+              </div>
+            )}
+          </div>
+
+          {/* เอกสาร */}
+          <div className="space-y-3">
+            <p className="text-sm font-semibold">เอกสารแนบ</p>
+            <div className="space-y-1">
+              <Label className="text-sm">ภาพถ่ายบัตรประชาชน</Label>
+              <FileUpload
+                label="อัปโหลดบัตรประชาชน"
+                value={form.idCardImagePath}
+                onUploadSuccess={(p) => set("idCardImagePath", p)}
+                onRemove={() => set("idCardImagePath", null)}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-sm">สำเนาทะเบียนบ้าน</Label>
+              <FileUpload
+                label="อัปโหลดทะเบียนบ้าน"
+                value={form.houseRegistrationImagePath}
+                onUploadSuccess={(p) => set("houseRegistrationImagePath", p)}
+                onRemove={() => set("houseRegistrationImagePath", null)}
+              />
+            </div>
+          </div>
+
+          {error && <p className="text-sm text-destructive">{error}</p>}
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={onClose} disabled={isPending}>ยกเลิก</Button>
+            <Button onClick={handleSubmit} disabled={isPending}>
+              {isPending ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : null}
+              ยืนยันข้อมูล
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ── Employee Detail Dialog ───────────────────────────────── */
+function EmployeeDetailDialog({ employee, onClose }: { employee: Employee; onClose: () => void }) {
+  const buildings = [employee.buildingA && "ตึก A", employee.buildingB && "ตึก B"].filter(Boolean).join(", ");
+  const net = (employee.buildingA ? (employee.salaryA ?? 0) : 0) + (employee.buildingB ? (employee.salaryB ?? 0) : 0);
+
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>ข้อมูลพนักงาน</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3 text-sm">
+          <div className="grid grid-cols-2 gap-y-2 gap-x-4">
+            <Kv k="ชื่อ-นามสกุล" v={employee.fullName} />
+            <Kv k="ชื่อเล่น" v={employee.nickname} />
+            <Kv k="ตำแหน่ง" v={employee.position} />
+            <Kv k="เบอร์โทร" v={employee.phone} />
+            <Kv k="เลขบัตรประชาชน" v={employee.idCardNumber} />
+            <Kv k="ID LINE" v={employee.lineId} />
+            <Kv k="Email" v={employee.email} />
+            <Kv k="ทำงานในตึก" v={buildings || "-"} />
+            <Kv k="วันเริ่มงาน" v={employee.startDate} />
+            <Kv k="วันสิ้นสุด" v={employee.endDate} />
+            {employee.buildingA && <Kv k="เงินเดือน ตึก A" v={employee.salaryA != null ? `${employee.salaryA.toLocaleString("th-TH")} บาท` : undefined} />}
+            {employee.buildingA && <Kv k="จ่ายทุกวันที่ (ตึก A)" v={employee.payDayA != null ? String(employee.payDayA) : undefined} />}
+            {employee.buildingB && <Kv k="เงินเดือน ตึก B" v={employee.salaryB != null ? `${employee.salaryB.toLocaleString("th-TH")} บาท` : undefined} />}
+            {employee.buildingB && <Kv k="จ่ายทุกวันที่ (ตึก B)" v={employee.payDayB != null ? String(employee.payDayB) : undefined} />}
+          </div>
+          {net > 0 && (
+            <div className="rounded-md bg-blue-50 border border-blue-200 px-3 py-2 font-semibold text-blue-800">
+              รายได้สุทธิต่อคน: {net.toLocaleString("th-TH")} บาท
+            </div>
+          )}
+          <div className="flex flex-wrap gap-3 pt-1">
+            <DocLink label="บัตรประชาชน" path={employee.idCardImagePath} />
+            <DocLink label="ทะเบียนบ้าน" path={employee.houseRegistrationImagePath} />
+          </div>
+          <p className="text-xs text-muted-foreground">วันที่เพิ่ม: {new Date(employee.createdAt).toLocaleString("th-TH")}</p>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Kv({ k, v }: { k: string; v?: string | null }) {
+  return (
+    <div>
+      <p className="text-xs text-muted-foreground">{k}</p>
+      <p className="font-medium">{v || "-"}</p>
+    </div>
+  );
+}
+
+/* ── Delete Confirm ───────────────────────────────────────── */
+function DeleteEmployeeConfirm({ employee, onClose }: { employee: Employee; onClose: () => void }) {
+  const qc = useQueryClient();
+  const del = useDeleteEmployee();
+
+  async function handle() {
+    await del.mutateAsync({ id: employee.id });
+    qc.invalidateQueries({ queryKey: getListEmployeesQueryKey() });
+    onClose();
+  }
+
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>ลบข้อมูลพนักงาน?</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm text-muted-foreground">
+          ต้องการลบข้อมูลของ <strong>{employee.fullName}</strong> ออกจากระบบหรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้
+        </p>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="outline" onClick={onClose}>ยกเลิก</Button>
+          <Button variant="destructive" onClick={handle} disabled={del.isPending}>
+            {del.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "ยืนยันลบ"}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/* ── Main Section ─────────────────────────────────────────── */
+export function AdminEmployeesSection() {
+  const { data, isLoading } = useListEmployees();
+  const employees: Employee[] = (data?.employees ?? []) as Employee[];
+
+  const [showForm, setShowForm] = useState(false);
+  const [editEmployee, setEditEmployee] = useState<Employee | null>(null);
+  const [viewEmployee, setViewEmployee] = useState<Employee | null>(null);
+  const [deleteEmployee, setDeleteEmployee] = useState<Employee | null>(null);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <h2 className="text-base font-semibold">จัดการพนักงาน</h2>
+        <Button onClick={() => setShowForm(true)}>
+          <Plus className="w-4 h-4 mr-1" />
+          เพิ่มพนักงาน
+        </Button>
+      </div>
+
+      {/* Table */}
+      <div className="border border-border rounded-lg overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-muted border-b border-border">
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground">ชื่อ-นามสกุล</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">ตำแหน่ง</th>
+                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">เงินเดือน</th>
+                <th className="text-right px-4 py-3 font-medium text-muted-foreground">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {isLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <tr key={i}>
+                    <td colSpan={4} className="px-4 py-3">
+                      <Skeleton className="h-5 w-full" />
+                    </td>
+                  </tr>
+                ))
+              ) : employees.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
+                    <UserRound className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                    ยังไม่มีข้อมูลพนักงาน
+                  </td>
+                </tr>
+              ) : (
+                employees.map((emp) => {
+                  const buildings = [emp.buildingA && "A", emp.buildingB && "B"].filter(Boolean).join(", ");
+                  const net = (emp.buildingA ? (emp.salaryA ?? 0) : 0) + (emp.buildingB ? (emp.salaryB ?? 0) : 0);
+                  return (
+                    <tr key={emp.id} className="hover:bg-muted/40 transition-colors">
+                      <td className="px-4 py-3">
+                        <div className="font-medium">{emp.fullName}</div>
+                        <div className="text-xs text-muted-foreground">{emp.nickname} · ตึก {buildings || "-"}</div>
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{emp.position}</td>
+                      <td className="px-4 py-3 text-muted-foreground hidden md:table-cell">
+                        {net > 0 ? `${net.toLocaleString("th-TH")} บาท` : "-"}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1">
+                          <Button size="icon" variant="outline" className="h-8 w-8" title="ดูข้อมูล" onClick={() => setViewEmployee(emp)}>
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                          <Button size="icon" variant="outline" className="h-8 w-8" title="แก้ไข" onClick={() => setEditEmployee(emp)}>
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+                          <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10" title="ลบ" onClick={() => setDeleteEmployee(emp)}>
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {showForm && (
+        <EmployeeFormDialog
+          open
+          onClose={() => setShowForm(false)}
+        />
+      )}
+      {editEmployee && (
+        <EmployeeFormDialog
+          open
+          onClose={() => setEditEmployee(null)}
+          initial={toForm(editEmployee)}
+          editId={editEmployee.id}
+        />
+      )}
+      {viewEmployee && (
+        <EmployeeDetailDialog employee={viewEmployee} onClose={() => setViewEmployee(null)} />
+      )}
+      {deleteEmployee && (
+        <DeleteEmployeeConfirm employee={deleteEmployee} onClose={() => setDeleteEmployee(null)} />
+      )}
+    </div>
+  );
+}

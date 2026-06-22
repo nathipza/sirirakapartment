@@ -691,6 +691,146 @@ export const DeleteResidentParams = zod.object({
 
 
 /**
+ * @summary List all employees (admin)
+ */
+export const ListEmployeesResponse = zod.object({
+  "employees": zod.array(zod.object({
+  "id": zod.number(),
+  "fullName": zod.string(),
+  "nickname": zod.string(),
+  "idCardNumber": zod.string().nullish(),
+  "position": zod.string(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "phone": zod.string(),
+  "lineId": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "buildingA": zod.boolean(),
+  "buildingB": zod.boolean(),
+  "salaryA": zod.number().nullish(),
+  "salaryB": zod.number().nullish(),
+  "payDayA": zod.number().nullish(),
+  "payDayB": zod.number().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "createdAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Create an employee (admin)
+ */
+export const CreateEmployeeBody = zod.object({
+  "fullName": zod.string(),
+  "nickname": zod.string(),
+  "idCardNumber": zod.string().nullish(),
+  "position": zod.string(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "phone": zod.string(),
+  "lineId": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "buildingA": zod.boolean(),
+  "buildingB": zod.boolean(),
+  "salaryA": zod.number().nullish(),
+  "salaryB": zod.number().nullish(),
+  "payDayA": zod.number().nullish(),
+  "payDayB": zod.number().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish()
+})
+
+
+/**
+ * @summary Get employee detail (admin)
+ */
+export const GetEmployeeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetEmployeeResponse = zod.object({
+  "id": zod.number(),
+  "fullName": zod.string(),
+  "nickname": zod.string(),
+  "idCardNumber": zod.string().nullish(),
+  "position": zod.string(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "phone": zod.string(),
+  "lineId": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "buildingA": zod.boolean(),
+  "buildingB": zod.boolean(),
+  "salaryA": zod.number().nullish(),
+  "salaryB": zod.number().nullish(),
+  "payDayA": zod.number().nullish(),
+  "payDayB": zod.number().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Update an employee (admin)
+ */
+export const UpdateEmployeeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateEmployeeBody = zod.object({
+  "fullName": zod.string(),
+  "nickname": zod.string(),
+  "idCardNumber": zod.string().nullish(),
+  "position": zod.string(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "phone": zod.string(),
+  "lineId": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "buildingA": zod.boolean(),
+  "buildingB": zod.boolean(),
+  "salaryA": zod.number().nullish(),
+  "salaryB": zod.number().nullish(),
+  "payDayA": zod.number().nullish(),
+  "payDayB": zod.number().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish()
+})
+
+export const UpdateEmployeeResponse = zod.object({
+  "id": zod.number(),
+  "fullName": zod.string(),
+  "nickname": zod.string(),
+  "idCardNumber": zod.string().nullish(),
+  "position": zod.string(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "phone": zod.string(),
+  "lineId": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "buildingA": zod.boolean(),
+  "buildingB": zod.boolean(),
+  "salaryA": zod.number().nullish(),
+  "salaryB": zod.number().nullish(),
+  "payDayA": zod.number().nullish(),
+  "payDayB": zod.number().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete an employee (admin)
+ */
+export const DeleteEmployeeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Get public site settings
  */
 export const GetSettingsResponse = zod.object({

@@ -18,6 +18,8 @@ tags:
     description: Building and room management
   - name: residents
     description: Resident management (admin only)
+  - name: employees
+    description: Employee management (admin only)
   - name: settings
     description: Site settings
 paths:
@@ -506,6 +508,121 @@ paths:
       responses:
         "204":
           description: Resident deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/employees:
+    get:
+      operationId: listEmployees
+      tags: [employees]
+      summary: List all employees (admin)
+      responses:
+        "200":
+          description: Employee list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [employees]
+                properties:
+                  employees:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Employee"
+    post:
+      operationId: createEmployee
+      tags: [employees]
+      summary: Create an employee (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeInput"
+      responses:
+        "201":
+          description: Employee created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/employees/{id}:
+    get:
+      operationId: getEmployee
+      tags: [employees]
+      summary: Get employee detail (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Employee detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateEmployee
+      tags: [employees]
+      summary: Update an employee (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeInput"
+      responses:
+        "200":
+          description: Employee updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteEmployee
+      tags: [employees]
+      summary: Delete an employee (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Employee deleted
         "404":
           description: Not found
           content:
@@ -1200,6 +1317,88 @@ components:
           type: array
           items:
             type: string
+
+    Employee:
+      type: object
+      required: [id, fullName, nickname, position, phone, buildingA, buildingB, createdAt]
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        nickname:
+          type: string
+        idCardNumber:
+          type: ["string", "null"]
+        position:
+          type: string
+        startDate:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
+        phone:
+          type: string
+        lineId:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        buildingA:
+          type: boolean
+        buildingB:
+          type: boolean
+        salaryA:
+          type: ["integer", "null"]
+        salaryB:
+          type: ["integer", "null"]
+        payDayA:
+          type: ["integer", "null"]
+        payDayB:
+          type: ["integer", "null"]
+        idCardImagePath:
+          type: ["string", "null"]
+        houseRegistrationImagePath:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    EmployeeInput:
+      type: object
+      required: [fullName, nickname, position, phone, buildingA, buildingB]
+      properties:
+        fullName:
+          type: string
+        nickname:
+          type: string
+        idCardNumber:
+          type: ["string", "null"]
+        position:
+          type: string
+        startDate:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
+        phone:
+          type: string
+        lineId:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        buildingA:
+          type: boolean
+        buildingB:
+          type: boolean
+        salaryA:
+          type: ["integer", "null"]
+        salaryB:
+          type: ["integer", "null"]
+        payDayA:
+          type: ["integer", "null"]
+        payDayB:
+          type: ["integer", "null"]
+        idCardImagePath:
+          type: ["string", "null"]
+        houseRegistrationImagePath:
+          type: ["string", "null"]
 
     SiteSettings:
       type: object

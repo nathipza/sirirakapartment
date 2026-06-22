@@ -7,8 +7,11 @@
  */
 
 export * from './building';
+export * from './employee';
+export * from './employeeInput';
 export * from './errorResponse';
 export * from './healthStatus';
+export * from './listEmployees200';
 export * from './listResidentsParams';
 export * from './listTenantsParams';
 export * from './resident';

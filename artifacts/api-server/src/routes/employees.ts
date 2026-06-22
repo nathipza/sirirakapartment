@@ -1,0 +1,120 @@
+import { Router, type IRouter } from "express";
+import { eq } from "drizzle-orm";
+import { db, employeesTable } from "@workspace/db";
+import { CreateEmployeeBody, UpdateEmployeeBody, GetEmployeeParams, DeleteEmployeeParams } from "@workspace/api-zod";
+
+export const employeesRouter: IRouter = Router();
+
+function fmt(e: typeof employeesTable.$inferSelect) {
+  return {
+    ...e,
+    startDate: e.startDate ?? null,
+    endDate: e.endDate ?? null,
+    createdAt: e.createdAt instanceof Date ? e.createdAt.toISOString() : String(e.createdAt),
+  };
+}
+
+employeesRouter.get("/admin/employees", async (req, res): Promise<void> => {
+  try {
+    const employees = await db.select().from(employeesTable).orderBy(employeesTable.createdAt);
+    res.json({ employees: employees.map(fmt) });
+  } catch (err) {
+    req.log.error({ err }, "Error listing employees");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+employeesRouter.post("/admin/employees", async (req, res): Promise<void> => {
+  const parsed = CreateEmployeeBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const d = parsed.data;
+  try {
+    const [employee] = await db.insert(employeesTable).values({
+      fullName: d.fullName,
+      nickname: d.nickname,
+      idCardNumber: d.idCardNumber ?? null,
+      position: d.position,
+      startDate: d.startDate ?? null,
+      endDate: d.endDate ?? null,
+      phone: d.phone,
+      lineId: d.lineId ?? null,
+      email: d.email ?? null,
+      buildingA: d.buildingA,
+      buildingB: d.buildingB,
+      salaryA: d.salaryA ?? null,
+      salaryB: d.salaryB ?? null,
+      payDayA: d.payDayA ?? null,
+      payDayB: d.payDayB ?? null,
+      idCardImagePath: d.idCardImagePath ?? null,
+      houseRegistrationImagePath: d.houseRegistrationImagePath ?? null,
+    }).returning();
+    if (!employee) { res.status(500).json({ error: "Failed to create employee" }); return; }
+    res.status(201).json(fmt(employee));
+  } catch (err) {
+    req.log.error({ err }, "Error creating employee");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+employeesRouter.get("/admin/employees/:id", async (req, res): Promise<void> => {
+  const parsed = GetEmployeeParams.safeParse({ id: Number(req.params.id) });
+  if (!parsed.success) { res.status(400).json({ error: "Invalid id" }); return; }
+  try {
+    const [employee] = await db.select().from(employeesTable).where(eq(employeesTable.id, parsed.data.id));
+    if (!employee) { res.status(404).json({ error: "Not found" }); return; }
+    res.json(fmt(employee));
+  } catch (err) {
+    req.log.error({ err }, "Error getting employee");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+employeesRouter.put("/admin/employees/:id", async (req, res): Promise<void> => {
+  const idParsed = GetEmployeeParams.safeParse({ id: Number(req.params.id) });
+  if (!idParsed.success) { res.status(400).json({ error: "Invalid id" }); return; }
+  const parsed = UpdateEmployeeBody.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
+  const d = parsed.data;
+  try {
+    const [employee] = await db.update(employeesTable).set({
+      fullName: d.fullName,
+      nickname: d.nickname,
+      idCardNumber: d.idCardNumber ?? null,
+      position: d.position,
+      startDate: d.startDate ?? null,
+      endDate: d.endDate ?? null,
+      phone: d.phone,
+      lineId: d.lineId ?? null,
+      email: d.email ?? null,
+      buildingA: d.buildingA,
+      buildingB: d.buildingB,
+      salaryA: d.salaryA ?? null,
+      salaryB: d.salaryB ?? null,
+      payDayA: d.payDayA ?? null,
+      payDayB: d.payDayB ?? null,
+      idCardImagePath: d.idCardImagePath ?? null,
+      houseRegistrationImagePath: d.houseRegistrationImagePath ?? null,
+    }).where(eq(employeesTable.id, idParsed.data.id)).returning();
+    if (!employee) { res.status(404).json({ error: "Not found" }); return; }
+    res.json(fmt(employee));
+  } catch (err) {
+    req.log.error({ err }, "Error updating employee");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+employeesRouter.delete("/admin/employees/:id", async (req, res): Promise<void> => {
+  const parsed = DeleteEmployeeParams.safeParse({ id: Number(req.params.id) });
+  if (!parsed.success) { res.status(400).json({ error: "Invalid id" }); return; }
+  try {
+    const [deleted] = await db.delete(employeesTable).where(eq(employeesTable.id, parsed.data.id)).returning({ id: employeesTable.id });
+    if (!deleted) { res.status(404).json({ error: "Not found" }); return; }
+    res.status(204).send();
+  } catch (err) {
+    req.log.error({ err }, "Error deleting employee");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});

@@ -7,6 +7,7 @@ import { AdminLogin } from "@/pages/admin-login";
 import { AdminRoomsSection } from "@/pages/admin-rooms";
 import { AdminResidentsSection } from "@/pages/admin-residents";
 import { AdminSettingsSection } from "@/pages/admin-settings";
+import { AdminEmployeesSection } from "@/pages/admin-employees";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Search, ArrowLeft, ExternalLink, LogOut, Eye, CheckCircle, XCircle, BedDouble, Users, UserCog, Settings, Trash2, Loader2 } from "lucide-react";
+import { Search, ArrowLeft, ExternalLink, LogOut, Eye, CheckCircle, XCircle, BedDouble, Users, UserCog, Settings, Trash2, Loader2, Briefcase } from "lucide-react";
 
 type Tenant = {
   id: number;
@@ -270,7 +271,7 @@ function DeleteTenantConfirm({ tenant, onClose, onDeleted }: {
 }
 
 function AdminDashboard({ logout }: { logout: () => void }) {
-  const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "settings">("tenants");
+  const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "employees" | "settings">("tenants");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -395,6 +396,19 @@ function AdminDashboard({ logout }: { logout: () => void }) {
             จัดการห้องพัก
           </button>
           <button
+            onClick={() => setTab("employees")}
+            className={[
+              "flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
+              tab === "employees"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted",
+            ].join(" ")}
+            data-testid="tab-employees"
+          >
+            <Briefcase className="w-4 h-4" />
+            พนักงาน
+          </button>
+          <button
             onClick={() => setTab("settings")}
             className={[
               "flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
@@ -415,6 +429,8 @@ function AdminDashboard({ logout }: { logout: () => void }) {
           <AdminSettingsSection />
         ) : tab === "rooms" ? (
           <AdminRoomsSection />
+        ) : tab === "employees" ? (
+          <AdminEmployeesSection />
         ) : (
           <>
         {/* Stats */}

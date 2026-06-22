@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, boolean, date } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, boolean, date, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -57,3 +57,28 @@ export const tenantsTable = pgTable("tenants", {
 export const insertTenantSchema = createInsertSchema(tenantsTable).omit({ id: true, createdAt: true, updatedAt: true, paymentStatus: true });
 export type InsertTenant = z.infer<typeof insertTenantSchema>;
 export type Tenant = typeof tenantsTable.$inferSelect;
+
+export const employeesTable = pgTable("employees", {
+  id: serial("id").primaryKey(),
+  fullName: text("full_name").notNull(),
+  nickname: text("nickname").notNull(),
+  idCardNumber: text("id_card_number"),
+  position: text("position").notNull(),
+  startDate: date("start_date", { mode: "string" }),
+  endDate: date("end_date", { mode: "string" }),
+  phone: text("phone").notNull(),
+  lineId: text("line_id"),
+  email: text("email"),
+  buildingA: boolean("building_a").notNull().default(false),
+  buildingB: boolean("building_b").notNull().default(false),
+  salaryA: integer("salary_a"),
+  salaryB: integer("salary_b"),
+  payDayA: integer("pay_day_a"),
+  payDayB: integer("pay_day_b"),
+  idCardImagePath: text("id_card_image_path"),
+  houseRegistrationImagePath: text("house_registration_image_path"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+export type Employee = typeof employeesTable.$inferSelect;

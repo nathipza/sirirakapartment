@@ -355,6 +355,70 @@ export interface ResidentInput {
   documentPaths?: string[];
 }
 
+export interface Employee {
+  id: number;
+  fullName: string;
+  nickname: string;
+  /** @nullable */
+  idCardNumber?: string | null;
+  position: string;
+  /** @nullable */
+  startDate?: string | null;
+  /** @nullable */
+  endDate?: string | null;
+  phone: string;
+  /** @nullable */
+  lineId?: string | null;
+  /** @nullable */
+  email?: string | null;
+  buildingA: boolean;
+  buildingB: boolean;
+  /** @nullable */
+  salaryA?: number | null;
+  /** @nullable */
+  salaryB?: number | null;
+  /** @nullable */
+  payDayA?: number | null;
+  /** @nullable */
+  payDayB?: number | null;
+  /** @nullable */
+  idCardImagePath?: string | null;
+  /** @nullable */
+  houseRegistrationImagePath?: string | null;
+  createdAt: string;
+}
+
+export interface EmployeeInput {
+  fullName: string;
+  nickname: string;
+  /** @nullable */
+  idCardNumber?: string | null;
+  position: string;
+  /** @nullable */
+  startDate?: string | null;
+  /** @nullable */
+  endDate?: string | null;
+  phone: string;
+  /** @nullable */
+  lineId?: string | null;
+  /** @nullable */
+  email?: string | null;
+  buildingA: boolean;
+  buildingB: boolean;
+  /** @nullable */
+  salaryA?: number | null;
+  /** @nullable */
+  salaryB?: number | null;
+  /** @nullable */
+  payDayA?: number | null;
+  /** @nullable */
+  payDayB?: number | null;
+  /** @nullable */
+  idCardImagePath?: string | null;
+  /** @nullable */
+  houseRegistrationImagePath?: string | null;
+}
+
 export interface SiteSettings {
   contactPersons: string;
   contactPhones: string;
@@ -382,5 +446,9 @@ export type ListResidentsParams = {
 search?: string;
 building?: string;
 status?: string;
+};
+
+export type ListEmployees200 = {
+  employees: Employee[];
 };
 
