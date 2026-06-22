@@ -66,6 +66,9 @@ const T = {
     age: "อายุ (คำนวณอัตโนมัติ)",
     age_unit: "ปี",
     nat: "สัญชาติ",
+    co_resident: "ผู้อยู่ร่วมห้อง (ถ้ามี)",
+    co_resident_first: "ชื่อผู้อยู่ร่วมห้อง",
+    co_resident_last: "นามสกุลผู้อยู่ร่วมห้อง",
     upload_docs: "อัปโหลดเอกสาร",
     id_img: "รูปบัตรประชาชน",
     id_img_upload: "อัปโหลดรูปบัตรประชาชน",
@@ -162,6 +165,9 @@ const T = {
     age: "Age (Auto-calculated)",
     age_unit: "yrs",
     nat: "Nationality",
+    co_resident: "Co-Resident (if any)",
+    co_resident_first: "Co-Resident First Name",
+    co_resident_last: "Co-Resident Last Name",
     upload_docs: "Upload Documents",
     id_img: "ID Card Photo",
     id_img_upload: "Upload ID Card Photo",
@@ -303,6 +309,8 @@ const tenantSchema = z.object({
   moveInDate: z.string().min(1, "กรุณาเลือกวันที่เข้าอยู่"),
   rentalDuration: z.string().min(1, "กรุณาเลือกระยะเวลาเช่า"),
   smoking: z.boolean(),
+  coResidentFirstName: z.string().optional(),
+  coResidentLastName: z.string().optional(),
   idCardImagePath: z.string().optional().nullable(),
   houseRegistrationImagePath: z.string().optional().nullable(),
   passportImagePath: z.string().optional().nullable(),
@@ -379,6 +387,8 @@ export default function Home() {
       moveInDate: "",
       rentalDuration: "",
       smoking: false,
+      coResidentFirstName: "",
+      coResidentLastName: "",
       idCardImagePath: null,
       houseRegistrationImagePath: null,
       passportImagePath: null,
@@ -413,6 +423,8 @@ export default function Home() {
           addressRoad: values.addressRoad || null,
           addressSubdistrict: values.addressSubdistrict || null,
           addressPostalCode: values.addressPostalCode || null,
+          coResidentFirstName: values.coResidentFirstName || null,
+          coResidentLastName: values.coResidentLastName || null,
           idCardImagePath: values.idCardImagePath || null,
           houseRegistrationImagePath: values.houseRegistrationImagePath || null,
           passportImagePath: values.passportImagePath || null,
@@ -634,6 +646,38 @@ export default function Home() {
                     </FormItem>
                   )}
                 />
+              </div>
+
+              <div className="space-y-3 rounded-lg border border-dashed border-border p-4 bg-muted/30">
+                <p className="text-sm font-medium text-foreground">{tr.co_resident}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="coResidentFirstName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{tr.co_resident_first}</FormLabel>
+                        <FormControl>
+                          <Input placeholder={tr.co_resident_first} {...field} data-testid="input-coResidentFirstName" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="coResidentLastName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{tr.co_resident_last}</FormLabel>
+                        <FormControl>
+                          <Input placeholder={tr.co_resident_last} {...field} data-testid="input-coResidentLastName" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </div>
 
               <div className="space-y-3">

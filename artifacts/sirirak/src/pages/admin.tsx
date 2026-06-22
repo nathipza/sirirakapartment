@@ -67,6 +67,8 @@ type Tenant = {
   motorcycleRegistrationImagePath?: string | null;
   depositSlipPath?: string | null;
   rentSlipPath?: string | null;
+  coResidentFirstName?: string | null;
+  coResidentLastName?: string | null;
   createdAt: string;
 };
 
@@ -133,6 +135,12 @@ function TenantDetailModal({ tenant, onClose }: { tenant: Tenant | null; onClose
             <Row label="เลขบัตร/หนังสือเดินทาง" value={tenant.idCardNumber} />
             <Row label="วันเกิด" value={tenant.birthDate} />
             <Row label="สัญชาติ" value={tenant.nationality} />
+            {(tenant.coResidentFirstName || tenant.coResidentLastName) && (
+              <Row
+                label="ผู้อยู่ร่วมห้อง"
+                value={`${tenant.coResidentFirstName ?? ""} ${tenant.coResidentLastName ?? ""}`.trim()}
+              />
+            )}
           </Section>
           <Section title="ข้อมูลการติดต่อ">
             <Row label="เบอร์โทรศัพท์" value={tenant.phone} />

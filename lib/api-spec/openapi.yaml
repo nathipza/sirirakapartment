@@ -695,6 +695,10 @@ components:
           type: ["string", "null"]
         rentSlipPath:
           type: ["string", "null"]
+        coResidentFirstName:
+          type: ["string", "null"]
+        coResidentLastName:
+          type: ["string", "null"]
         consentPrivacy:
           type: boolean
         consentRentalAgreement:
@@ -806,6 +810,10 @@ components:
         depositSlipPath:
           type: ["string", "null"]
         rentSlipPath:
+          type: ["string", "null"]
+        coResidentFirstName:
+          type: ["string", "null"]
+        coResidentLastName:
           type: ["string", "null"]
         consentPrivacy:
           type: boolean

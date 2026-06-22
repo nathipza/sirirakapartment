@@ -55,6 +55,10 @@ export interface TenantInput {
   depositSlipPath?: string | null;
   /** @nullable */
   rentSlipPath?: string | null;
+  /** @nullable */
+  coResidentFirstName?: string | null;
+  /** @nullable */
+  coResidentLastName?: string | null;
   consentPrivacy: boolean;
   consentRentalAgreement: boolean;
   consentRefundPolicy: boolean;

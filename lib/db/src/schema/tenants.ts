@@ -39,6 +39,8 @@ export const tenantsTable = pgTable("tenants", {
   motorcycleRegistrationImagePath: text("motorcycle_registration_image_path"),
   depositSlipPath: text("deposit_slip_path"),
   rentSlipPath: text("rent_slip_path"),
+  coResidentFirstName: text("co_resident_first_name"),
+  coResidentLastName: text("co_resident_last_name"),
   consentPrivacy: boolean("consent_privacy").notNull().default(false),
   consentRentalAgreement: boolean("consent_rental_agreement").notNull().default(false),
   consentRefundPolicy: boolean("consent_refund_policy").notNull().default(false),
