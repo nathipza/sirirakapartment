@@ -326,101 +326,62 @@ function AdminDashboard({ logout }: { logout: () => void }) {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="bg-primary text-primary-foreground py-5 px-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-lg font-semibold" data-testid="admin-title">ระบบหลังบ้าน Admin</h1>
-            <p className="text-primary-foreground/70 text-xs">Sirirak Apartment Songkhla</p>
+      <header className="bg-primary text-primary-foreground py-3 px-4">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-base font-semibold leading-tight" data-testid="admin-title">ระบบหลังบ้าน</h1>
+            <p className="text-primary-foreground/70 text-[11px] leading-tight">Admin · Sirirak Apartment Songkhla</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <Link href="/">
-              <Button variant="outline" size="sm" className="bg-white/10 border-white/30 hover:bg-white/20 text-primary-foreground">
-                <ArrowLeft className="w-4 h-4 mr-1" />
-                หน้าลงทะเบียน
+              <Button variant="outline" size="sm" className="bg-white/10 border-white/30 hover:bg-white/20 text-primary-foreground h-8 px-2.5 text-xs">
+                <ArrowLeft className="w-3.5 h-3.5 sm:mr-1" />
+                <span className="hidden sm:inline">หน้าลงทะเบียน</span>
               </Button>
             </Link>
             <Button
               variant="outline"
               size="sm"
-              className="bg-white/10 border-white/30 hover:bg-white/20 text-primary-foreground"
+              className="bg-white/10 border-white/30 hover:bg-white/20 text-primary-foreground h-8 px-2.5 text-xs"
               onClick={() => { logout(); }}
               data-testid="button-logout"
             >
-              <LogOut className="w-4 h-4 mr-1" />
-              ออกจากระบบ
+              <LogOut className="w-3.5 h-3.5 sm:mr-1" />
+              <span className="hidden sm:inline">ออกจากระบบ</span>
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-        {/* Tabs */}
-        <div className="flex gap-2 border-b border-border pb-4">
-          <button
-            onClick={() => setTab("tenants")}
-            className={[
-              "flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-              tab === "tenants"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted",
-            ].join(" ")}
-            data-testid="tab-tenants"
-          >
-            <Users className="w-4 h-4" />
-            ผู้เช่า
-          </button>
-          <button
-            onClick={() => setTab("residents")}
-            className={[
-              "flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-              tab === "residents"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted",
-            ].join(" ")}
-            data-testid="tab-residents"
-          >
-            <UserCog className="w-4 h-4" />
-            จัดการผู้พักอาศัย
-          </button>
-          <button
-            onClick={() => setTab("rooms")}
-            className={[
-              "flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-              tab === "rooms"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted",
-            ].join(" ")}
-            data-testid="tab-rooms"
-          >
-            <BedDouble className="w-4 h-4" />
-            จัดการห้องพัก
-          </button>
-          <button
-            onClick={() => setTab("employees")}
-            className={[
-              "flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-              tab === "employees"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted",
-            ].join(" ")}
-            data-testid="tab-employees"
-          >
-            <Briefcase className="w-4 h-4" />
-            พนักงาน
-          </button>
-          <button
-            onClick={() => setTab("settings")}
-            className={[
-              "flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-              tab === "settings"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted",
-            ].join(" ")}
-            data-testid="tab-settings"
-          >
-            <Settings className="w-4 h-4" />
-            ตั้งค่าเว็บไซต์
-          </button>
+      <main className="max-w-6xl mx-auto px-4 py-4 space-y-5">
+        {/* Tabs — scrollable on mobile */}
+        <div className="-mx-4 px-4 overflow-x-auto border-b border-border pb-0">
+          <div className="flex gap-1 min-w-max pb-0">
+            {(
+              [
+                { key: "tenants", icon: <Users className="w-4 h-4" />, label: "ผู้เช่า" },
+                { key: "residents", icon: <UserCog className="w-4 h-4" />, label: "ผู้พักอาศัย" },
+                { key: "rooms", icon: <BedDouble className="w-4 h-4" />, label: "ห้องพัก" },
+                { key: "employees", icon: <Briefcase className="w-4 h-4" />, label: "พนักงาน" },
+                { key: "settings", icon: <Settings className="w-4 h-4" />, label: "ตั้งค่า" },
+              ] as const
+            ).map(({ key, icon, label }) => (
+              <button
+                key={key}
+                onClick={() => setTab(key)}
+                className={[
+                  "flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap border-b-2 -mb-px rounded-t-md",
+                  tab === key
+                    ? "border-primary text-primary bg-primary/5"
+                    : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted",
+                ].join(" ")}
+                data-testid={`tab-${key}`}
+              >
+                {icon}
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {tab === "residents" ? (

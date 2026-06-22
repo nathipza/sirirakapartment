@@ -126,6 +126,23 @@ function netIncome(f: FormData): number {
   return a + b;
 }
 
+function FieldInput({
+  label, value, onChange, type = "text", placeholder = "",
+}: {
+  label: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  type?: string;
+  placeholder?: string;
+}) {
+  return (
+    <div className="space-y-1">
+      <Label className="text-sm">{label}</Label>
+      <Input type={type} placeholder={placeholder} value={value} onChange={onChange} />
+    </div>
+  );
+}
+
 function DocLink({ label, path }: { label: string; path?: string | null }) {
   if (!path) return null;
   return (
@@ -206,18 +223,6 @@ function EmployeeFormDialog({
     }
   }
 
-  const F = ({ label, k, type = "text", placeholder = "" }: { label: string; k: keyof FormData; type?: string; placeholder?: string }) => (
-    <div className="space-y-1">
-      <Label className="text-sm">{label}</Label>
-      <Input
-        type={type}
-        placeholder={placeholder}
-        value={form[k] as string}
-        onChange={(e) => set(k, e.target.value as FormData[typeof k])}
-      />
-    </div>
-  );
-
   const net = netIncome(form);
 
   return (
@@ -230,16 +235,16 @@ function EmployeeFormDialog({
         <div className="space-y-4 py-2">
           {/* ข้อมูลทั่วไป */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <F label="ชื่อและนามสกุล *" k="fullName" placeholder="ชื่อจริง นามสกุล" />
-            <F label="ชื่อเล่น *" k="nickname" placeholder="ชื่อเล่น" />
-            <F label="เลขบัตรประชาชน" k="idCardNumber" placeholder="1-XXXX-XXXXX-XX-X" />
-            <F label="ตำแหน่ง *" k="position" placeholder="เช่น แม่บ้าน, รปภ." />
-            <F label="วันเริ่มงาน" k="startDate" type="date" />
-            <F label="วันสิ้นสุด" k="endDate" type="date" />
-            <F label="เบอร์โทรศัพท์ *" k="phone" type="tel" placeholder="08X-XXXXXXX" />
-            <F label="ID LINE" k="lineId" placeholder="LINE ID" />
+            <FieldInput label="ชื่อและนามสกุล *" value={form.fullName} onChange={(e) => set("fullName", e.target.value)} placeholder="ชื่อจริง นามสกุล" />
+            <FieldInput label="ชื่อเล่น *" value={form.nickname} onChange={(e) => set("nickname", e.target.value)} placeholder="ชื่อเล่น" />
+            <FieldInput label="เลขบัตรประชาชน" value={form.idCardNumber} onChange={(e) => set("idCardNumber", e.target.value)} placeholder="1-XXXX-XXXXX-XX-X" />
+            <FieldInput label="ตำแหน่ง *" value={form.position} onChange={(e) => set("position", e.target.value)} placeholder="เช่น แม่บ้าน, รปภ." />
+            <FieldInput label="วันเริ่มงาน" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} type="date" />
+            <FieldInput label="วันสิ้นสุด" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} type="date" />
+            <FieldInput label="เบอร์โทรศัพท์ *" value={form.phone} onChange={(e) => set("phone", e.target.value)} type="tel" placeholder="08X-XXXXXXX" />
+            <FieldInput label="ID LINE" value={form.lineId} onChange={(e) => set("lineId", e.target.value)} placeholder="LINE ID" />
             <div className="sm:col-span-2">
-              <F label="Email" k="email" type="email" placeholder="example@email.com" />
+              <FieldInput label="Email" value={form.email} onChange={(e) => set("email", e.target.value)} type="email" placeholder="example@email.com" />
             </div>
           </div>
 
