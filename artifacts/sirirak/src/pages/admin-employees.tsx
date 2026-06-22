@@ -39,6 +39,10 @@ type Employee = {
   payDayB?: number | null;
   idCardImagePath?: string | null;
   houseRegistrationImagePath?: string | null;
+  paymentChannel?: string | null;
+  bankName?: string | null;
+  bankAccount?: string | null;
+  trueMoneyNumber?: string | null;
   createdAt: string;
 };
 
@@ -60,6 +64,10 @@ type FormData = {
   payDayB: string;
   idCardImagePath: string | null;
   houseRegistrationImagePath: string | null;
+  paymentChannel: string;
+  bankName: string;
+  bankAccount: string;
+  trueMoneyNumber: string;
 };
 
 const emptyForm: FormData = {
@@ -80,6 +88,10 @@ const emptyForm: FormData = {
   payDayB: "",
   idCardImagePath: null,
   houseRegistrationImagePath: null,
+  paymentChannel: "",
+  bankName: "",
+  bankAccount: "",
+  trueMoneyNumber: "",
 };
 
 function toForm(e: Employee): FormData {
@@ -101,6 +113,10 @@ function toForm(e: Employee): FormData {
     payDayB: e.payDayB != null ? String(e.payDayB) : "",
     idCardImagePath: e.idCardImagePath ?? null,
     houseRegistrationImagePath: e.houseRegistrationImagePath ?? null,
+    paymentChannel: e.paymentChannel ?? "",
+    bankName: e.bankName ?? "",
+    bankAccount: e.bankAccount ?? "",
+    trueMoneyNumber: e.trueMoneyNumber ?? "",
   };
 }
 
@@ -172,6 +188,10 @@ function EmployeeFormDialog({
       payDayB: form.buildingB && form.payDayB ? Number(form.payDayB) : null,
       idCardImagePath: form.idCardImagePath || null,
       houseRegistrationImagePath: form.houseRegistrationImagePath || null,
+      paymentChannel: form.paymentChannel || null,
+      bankName: form.paymentChannel === "bank" ? (form.bankName || null) : null,
+      bankAccount: form.paymentChannel === "bank" ? (form.bankAccount || null) : null,
+      trueMoneyNumber: form.paymentChannel === "truemoney" ? (form.trueMoneyNumber || null) : null,
     };
     try {
       if (editId != null) {
@@ -283,6 +303,64 @@ function EmployeeFormDialog({
             )}
           </div>
 
+          {/* ช่องทางโอนเงิน */}
+          <div className="space-y-3 rounded-lg border border-border p-3">
+            <p className="text-sm font-semibold">โอนผ่านช่องทางใด</p>
+            <div className="flex flex-wrap gap-4">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="paymentChannel"
+                  value="bank"
+                  checked={form.paymentChannel === "bank"}
+                  onChange={() => set("paymentChannel", "bank")}
+                  className="w-4 h-4 accent-primary"
+                />
+                <span className="text-sm">บัญชีธนาคาร</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="paymentChannel"
+                  value="truemoney"
+                  checked={form.paymentChannel === "truemoney"}
+                  onChange={() => set("paymentChannel", "truemoney")}
+                  className="w-4 h-4 accent-primary"
+                />
+                <span className="text-sm">TrueMoney</span>
+              </label>
+              {form.paymentChannel && (
+                <button
+                  type="button"
+                  className="text-xs text-muted-foreground underline"
+                  onClick={() => { set("paymentChannel", ""); set("bankName", ""); set("bankAccount", ""); set("trueMoneyNumber", ""); }}
+                >
+                  ล้าง
+                </button>
+              )}
+            </div>
+
+            {form.paymentChannel === "bank" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="space-y-1">
+                  <Label className="text-sm">บัญชีธนาคารใด</Label>
+                  <Input placeholder="เช่น กสิกรไทย, ไทยพาณิชย์" value={form.bankName} onChange={(e) => set("bankName", e.target.value)} />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-sm">เลขบัญชีธนาคาร</Label>
+                  <Input placeholder="XXX-X-XXXXX-X" value={form.bankAccount} onChange={(e) => set("bankAccount", e.target.value)} />
+                </div>
+              </div>
+            )}
+
+            {form.paymentChannel === "truemoney" && (
+              <div className="space-y-1 pt-1">
+                <Label className="text-sm">เลข TrueMoney</Label>
+                <Input placeholder="08X-XXXXXXX" value={form.trueMoneyNumber} onChange={(e) => set("trueMoneyNumber", e.target.value)} />
+              </div>
+            )}
+          </div>
+
           {/* เอกสาร */}
           <div className="space-y-3">
             <p className="text-sm font-semibold">เอกสารแนบ</p>
@@ -352,6 +430,20 @@ function EmployeeDetailDialog({ employee, onClose }: { employee: Employee; onClo
           {net > 0 && (
             <div className="rounded-md bg-blue-50 border border-blue-200 px-3 py-2 font-semibold text-blue-800">
               รายได้สุทธิต่อคน: {net.toLocaleString("th-TH")} บาท
+            </div>
+          )}
+          {employee.paymentChannel && (
+            <div className="rounded-md border border-border p-3 space-y-1">
+              <p className="text-xs text-muted-foreground font-medium">ช่องทางรับเงินเดือน</p>
+              {employee.paymentChannel === "bank" && (
+                <>
+                  <p className="text-sm font-medium">บัญชีธนาคาร: {employee.bankName || "-"}</p>
+                  <p className="text-sm font-medium">เลขบัญชี: {employee.bankAccount || "-"}</p>
+                </>
+              )}
+              {employee.paymentChannel === "truemoney" && (
+                <p className="text-sm font-medium">TrueMoney: {employee.trueMoneyNumber || "-"}</p>
+              )}
             </div>
           )}
           <div className="flex flex-wrap gap-3 pt-1">

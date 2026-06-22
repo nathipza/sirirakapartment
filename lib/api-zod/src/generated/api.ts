@@ -713,6 +713,10 @@ export const ListEmployeesResponse = zod.object({
   "payDayB": zod.number().nullish(),
   "idCardImagePath": zod.string().nullish(),
   "houseRegistrationImagePath": zod.string().nullish(),
+  "paymentChannel": zod.string().nullish(),
+  "bankName": zod.string().nullish(),
+  "bankAccount": zod.string().nullish(),
+  "trueMoneyNumber": zod.string().nullish(),
   "createdAt": zod.string()
 }))
 })
@@ -738,7 +742,11 @@ export const CreateEmployeeBody = zod.object({
   "payDayA": zod.number().nullish(),
   "payDayB": zod.number().nullish(),
   "idCardImagePath": zod.string().nullish(),
-  "houseRegistrationImagePath": zod.string().nullish()
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "paymentChannel": zod.string().nullish(),
+  "bankName": zod.string().nullish(),
+  "bankAccount": zod.string().nullish(),
+  "trueMoneyNumber": zod.string().nullish()
 })
 
 
@@ -768,6 +776,10 @@ export const GetEmployeeResponse = zod.object({
   "payDayB": zod.number().nullish(),
   "idCardImagePath": zod.string().nullish(),
   "houseRegistrationImagePath": zod.string().nullish(),
+  "paymentChannel": zod.string().nullish(),
+  "bankName": zod.string().nullish(),
+  "bankAccount": zod.string().nullish(),
+  "trueMoneyNumber": zod.string().nullish(),
   "createdAt": zod.string()
 })
 
@@ -796,7 +808,11 @@ export const UpdateEmployeeBody = zod.object({
   "payDayA": zod.number().nullish(),
   "payDayB": zod.number().nullish(),
   "idCardImagePath": zod.string().nullish(),
-  "houseRegistrationImagePath": zod.string().nullish()
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "paymentChannel": zod.string().nullish(),
+  "bankName": zod.string().nullish(),
+  "bankAccount": zod.string().nullish(),
+  "trueMoneyNumber": zod.string().nullish()
 })
 
 export const UpdateEmployeeResponse = zod.object({
@@ -818,6 +834,10 @@ export const UpdateEmployeeResponse = zod.object({
   "payDayB": zod.number().nullish(),
   "idCardImagePath": zod.string().nullish(),
   "houseRegistrationImagePath": zod.string().nullish(),
+  "paymentChannel": zod.string().nullish(),
+  "bankName": zod.string().nullish(),
+  "bankAccount": zod.string().nullish(),
+  "trueMoneyNumber": zod.string().nullish(),
   "createdAt": zod.string()
 })
 

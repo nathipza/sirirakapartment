@@ -1358,6 +1358,14 @@ components:
           type: ["string", "null"]
         houseRegistrationImagePath:
           type: ["string", "null"]
+        paymentChannel:
+          type: ["string", "null"]
+        bankName:
+          type: ["string", "null"]
+        bankAccount:
+          type: ["string", "null"]
+        trueMoneyNumber:
+          type: ["string", "null"]
         createdAt:
           type: string
 
@@ -1398,6 +1406,14 @@ components:
         idCardImagePath:
           type: ["string", "null"]
         houseRegistrationImagePath:
+          type: ["string", "null"]
+        paymentChannel:
+          type: ["string", "null"]
+        bankName:
+          type: ["string", "null"]
+        bankAccount:
+          type: ["string", "null"]
+        trueMoneyNumber:
           type: ["string", "null"]
 
     SiteSettings:

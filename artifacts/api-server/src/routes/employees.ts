@@ -50,6 +50,10 @@ employeesRouter.post("/admin/employees", async (req, res): Promise<void> => {
       payDayB: d.payDayB ?? null,
       idCardImagePath: d.idCardImagePath ?? null,
       houseRegistrationImagePath: d.houseRegistrationImagePath ?? null,
+      paymentChannel: d.paymentChannel ?? null,
+      bankName: d.bankName ?? null,
+      bankAccount: d.bankAccount ?? null,
+      trueMoneyNumber: d.trueMoneyNumber ?? null,
     }).returning();
     if (!employee) { res.status(500).json({ error: "Failed to create employee" }); return; }
     res.status(201).json(fmt(employee));
@@ -97,6 +101,10 @@ employeesRouter.put("/admin/employees/:id", async (req, res): Promise<void> => {
       payDayB: d.payDayB ?? null,
       idCardImagePath: d.idCardImagePath ?? null,
       houseRegistrationImagePath: d.houseRegistrationImagePath ?? null,
+      paymentChannel: d.paymentChannel ?? null,
+      bankName: d.bankName ?? null,
+      bankAccount: d.bankAccount ?? null,
+      trueMoneyNumber: d.trueMoneyNumber ?? null,
     }).where(eq(employeesTable.id, idParsed.data.id)).returning();
     if (!employee) { res.status(404).json({ error: "Not found" }); return; }
     res.json(fmt(employee));

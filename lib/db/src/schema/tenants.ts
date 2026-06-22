@@ -77,6 +77,10 @@ export const employeesTable = pgTable("employees", {
   payDayB: integer("pay_day_b"),
   idCardImagePath: text("id_card_image_path"),
   houseRegistrationImagePath: text("house_registration_image_path"),
+  paymentChannel: text("payment_channel"),
+  bankName: text("bank_name"),
+  bankAccount: text("bank_account"),
+  trueMoneyNumber: text("true_money_number"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

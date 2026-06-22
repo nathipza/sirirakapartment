@@ -35,4 +35,12 @@ export interface EmployeeInput {
   idCardImagePath?: string | null;
   /** @nullable */
   houseRegistrationImagePath?: string | null;
+  /** @nullable */
+  paymentChannel?: string | null;
+  /** @nullable */
+  bankName?: string | null;
+  /** @nullable */
+  bankAccount?: string | null;
+  /** @nullable */
+  trueMoneyNumber?: string | null;
 }
