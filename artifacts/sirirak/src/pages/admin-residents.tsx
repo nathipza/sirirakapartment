@@ -725,6 +725,91 @@ function ImportTenantsModal({ onClose, onImported }: { onClose: () => void; onIm
   );
 }
 
+/* ── Building occupancy overview ── */
+function BuildingOccupancyOverview() {
+  const { data: buildingList = [] } = useListBuildings();
+  const { data: allResidents = [], isLoading } = useListResidents();
+
+  type ResidentItem = (typeof allResidents)[number];
+  const byBuilding: Record<string, ResidentItem[]> = {};
+  for (const r of allResidents) {
+    (byBuilding[r.building] ??= []).push(r);
+  }
+  for (const b of Object.keys(byBuilding)) {
+    byBuilding[b]!.sort((a, z) => a.roomNumber.localeCompare(z.roomNumber, undefined, { numeric: true }));
+  }
+
+  const buildingNames: string[] = buildingList.length > 0
+    ? buildingList.map((b) => b.displayName)
+    : [...new Set(allResidents.map((r) => r.building))].sort();
+
+  if (!isLoading && buildingNames.length === 0) return null;
+
+  return (
+    <div className="mt-8 pt-6 border-t border-border">
+      <div className="flex items-center gap-2 mb-4">
+        <Users className="w-4 h-4 text-primary" />
+        <h3 className="text-sm font-semibold text-foreground">ภาพรวมการพักอาศัยตามอาคาร</h3>
+        <span className="text-xs text-muted-foreground">(แสดงผลอย่างเดียว)</span>
+      </div>
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => <Skeleton key={i} className="h-48 w-full rounded-lg" />)}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {buildingNames.map((name) => {
+            const residents = byBuilding[name] ?? [];
+            return (
+              <div key={name} className="rounded-lg border border-border overflow-hidden">
+                <div className="bg-primary/10 px-4 py-3 border-b border-border flex items-center justify-between">
+                  <p className="font-semibold text-foreground text-sm">ตึก {name}</p>
+                  <span className="text-xs bg-primary/15 text-primary px-2 py-0.5 rounded-full font-medium">
+                    {residents.length} ห้อง
+                  </span>
+                </div>
+                {residents.length === 0 ? (
+                  <div className="px-4 py-10 text-center text-xs text-muted-foreground">
+                    <Users className="w-7 h-7 mx-auto mb-2 opacity-25" />
+                    ไม่มีผู้พักอาศัย
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border">
+                    {residents.map((r) => (
+                      <div key={r.id} className="px-4 py-3">
+                        <div className="flex items-start gap-2">
+                          <span className="text-xs font-mono bg-muted text-muted-foreground px-1.5 py-0.5 rounded shrink-0 mt-0.5">
+                            ห้อง {r.roomNumber}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-foreground leading-snug">
+                              {r.firstName} {r.lastName}
+                            </p>
+                            {(r.roommates ?? []).length > 0 && (
+                              <div className="mt-1 space-y-0.5">
+                                {(r.roommates ?? []).map((rm: Roommate, i: number) => (
+                                  <p key={i} className="text-xs text-muted-foreground flex items-center gap-1">
+                                    <UserPlus className="w-3 h-3 shrink-0" />
+                                    {rm.name}
+                                  </p>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ── Main section ── */
 export function AdminResidentsSection() {
   const [search, setSearch] = useState("");
@@ -869,6 +954,8 @@ export function AdminResidentsSection() {
         />
       )}
       <ResidentDetailModal resident={detail} onClose={() => setDetail(null)} />
+
+      <BuildingOccupancyOverview />
     </div>
   );
 }
