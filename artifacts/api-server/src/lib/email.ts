@@ -340,7 +340,7 @@ export async function sendEmployeeWelcomeEmail(employee: {
 
       <p style="font-size:15px;line-height:1.8;color:#333;">
         เราหวังเป็นอย่างยิ่งว่าเราจะได้ร่วมงานกันอย่างราบรื่นและมีความสุข
-        ขอให้คุณมีความสำเร็จและความก้าวหน้าในหน้าที่การงานตลอดไปนะครับ/นะครับ 😊
+        ขอให้คุณมีความสำเร็จและความก้าวหน้าในหน้าที่การงานตลอดไปนะครับ 😊
       </p>
 
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:20px 0;">
