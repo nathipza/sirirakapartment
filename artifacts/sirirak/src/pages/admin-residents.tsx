@@ -32,7 +32,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Search, Plus, Pencil, Trash2, Loader2, Users, Car, Phone, X, UserPlus, Download } from "lucide-react";
+import { Search, Plus, Pencil, Trash2, Loader2, Users, Car, Phone, X, UserPlus, Download, MapPin, FileText, ExternalLink, File } from "lucide-react";
+import { FileUpload } from "@/components/file-upload";
 
 const VEHICLE_TYPES = ["รถยนต์", "รถจักรยานยนต์", "รถกระบะ", "อื่นๆ"];
 
@@ -77,6 +78,19 @@ function ResidentFormModal({
   const [vehicles, setVehicles] = useState<VehicleForm[]>(editResident?.vehicles ?? []);
   const [contacts, setContacts] = useState<ContactForm[]>(editResident?.emergencyContacts ?? (prefill?.emergencyContacts as ContactForm[] | undefined) ?? []);
   const [roommates, setRoomates] = useState<RoommateForm[]>((editResident?.roommates as RoommateForm[] | undefined) ?? []);
+  // Address
+  const [addrHouseNumber, setAddrHouseNumber] = useState(editResident?.addressHouseNumber ?? prefill?.addressHouseNumber ?? "");
+  const [addrMoo, setAddrMoo] = useState(editResident?.addressMoo ?? prefill?.addressMoo ?? "");
+  const [addrSoi, setAddrSoi] = useState(editResident?.addressSoi ?? prefill?.addressSoi ?? "");
+  const [addrRoad, setAddrRoad] = useState(editResident?.addressRoad ?? prefill?.addressRoad ?? "");
+  const [addrSubdistrict, setAddrSubdistrict] = useState(editResident?.addressSubdistrict ?? prefill?.addressSubdistrict ?? "");
+  const [addrDistrict, setAddrDistrict] = useState(editResident?.addressDistrict ?? prefill?.addressDistrict ?? "");
+  const [addrProvince, setAddrProvince] = useState(editResident?.addressProvince ?? prefill?.addressProvince ?? "");
+  const [addrPostalCode, setAddrPostalCode] = useState(editResident?.addressPostalCode ?? prefill?.addressPostalCode ?? "");
+  // Documents
+  const [idCardImagePath, setIdCardImagePath] = useState<string | null>(editResident?.idCardImagePath ?? null);
+  const [houseRegImagePath, setHouseRegImagePath] = useState<string | null>(editResident?.houseRegistrationImagePath ?? null);
+  const [docPaths, setDocPaths] = useState<string[]>((editResident?.documentPaths ?? (prefill?.documentPaths as string[] | undefined)) ?? []);
   const [error, setError] = useState<string | null>(null);
 
   const qc = useQueryClient();
@@ -140,6 +154,17 @@ function ResidentFormModal({
         phone: r.phone.trim(),
         notes: r.notes.trim() || null,
       })),
+      addressHouseNumber: addrHouseNumber.trim() || null,
+      addressMoo: addrMoo.trim() || null,
+      addressSoi: addrSoi.trim() || null,
+      addressRoad: addrRoad.trim() || null,
+      addressSubdistrict: addrSubdistrict.trim() || null,
+      addressDistrict: addrDistrict.trim() || null,
+      addressProvince: addrProvince.trim() || null,
+      addressPostalCode: addrPostalCode.trim() || null,
+      idCardImagePath: idCardImagePath || null,
+      houseRegistrationImagePath: houseRegImagePath || null,
+      documentPaths: docPaths,
     };
 
     try {
@@ -183,6 +208,45 @@ function ResidentFormModal({
               <div className="space-y-1.5">
                 <Label>อีเมล</Label>
                 <Input type="email" value={email ?? ""} onChange={(e) => setEmail(e.target.value)} data-testid="input-resident-email" />
+              </div>
+            </div>
+          </div>
+
+          {/* Address */}
+          <div className="space-y-3">
+            <p className="text-sm font-semibold text-foreground flex items-center gap-1.5"><MapPin className="w-4 h-4" />ที่อยู่ตามทะเบียนบ้าน</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label className="text-xs">บ้านเลขที่</Label>
+                <Input value={addrHouseNumber ?? ""} onChange={(e) => setAddrHouseNumber(e.target.value)} placeholder="เช่น 123/45" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">หมู่</Label>
+                <Input value={addrMoo ?? ""} onChange={(e) => setAddrMoo(e.target.value)} placeholder="เช่น 5" />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">ซอย</Label>
+                <Input value={addrSoi ?? ""} onChange={(e) => setAddrSoi(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">ถนน</Label>
+                <Input value={addrRoad ?? ""} onChange={(e) => setAddrRoad(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">ตำบล/แขวง</Label>
+                <Input value={addrSubdistrict ?? ""} onChange={(e) => setAddrSubdistrict(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">อำเภอ/เขต</Label>
+                <Input value={addrDistrict ?? ""} onChange={(e) => setAddrDistrict(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">จังหวัด</Label>
+                <Input value={addrProvince ?? ""} onChange={(e) => setAddrProvince(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">รหัสไปรษณีย์</Label>
+                <Input value={addrPostalCode ?? ""} onChange={(e) => setAddrPostalCode(e.target.value)} maxLength={5} placeholder="เช่น 90000" />
               </div>
             </div>
           </div>
@@ -340,6 +404,51 @@ function ResidentFormModal({
             ))}
           </div>
 
+          {/* Documents */}
+          <div className="space-y-3">
+            <p className="text-sm font-semibold text-foreground flex items-center gap-1.5"><FileText className="w-4 h-4" />เอกสารแนบ</p>
+            <div className="space-y-4">
+              <div>
+                <p className="text-xs text-muted-foreground mb-2">สำเนาบัตรประชาชน</p>
+                {idCardImagePath ? (
+                  <div className="flex items-center gap-2">
+                    <a href={`/api/storage/objects/${idCardImagePath}`} target="_blank" rel="noreferrer" className="flex-1 flex items-center gap-2 rounded-md border border-border px-3 py-2 bg-muted/50 hover:bg-muted text-sm text-primary transition-colors">
+                      <File className="w-4 h-4 shrink-0" />สำเนาบัตรประชาชน<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
+                    </a>
+                    <button type="button" onClick={() => setIdCardImagePath(null)} className="text-muted-foreground hover:text-destructive"><X className="w-4 h-4" /></button>
+                  </div>
+                ) : (
+                  <FileUpload label="อัปโหลดสำเนาบัตรประชาชน" value={null} onUploadSuccess={(p) => setIdCardImagePath(p)} onRemove={() => setIdCardImagePath(null)} />
+                )}
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-2">สำเนาทะเบียนบ้าน</p>
+                {houseRegImagePath ? (
+                  <div className="flex items-center gap-2">
+                    <a href={`/api/storage/objects/${houseRegImagePath}`} target="_blank" rel="noreferrer" className="flex-1 flex items-center gap-2 rounded-md border border-border px-3 py-2 bg-muted/50 hover:bg-muted text-sm text-primary transition-colors">
+                      <File className="w-4 h-4 shrink-0" />สำเนาทะเบียนบ้าน<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
+                    </a>
+                    <button type="button" onClick={() => setHouseRegImagePath(null)} className="text-muted-foreground hover:text-destructive"><X className="w-4 h-4" /></button>
+                  </div>
+                ) : (
+                  <FileUpload label="อัปโหลดสำเนาทะเบียนบ้าน" value={null} onUploadSuccess={(p) => setHouseRegImagePath(p)} onRemove={() => setHouseRegImagePath(null)} />
+                )}
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground mb-2">เอกสารอื่นๆ (สลิปค่าเช่า, พาสปอร์ต ฯลฯ)</p>
+                {docPaths.map((path, i) => (
+                  <div key={i} className="flex items-center gap-2 mb-2">
+                    <a href={`/api/storage/objects/${path}`} target="_blank" rel="noreferrer" className="flex-1 flex items-center gap-2 rounded-md border border-border px-3 py-2 bg-muted/50 hover:bg-muted text-sm text-primary transition-colors">
+                      <File className="w-4 h-4 shrink-0" />เอกสาร {i + 1}<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
+                    </a>
+                    <button type="button" onClick={() => setDocPaths((p) => p.filter((_, idx) => idx !== i))} className="text-muted-foreground hover:text-destructive"><X className="w-4 h-4" /></button>
+                  </div>
+                ))}
+                <FileUpload label="อัปโหลดเอกสารเพิ่มเติม" value={null} onUploadSuccess={(p) => setDocPaths((prev) => [...prev, p])} onRemove={() => {}} />
+              </div>
+            </div>
+          </div>
+
           {/* Notes */}
           <div className="space-y-1.5">
             <Label>หมายเหตุเพิ่มเติม</Label>
@@ -461,6 +570,46 @@ function ResidentDetailModal({ resident, onClose }: { resident: Resident | null;
             )}
           </div>
 
+          {(resident.addressHouseNumber || resident.addressDistrict || resident.addressProvince) && (
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" />ที่อยู่</p>
+              <div className="rounded-lg border border-border p-2.5">
+                <p className="text-foreground text-sm">
+                  {[resident.addressHouseNumber, resident.addressMoo && `หมู่ ${resident.addressMoo}`, resident.addressSoi && `ซ.${resident.addressSoi}`, resident.addressRoad && `ถ.${resident.addressRoad}`].filter(Boolean).join(" ")}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {[resident.addressSubdistrict && `ต.${resident.addressSubdistrict}`, resident.addressDistrict && `อ.${resident.addressDistrict}`, resident.addressProvince, resident.addressPostalCode].filter(Boolean).join(" ")}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {(resident.idCardImagePath || resident.houseRegistrationImagePath || (resident.documentPaths ?? []).length > 0) && (
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5"><FileText className="w-3.5 h-3.5" />เอกสารแนบ</p>
+              <div className="space-y-2">
+                {resident.idCardImagePath && (
+                  <a href={`/api/storage/objects/${resident.idCardImagePath}`} target="_blank" rel="noreferrer"
+                     className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 hover:bg-muted/50 transition-colors text-sm text-primary">
+                    <File className="w-4 h-4 shrink-0" />สำเนาบัตรประชาชน<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
+                  </a>
+                )}
+                {resident.houseRegistrationImagePath && (
+                  <a href={`/api/storage/objects/${resident.houseRegistrationImagePath}`} target="_blank" rel="noreferrer"
+                     className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 hover:bg-muted/50 transition-colors text-sm text-primary">
+                    <File className="w-4 h-4 shrink-0" />สำเนาทะเบียนบ้าน<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
+                  </a>
+                )}
+                {(resident.documentPaths ?? []).map((path: string, i: number) => (
+                  <a key={i} href={`/api/storage/objects/${path}`} target="_blank" rel="noreferrer"
+                     className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 hover:bg-muted/50 transition-colors text-sm text-primary">
+                    <File className="w-4 h-4 shrink-0" />เอกสาร {i + 1}<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
           {resident.notes && (
             <div>
               <p className="text-xs text-muted-foreground">หมายเหตุ</p>
@@ -502,6 +651,17 @@ function ImportTenantsModal({ onClose, onImported }: { onClose: () => void; onIm
             ? [{ contactName: t.emergencyContactName, phone: t.emergencyContactPhone, phoneAlt: null, relation: t.emergencyContactRelation, notes: null }]
             : [],
           roommates: [],
+          addressHouseNumber: t.addressHouseNumber ?? null,
+          addressMoo: t.addressMoo ?? null,
+          addressSoi: t.addressSoi ?? null,
+          addressRoad: t.addressRoad ?? null,
+          addressSubdistrict: t.addressSubdistrict ?? null,
+          addressDistrict: t.addressDistrict ?? null,
+          addressProvince: t.addressProvince ?? null,
+          addressPostalCode: t.addressPostalCode ?? null,
+          idCardImagePath: t.idCardImagePath ?? null,
+          houseRegistrationImagePath: t.houseRegistrationImagePath ?? null,
+          documentPaths: [t.passportImagePath, t.depositSlipPath, t.rentSlipPath, t.carRegistrationImagePath, t.motorcycleRegistrationImagePath].filter((p): p is string => !!p),
         },
       });
       setImported((prev) => new Set([...prev, t.id]));

@@ -12,6 +12,19 @@ export const residentsTable = pgTable("residents", {
   contractEndDate: date("contract_end_date", { mode: "string" }),
   notes: text("notes"),
   roommates: text("roommates"),
+  // Address
+  addressHouseNumber: text("address_house_number"),
+  addressMoo: text("address_moo"),
+  addressSoi: text("address_soi"),
+  addressRoad: text("address_road"),
+  addressSubdistrict: text("address_subdistrict"),
+  addressDistrict: text("address_district"),
+  addressProvince: text("address_province"),
+  addressPostalCode: text("address_postal_code"),
+  // Documents
+  idCardImagePath: text("id_card_image_path"),
+  houseRegistrationImagePath: text("house_registration_image_path"),
+  documentPaths: text("document_paths"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

@@ -1089,6 +1089,30 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Roommate"
+        addressHouseNumber:
+          type: ["string", "null"]
+        addressMoo:
+          type: ["string", "null"]
+        addressSoi:
+          type: ["string", "null"]
+        addressRoad:
+          type: ["string", "null"]
+        addressSubdistrict:
+          type: ["string", "null"]
+        addressDistrict:
+          type: ["string", "null"]
+        addressProvince:
+          type: ["string", "null"]
+        addressPostalCode:
+          type: ["string", "null"]
+        idCardImagePath:
+          type: ["string", "null"]
+        houseRegistrationImagePath:
+          type: ["string", "null"]
+        documentPaths:
+          type: array
+          items:
+            type: string
 
     ResidentInput:
       type: object
@@ -1124,6 +1148,30 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Roommate"
+        addressHouseNumber:
+          type: ["string", "null"]
+        addressMoo:
+          type: ["string", "null"]
+        addressSoi:
+          type: ["string", "null"]
+        addressRoad:
+          type: ["string", "null"]
+        addressSubdistrict:
+          type: ["string", "null"]
+        addressDistrict:
+          type: ["string", "null"]
+        addressProvince:
+          type: ["string", "null"]
+        addressPostalCode:
+          type: ["string", "null"]
+        idCardImagePath:
+          type: ["string", "null"]
+        houseRegistrationImagePath:
+          type: ["string", "null"]
+        documentPaths:
+          type: array
+          items:
+            type: string
 
     SiteSettings:
       type: object

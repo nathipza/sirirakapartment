@@ -265,6 +265,27 @@ export interface Resident {
   vehicles: ResidentVehicle[];
   emergencyContacts: ResidentEmergencyContact[];
   roommates?: Roommate[];
+  /** @nullable */
+  addressHouseNumber?: string | null;
+  /** @nullable */
+  addressMoo?: string | null;
+  /** @nullable */
+  addressSoi?: string | null;
+  /** @nullable */
+  addressRoad?: string | null;
+  /** @nullable */
+  addressSubdistrict?: string | null;
+  /** @nullable */
+  addressDistrict?: string | null;
+  /** @nullable */
+  addressProvince?: string | null;
+  /** @nullable */
+  addressPostalCode?: string | null;
+  /** @nullable */
+  idCardImagePath?: string | null;
+  /** @nullable */
+  houseRegistrationImagePath?: string | null;
+  documentPaths?: string[];
 }
 
 export interface ResidentInput {
@@ -283,6 +304,27 @@ export interface ResidentInput {
   vehicles?: ResidentVehicle[];
   emergencyContacts?: ResidentEmergencyContact[];
   roommates?: Roommate[];
+  /** @nullable */
+  addressHouseNumber?: string | null;
+  /** @nullable */
+  addressMoo?: string | null;
+  /** @nullable */
+  addressSoi?: string | null;
+  /** @nullable */
+  addressRoad?: string | null;
+  /** @nullable */
+  addressSubdistrict?: string | null;
+  /** @nullable */
+  addressDistrict?: string | null;
+  /** @nullable */
+  addressProvince?: string | null;
+  /** @nullable */
+  addressPostalCode?: string | null;
+  /** @nullable */
+  idCardImagePath?: string | null;
+  /** @nullable */
+  houseRegistrationImagePath?: string | null;
+  documentPaths?: string[];
 }
 
 export interface SiteSettings {

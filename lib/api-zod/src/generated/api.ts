@@ -434,7 +434,18 @@ export const ListResidentsResponseItem = zod.object({
   "name": zod.string(),
   "phone": zod.string(),
   "notes": zod.string().nullish()
-})).optional()
+})).optional(),
+  "addressHouseNumber": zod.string().nullish(),
+  "addressMoo": zod.string().nullish(),
+  "addressSoi": zod.string().nullish(),
+  "addressRoad": zod.string().nullish(),
+  "addressSubdistrict": zod.string().nullish(),
+  "addressDistrict": zod.string().nullish(),
+  "addressProvince": zod.string().nullish(),
+  "addressPostalCode": zod.string().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "documentPaths": zod.array(zod.string()).optional()
 })
 export const ListResidentsResponse = zod.array(ListResidentsResponseItem)
 
@@ -473,7 +484,18 @@ export const CreateResidentBody = zod.object({
   "name": zod.string(),
   "phone": zod.string(),
   "notes": zod.string().nullish()
-})).optional()
+})).optional(),
+  "addressHouseNumber": zod.string().nullish(),
+  "addressMoo": zod.string().nullish(),
+  "addressSoi": zod.string().nullish(),
+  "addressRoad": zod.string().nullish(),
+  "addressSubdistrict": zod.string().nullish(),
+  "addressDistrict": zod.string().nullish(),
+  "addressProvince": zod.string().nullish(),
+  "addressPostalCode": zod.string().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "documentPaths": zod.array(zod.string()).optional()
 })
 
 
@@ -517,7 +539,18 @@ export const GetResidentResponse = zod.object({
   "name": zod.string(),
   "phone": zod.string(),
   "notes": zod.string().nullish()
-})).optional()
+})).optional(),
+  "addressHouseNumber": zod.string().nullish(),
+  "addressMoo": zod.string().nullish(),
+  "addressSoi": zod.string().nullish(),
+  "addressRoad": zod.string().nullish(),
+  "addressSubdistrict": zod.string().nullish(),
+  "addressDistrict": zod.string().nullish(),
+  "addressProvince": zod.string().nullish(),
+  "addressPostalCode": zod.string().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "documentPaths": zod.array(zod.string()).optional()
 })
 
 
@@ -559,7 +592,18 @@ export const UpdateResidentBody = zod.object({
   "name": zod.string(),
   "phone": zod.string(),
   "notes": zod.string().nullish()
-})).optional()
+})).optional(),
+  "addressHouseNumber": zod.string().nullish(),
+  "addressMoo": zod.string().nullish(),
+  "addressSoi": zod.string().nullish(),
+  "addressRoad": zod.string().nullish(),
+  "addressSubdistrict": zod.string().nullish(),
+  "addressDistrict": zod.string().nullish(),
+  "addressProvince": zod.string().nullish(),
+  "addressPostalCode": zod.string().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "documentPaths": zod.array(zod.string()).optional()
 })
 
 export const UpdateResidentResponse = zod.object({
@@ -595,7 +639,18 @@ export const UpdateResidentResponse = zod.object({
   "name": zod.string(),
   "phone": zod.string(),
   "notes": zod.string().nullish()
-})).optional()
+})).optional(),
+  "addressHouseNumber": zod.string().nullish(),
+  "addressMoo": zod.string().nullish(),
+  "addressSoi": zod.string().nullish(),
+  "addressRoad": zod.string().nullish(),
+  "addressSubdistrict": zod.string().nullish(),
+  "addressDistrict": zod.string().nullish(),
+  "addressProvince": zod.string().nullish(),
+  "addressPostalCode": zod.string().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "documentPaths": zod.array(zod.string()).optional()
 })
 
 

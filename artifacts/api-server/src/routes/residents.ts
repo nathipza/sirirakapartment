@@ -30,6 +30,10 @@ function formatResident(
   if (resident.roommates) {
     try { roommates = JSON.parse(resident.roommates); } catch { roommates = []; }
   }
+  let documentPaths: string[] = [];
+  if (resident.documentPaths) {
+    try { documentPaths = JSON.parse(resident.documentPaths); } catch { documentPaths = []; }
+  }
   return {
     ...resident,
     moveInDate: resident.moveInDate ?? "",
@@ -56,6 +60,7 @@ function formatResident(
       notes: c.notes,
     })),
     roommates,
+    documentPaths,
   };
 }
 
@@ -209,6 +214,17 @@ residentsRouter.post("/admin/residents", async (req, res): Promise<void> => {
           contractEndDate: data.contractEndDate ?? null,
           notes: data.notes ?? null,
           roommates: data.roommates && data.roommates.length > 0 ? JSON.stringify(data.roommates) : null,
+          addressHouseNumber: data.addressHouseNumber ?? null,
+          addressMoo: data.addressMoo ?? null,
+          addressSoi: data.addressSoi ?? null,
+          addressRoad: data.addressRoad ?? null,
+          addressSubdistrict: data.addressSubdistrict ?? null,
+          addressDistrict: data.addressDistrict ?? null,
+          addressProvince: data.addressProvince ?? null,
+          addressPostalCode: data.addressPostalCode ?? null,
+          idCardImagePath: data.idCardImagePath ?? null,
+          houseRegistrationImagePath: data.houseRegistrationImagePath ?? null,
+          documentPaths: data.documentPaths && data.documentPaths.length > 0 ? JSON.stringify(data.documentPaths) : null,
         })
         .returning();
       if (!created) {
@@ -269,6 +285,17 @@ residentsRouter.put("/admin/residents/:id", async (req, res): Promise<void> => {
           contractEndDate: data.contractEndDate ?? null,
           notes: data.notes ?? null,
           roommates: data.roommates && data.roommates.length > 0 ? JSON.stringify(data.roommates) : null,
+          addressHouseNumber: data.addressHouseNumber ?? null,
+          addressMoo: data.addressMoo ?? null,
+          addressSoi: data.addressSoi ?? null,
+          addressRoad: data.addressRoad ?? null,
+          addressSubdistrict: data.addressSubdistrict ?? null,
+          addressDistrict: data.addressDistrict ?? null,
+          addressProvince: data.addressProvince ?? null,
+          addressPostalCode: data.addressPostalCode ?? null,
+          idCardImagePath: data.idCardImagePath ?? null,
+          houseRegistrationImagePath: data.houseRegistrationImagePath ?? null,
+          documentPaths: data.documentPaths && data.documentPaths.length > 0 ? JSON.stringify(data.documentPaths) : null,
           updatedAt: new Date(),
         })
         .where(eq(residentsTable.id, id))
