@@ -298,6 +298,148 @@ export function useListRentPayments<TData = Awaited<ReturnType<typeof listRentPa
 
 
 
+export const getUpdateRentPaymentUrl = (id: number,) => {
+
+
+
+
+  return `/api/rent-payments/${id}`
+}
+
+/**
+ * @summary Update rent payment (admin)
+ */
+export const updateRentPayment = async (id: number,
+    rentPaymentInput: RentPaymentInput, options?: RequestInit): Promise<RentPayment> => {
+
+  return customFetch<RentPayment>(getUpdateRentPaymentUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      rentPaymentInput,)
+  }
+);}
+
+
+
+
+export const getUpdateRentPaymentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRentPayment>>, TError,{id: number;data: BodyType<RentPaymentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRentPayment>>, TError,{id: number;data: BodyType<RentPaymentInput>}, TContext> => {
+
+const mutationKey = ['updateRentPayment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRentPayment>>, {id: number;data: BodyType<RentPaymentInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateRentPayment(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRentPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof updateRentPayment>>>
+    export type UpdateRentPaymentMutationBody = BodyType<RentPaymentInput>
+    export type UpdateRentPaymentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update rent payment (admin)
+ */
+export const useUpdateRentPayment = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRentPayment>>, TError,{id: number;data: BodyType<RentPaymentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateRentPayment>>,
+        TError,
+        {id: number;data: BodyType<RentPaymentInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateRentPaymentMutationOptions(options));
+    }
+
+export const getDeleteRentPaymentUrl = (id: number,) => {
+
+
+
+
+  return `/api/rent-payments/${id}`
+}
+
+/**
+ * @summary Delete rent payment (admin)
+ */
+export const deleteRentPayment = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteRentPaymentUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteRentPaymentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRentPayment>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRentPayment>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteRentPayment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRentPayment>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteRentPayment(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRentPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRentPayment>>>
+
+    export type DeleteRentPaymentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete rent payment (admin)
+ */
+export const useDeleteRentPayment = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRentPayment>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRentPayment>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteRentPaymentMutationOptions(options));
+    }
+
 export const getListTenantsUrl = (params?: ListTenantsParams,) => {
   const normalizedParams = new URLSearchParams();
 

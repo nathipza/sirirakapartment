@@ -168,3 +168,43 @@ rentPaymentsAdminRouter.get("/rent-payments", async (req, res): Promise<void> =>
     res.status(500).json({ error: "Internal server error" });
   }
 });
+
+rentPaymentsAdminRouter.put("/rent-payments/:id", async (req, res): Promise<void> => {
+  const id = parseInt(req.params["id"] ?? "", 10);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+  const parsed = CreateRentPaymentBody.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
+  try {
+    const [updated] = await db
+      .update(rentPaymentsTable)
+      .set({
+        name: parsed.data.name,
+        phone: parsed.data.phone,
+        building: parsed.data.building,
+        roomNumber: parsed.data.roomNumber,
+        months: parsed.data.months,
+        transferTime: parsed.data.transferTime,
+        slipPaths: parsed.data.slipPaths ?? "[]",
+      })
+      .where(eq(rentPaymentsTable.id, id))
+      .returning();
+    if (!updated) { res.status(404).json({ error: "Not found" }); return; }
+    res.json({ ...updated, createdAt: updated.createdAt instanceof Date ? updated.createdAt.toISOString() : String(updated.createdAt) });
+  } catch (err) {
+    req.log.error({ err }, "Error updating rent payment");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+rentPaymentsAdminRouter.delete("/rent-payments/:id", async (req, res): Promise<void> => {
+  const id = parseInt(req.params["id"] ?? "", 10);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+  try {
+    const deleted = await db.delete(rentPaymentsTable).where(eq(rentPaymentsTable.id, id)).returning();
+    if (deleted.length === 0) { res.status(404).json({ error: "Not found" }); return; }
+    res.status(204).send();
+  } catch (err) {
+    req.log.error({ err }, "Error deleting rent payment");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});

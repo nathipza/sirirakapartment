@@ -53,6 +53,44 @@ export const ListRentPaymentsResponse = zod.array(ListRentPaymentsResponseItem)
 
 
 /**
+ * @summary Update rent payment (admin)
+ */
+export const UpdateRentPaymentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateRentPaymentBody = zod.object({
+  "name": zod.string(),
+  "phone": zod.string(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "months": zod.string(),
+  "transferTime": zod.string(),
+  "slipPaths": zod.string().optional()
+})
+
+export const UpdateRentPaymentResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "months": zod.string(),
+  "transferTime": zod.string(),
+  "slipPaths": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete rent payment (admin)
+ */
+export const DeleteRentPaymentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary List all tenants (admin)
  */
 export const ListTenantsQueryParams = zod.object({
