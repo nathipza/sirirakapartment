@@ -87,17 +87,17 @@ export async function sendAdminNotificationEmail(tenant: {
   const baseUrl = getBaseUrl();
 
   const slipLinks: string[] = [];
-  if (tenant.idCardImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.idCardImagePath}">บัตรประชาชน</a>`);
-  if (tenant.houseRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.houseRegistrationImagePath}">ทะเบียนบ้าน</a>`);
-  if (tenant.passportImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.passportImagePath}">หนังสือเดินทาง</a>`);
-  if (tenant.depositSlipPath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.depositSlipPath}">สลิปการโอนเงิน</a>`);
-  if (tenant.rentSlipPath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.rentSlipPath}">สลิปค่าเช่า</a>`);
   if (tenant.depositSlipPaths) {
     try {
       const paths: string[] = JSON.parse(tenant.depositSlipPaths);
-      paths.forEach((p, i) => slipLinks.push(`<a href="${baseUrl}/api/storage${p}">สลิปที่ ${i + 1}</a>`));
+      paths.forEach((p, i) => slipLinks.push(`<a href="${baseUrl}/api/storage/objects${p}">สลิปที่ ${i + 1}</a>`));
     } catch { /* ignore */ }
   }
+  if (tenant.depositSlipPath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.depositSlipPath}">สลิปการโอนเงิน</a>`);
+  if (tenant.rentSlipPath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.rentSlipPath}">สลิปค่าเช่า</a>`);
+  if (tenant.idCardImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.idCardImagePath}">บัตรประชาชน</a>`);
+  if (tenant.houseRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.houseRegistrationImagePath}">ทะเบียนบ้าน</a>`);
+  if (tenant.passportImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.passportImagePath}">หนังสือเดินทาง</a>`);
   const docLinks = slipLinks.join(" | ");
 
   const paymentRows = [
@@ -161,6 +161,19 @@ export async function sendTenantConfirmationEmail(tenant: {
   building: string;
   roomNumber: string;
   moveInDate: string;
+  rentalDuration?: string;
+  paymentDepositAmount?: string | null;
+  paymentAdvanceAmount?: string | null;
+  paymentRentAmount?: string | null;
+  paymentOtherAmount?: string | null;
+  depositSlipPaths?: string | null;
+  depositSlipPath?: string | null;
+  rentSlipPath?: string | null;
+  idCardImagePath?: string | null;
+  houseRegistrationImagePath?: string | null;
+  passportImagePath?: string | null;
+  carRegistrationImagePath?: string | null;
+  motorcycleRegistrationImagePath?: string | null;
 }): Promise<void> {
   const transporter = createTransporter();
   if (!transporter) {
@@ -170,18 +183,46 @@ export async function sendTenantConfirmationEmail(tenant: {
 
   const baseUrl = getBaseUrl();
 
+  const paymentRows = [
+    `<tr><td style="padding:6px 12px;color:#555;">ค่าประกัน</td><td style="padding:6px 12px;font-weight:bold;">${tenant.paymentDepositAmount ? `${Number(tenant.paymentDepositAmount).toLocaleString("th-TH")} บาท` : "-"}</td></tr>`,
+    `<tr><td style="padding:6px 12px;color:#555;">ค่าล่วงหน้า</td><td style="padding:6px 12px;font-weight:bold;">${tenant.paymentAdvanceAmount ? `${Number(tenant.paymentAdvanceAmount).toLocaleString("th-TH")} บาท` : "-"}</td></tr>`,
+    `<tr><td style="padding:6px 12px;color:#555;">ค่าเช่า</td><td style="padding:6px 12px;font-weight:bold;">${tenant.paymentRentAmount ? `${Number(tenant.paymentRentAmount).toLocaleString("th-TH")} บาท` : "-"}</td></tr>`,
+    `<tr><td style="padding:6px 12px;color:#555;">ค่าอื่นๆ</td><td style="padding:6px 12px;font-weight:bold;">${tenant.paymentOtherAmount ? `${Number(tenant.paymentOtherAmount).toLocaleString("th-TH")} บาท` : "-"}</td></tr>`,
+  ].join("");
+
+  const docNames: string[] = [];
+  if (tenant.depositSlipPaths) {
+    try {
+      const paths: string[] = JSON.parse(tenant.depositSlipPaths);
+      paths.forEach((_, i) => docNames.push(`สลิปที่ ${i + 1}`));
+    } catch { /* ignore */ }
+  }
+  if (tenant.depositSlipPath) docNames.push("สลิปการโอนเงิน");
+  if (tenant.rentSlipPath) docNames.push("สลิปค่าเช่า");
+  if (tenant.idCardImagePath) docNames.push("บัตรประชาชน");
+  if (tenant.houseRegistrationImagePath) docNames.push("ทะเบียนบ้าน");
+  if (tenant.passportImagePath) docNames.push("หนังสือเดินทาง");
+  if (tenant.carRegistrationImagePath) docNames.push("ทะเบียนรถยนต์");
+  if (tenant.motorcycleRegistrationImagePath) docNames.push("ทะเบียนรถจักรยานยนต์");
+
   const html = `
     <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
       ${coverImageHtml(baseUrl)}
       <h2 style="color:#1d4ed8;">${BRAND}</h2>
       <p style="color:#555;">${TAGLINE}</p>
-      <p>เรียน คุณ ${tenant.prefix}${tenant.firstName} ${tenant.lastName}</p>
+      <p>เรียน คุณ${tenant.prefix}${tenant.firstName} ${tenant.lastName}</p>
       <p>ทาง <strong>${BRAND}</strong> ได้รับข้อมูลการลงทะเบียนของท่านเรียบร้อยแล้ว</p>
-      <div style="background:#f0f4ff;border-left:4px solid #1d4ed8;padding:16px;margin:16px 0;">
+      <div style="background:#f0f4ff;border-left:4px solid #1d4ed8;padding:16px;margin:16px 0;border-radius:4px;">
         <p style="margin:4px 0;"><b>อาคาร:</b> ${tenant.building}</p>
         <p style="margin:4px 0;"><b>หมายเลขห้อง:</b> ${tenant.roomNumber}</p>
         <p style="margin:4px 0;"><b>วันที่เข้าอยู่:</b> ${tenant.moveInDate}</p>
+        ${tenant.rentalDuration ? `<p style="margin:4px 0;"><b>ระยะเวลาเช่า:</b> ${tenant.rentalDuration}</p>` : ""}
       </div>
+      <p style="font-weight:bold;margin-bottom:4px;">💳 ยอดชำระที่แจ้งไว้</p>
+      <table style="border-collapse:collapse;width:100%;background:#f8fafc;border-radius:6px;overflow:hidden;font-size:14px;margin-bottom:16px;">
+        ${paymentRows}
+      </table>
+      ${docNames.length > 0 ? `<p style="font-weight:bold;margin-bottom:4px;">📎 เอกสารที่อัปโหลด</p><p style="color:#555;font-size:14px;">${docNames.join(", ")}</p>` : ""}
       <p>เจ้าหน้าที่จะตรวจสอบข้อมูล เอกสาร และสลิปการชำระเงินก่อนทำการยืนยันสิทธิ์เข้าพัก</p>
       <p><b>หากมีข้อสงสัย กรุณาติดต่อ:</b></p>
       <ul>
