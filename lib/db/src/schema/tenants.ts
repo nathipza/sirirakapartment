@@ -50,6 +50,7 @@ export const tenantsTable = pgTable("tenants", {
   consentRentalAgreement: boolean("consent_rental_agreement").notNull().default(false),
   consentRefundPolicy: boolean("consent_refund_policy").notNull().default(false),
   consentRules: boolean("consent_rules").notNull().default(false),
+  selfEditedAt: timestamp("self_edited_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
