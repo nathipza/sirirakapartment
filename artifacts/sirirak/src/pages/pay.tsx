@@ -199,7 +199,7 @@ export default function PayPage() {
           <section className="space-y-4">
             <h2 className="text-base font-semibold border-b pb-2">ข้อมูลผู้พัก</h2>
             <div className="space-y-2">
-              <Label htmlFor="name">ชื่อ-นามสกุล <span className="text-destructive">*</span></Label>
+              <Label htmlFor="name">ชื่อ-นามสกุล <span className="text-destructive">*</span> <span className="text-destructive font-normal text-xs">(ไม่ต้องใส่ นาย,นางสาว,นาง)</span></Label>
               <div className="relative">
                 <Input
                   id="name"
