@@ -70,6 +70,8 @@ export async function sendAdminNotificationEmail(tenant: {
   idCardImagePath?: string | null;
   houseRegistrationImagePath?: string | null;
   passportImagePath?: string | null;
+  carRegistrationImagePath?: string | null;
+  motorcycleRegistrationImagePath?: string | null;
   depositSlipPath?: string | null;
   rentSlipPath?: string | null;
   paymentDepositAmount?: string | null;
@@ -98,6 +100,8 @@ export async function sendAdminNotificationEmail(tenant: {
   if (tenant.idCardImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.idCardImagePath}">บัตรประชาชน</a>`);
   if (tenant.houseRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.houseRegistrationImagePath}">ทะเบียนบ้าน</a>`);
   if (tenant.passportImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.passportImagePath}">หนังสือเดินทาง</a>`);
+  if (tenant.carRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.carRegistrationImagePath}">ทะเบียนรถยนต์</a>`);
+  if (tenant.motorcycleRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.motorcycleRegistrationImagePath}">ทะเบียนรถจักรยานยนต์</a>`);
   const docLinks = slipLinks.join(" | ");
 
   const paymentRows = [
