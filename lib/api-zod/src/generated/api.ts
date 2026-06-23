@@ -172,6 +172,18 @@ export const CreateTenantBody = zod.object({
 
 
 /**
+ * @summary Verify tenant name is active (public)
+ */
+export const VerifyTenantQueryParams = zod.object({
+  "name": zod.coerce.string()
+})
+
+export const VerifyTenantResponse = zod.object({
+  "verified": zod.boolean()
+})
+
+
+/**
  * @summary Get tenant details
  */
 export const GetTenantParams = zod.object({

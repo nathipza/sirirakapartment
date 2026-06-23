@@ -203,6 +203,10 @@ export interface Tenant {
   createdAt: string;
 }
 
+export interface TenantVerifyResponse {
+  verified: boolean;
+}
+
 export interface TenantListResponse {
   tenants: Tenant[];
   total: number;
@@ -531,6 +535,10 @@ search?: string;
 status?: string;
 page?: number;
 limit?: number;
+};
+
+export type VerifyTenantParams = {
+name: string;
 };
 
 export type ListResidentsParams = {

@@ -146,6 +146,31 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /tenants/verify:
+    get:
+      operationId: verifyTenant
+      tags: [tenants]
+      summary: Verify tenant name is active (public)
+      parameters:
+        - name: name
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantVerifyResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /tenants/{id}:
     get:
       operationId: getTenant
@@ -1107,6 +1132,13 @@ components:
           type: boolean
         createdAt:
           type: string
+
+    TenantVerifyResponse:
+      type: object
+      required: [verified]
+      properties:
+        verified:
+          type: boolean
 
     TenantListResponse:
       type: object

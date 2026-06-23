@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, rentPaymentsTable } from "@workspace/db";
+import { db, rentPaymentsTable, tenantsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { CreateRentPaymentBody } from "@workspace/api-zod";
 import { logger } from "../lib/logger";
@@ -101,6 +101,23 @@ rentPaymentsPublicRouter.post("/rent-payments", async (req, res): Promise<void> 
   }
   const data = parsed.data;
   try {
+    // Backend validation: verify tenant name is confirmed
+    const confirmedTenants = await db
+      .select({ firstName: tenantsTable.firstName, lastName: tenantsTable.lastName })
+      .from(tenantsTable)
+      .where(eq(tenantsTable.paymentStatus, "confirmed"));
+
+    const normalizedName = data.name.trim().replace(/\s+/g, " ").toLowerCase();
+    const isVerified = confirmedTenants.some((t) => {
+      const fullName = `${t.firstName} ${t.lastName}`.replace(/\s+/g, " ").toLowerCase();
+      return fullName === normalizedName;
+    });
+
+    if (!isVerified) {
+      res.status(403).json({ error: "ไม่พบรายชื่อผู้เช่าในระบบ หรือสถานะผู้เช่าไม่ได้รับการอนุมัติ" });
+      return;
+    }
+
     const [payment] = await db
       .insert(rentPaymentsTable)
       .values({

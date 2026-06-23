@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +27,7 @@ const MONTHS = [
 const CURRENT_YEAR_BE = (new Date().getFullYear() + 543).toString();
 
 type MonthEntry = { month: string; year: string };
+type VerifyStatus = "idle" | "checking" | "ok" | "fail";
 
 export default function PayPage() {
   const [, navigate] = useLocation();
@@ -49,7 +50,36 @@ export default function PayPage() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const [verifyStatus, setVerifyStatus] = useState<VerifyStatus>("idle");
+  const [showBlockPopup, setShowBlockPopup] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const createRentPayment = useCreateRentPayment();
+
+  const checkTenantName = useCallback(async (val: string) => {
+    const trimmed = val.trim();
+    if (!trimmed) {
+      setVerifyStatus("idle");
+      return;
+    }
+    setVerifyStatus("checking");
+    try {
+      const res = await fetch(`/api/tenants/verify?name=${encodeURIComponent(trimmed)}`);
+      if (!res.ok) { setVerifyStatus("fail"); return; }
+      const data = (await res.json()) as { verified: boolean };
+      setVerifyStatus(data.verified ? "ok" : "fail");
+    } catch {
+      setVerifyStatus("fail");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!name.trim()) { setVerifyStatus("idle"); return; }
+    setVerifyStatus("checking");
+    debounceRef.current = setTimeout(() => { void checkTenantName(name); }, 700);
+    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+  }, [name, checkTenantName]);
 
   function handleBuildingChange(b: "A" | "B") {
     setBuilding(b);
@@ -91,6 +121,10 @@ export default function PayPage() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!validate()) return;
+    if (verifyStatus !== "ok") {
+      setShowBlockPopup(true);
+      return;
+    }
     setShowTimeDialog(true);
   }
 
@@ -120,8 +154,15 @@ export default function PayPage() {
           setShowTimeDialog(false);
           setShowSuccess(true);
         },
-        onError: () => {
-          toast({ title: "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง", variant: "destructive" });
+        onError: (err: unknown) => {
+          setShowTimeDialog(false);
+          const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
+          if (msg?.includes("ไม่พบรายชื่อ") || msg?.includes("อนุมัติ")) {
+            setVerifyStatus("fail");
+            setShowBlockPopup(true);
+          } else {
+            toast({ title: "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง", variant: "destructive" });
+          }
         },
       }
     );
@@ -159,7 +200,35 @@ export default function PayPage() {
             <h2 className="text-base font-semibold border-b pb-2">ข้อมูลผู้พัก</h2>
             <div className="space-y-2">
               <Label htmlFor="name">ชื่อ-นามสกุล <span className="text-destructive">*</span></Label>
-              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="ชื่อ นามสกุล" />
+              <div className="relative">
+                <Input
+                  id="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="ชื่อ นามสกุล"
+                  className={
+                    verifyStatus === "ok"
+                      ? "border-green-500 pr-9"
+                      : verifyStatus === "fail"
+                      ? "border-red-500 pr-9"
+                      : "pr-9"
+                  }
+                />
+                {/* Status indicator */}
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none">
+                  {verifyStatus === "checking" && (
+                    <span className="inline-block w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                  )}
+                  {verifyStatus === "ok" && <span className="text-green-600 font-bold">✓</span>}
+                  {verifyStatus === "fail" && <span className="text-red-500 font-bold">✗</span>}
+                </div>
+              </div>
+              {verifyStatus === "ok" && (
+                <p className="text-green-600 text-xs">✓ พบรายชื่อในระบบ สามารถชำระเงินได้</p>
+              )}
+              {verifyStatus === "fail" && name.trim() && (
+                <p className="text-red-500 text-xs">✗ ไม่พบรายชื่อ หรือยังไม่ได้รับการอนุมัติ</p>
+              )}
               {errors["name"] && <p className="text-destructive text-xs">{errors["name"]}</p>}
             </div>
             <div className="space-y-2">
@@ -287,9 +356,9 @@ export default function PayPage() {
             <Button
               type="submit"
               className="flex-1 bg-yellow-400 hover:bg-yellow-500 text-black font-bold"
-              disabled={createRentPayment.isPending}
+              disabled={createRentPayment.isPending || verifyStatus === "checking"}
             >
-              ชำระเงิน
+              {verifyStatus === "checking" ? "กำลังตรวจสอบ..." : "ชำระเงิน"}
             </Button>
           </div>
         </form>
@@ -303,6 +372,21 @@ export default function PayPage() {
           </DialogHeader>
           <p className="text-sm text-foreground">กรุณาแนบสลิปการชำระเงินทุกครั้ง</p>
           <Button onClick={() => setShowQrAlert(false)} className="w-full mt-2">รับทราบ</Button>
+        </DialogContent>
+      </Dialog>
+
+      {/* Popup กรณีไม่ผ่านการตรวจสอบชื่อ */}
+      <Dialog open={showBlockPopup} onOpenChange={setShowBlockPopup}>
+        <DialogContent className="max-w-sm text-center">
+          <DialogHeader>
+            <DialogTitle className="text-red-600">⚠️ ไม่สามารถชำระเงินได้</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-foreground leading-relaxed">
+            โปรดตรวจสอบชื่อและนามสกุลของท่านให้ถูกต้อง<br />
+            กรณีชื่อและนามสกุลไม่ตรงกับที่ลงทะเบียนหรือไม่มีรายชื่อจะทำให้ไม่สามารถชำระเงินได้<br />
+            กรุณาติดต่อผู้ดูแลระบบ
+          </p>
+          <Button onClick={() => setShowBlockPopup(false)} className="w-full mt-2">ตกลง</Button>
         </DialogContent>
       </Dialog>
 

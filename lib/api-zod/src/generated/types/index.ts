@@ -36,5 +36,7 @@ export * from './tenantInput';
 export * from './tenantListResponse';
 export * from './tenantStats';
 export * from './tenantUpdate';
+export * from './tenantVerifyResponse';
 export * from './uploadUrlInput';
 export * from './uploadUrlResponse';
+export * from './verifyTenantParams';

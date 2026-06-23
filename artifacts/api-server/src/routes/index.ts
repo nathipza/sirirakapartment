@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
 import storageRouter from "./storage";
-import tenantsRouter from "./tenants";
+import tenantsRouter, { tenantsPublicRouter } from "./tenants";
 import adminAuthRouter from "./admin-auth";
 import { publicRoomsRouter, adminRoomsRouter } from "./rooms";
 import { residentsRouter } from "./residents";
@@ -23,6 +23,7 @@ router.use(storageRouter);
 router.use(publicRoomsRouter);
 router.use(publicSettingsRouter);
 router.use(rentPaymentsPublicRouter);
+router.use(tenantsPublicRouter);
 
 router.post("/tenants", async (req, res): Promise<void> => {
   const parsed = CreateTenantBody.safeParse(req.body);

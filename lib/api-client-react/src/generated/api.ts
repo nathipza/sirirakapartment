@@ -47,8 +47,10 @@ import type {
   TenantListResponse,
   TenantStats,
   TenantUpdate,
+  TenantVerifyResponse,
   UploadUrlInput,
-  UploadUrlResponse
+  UploadUrlResponse,
+  VerifyTenantParams
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -450,6 +452,90 @@ export const useCreateTenant = <TError = ErrorType<ErrorResponse>,
       > => {
       return useMutation(getCreateTenantMutationOptions(options));
     }
+
+export const getVerifyTenantUrl = (params: VerifyTenantParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/tenants/verify?${stringifiedParams}` : `/api/tenants/verify`
+}
+
+/**
+ * @summary Verify tenant name is active (public)
+ */
+export const verifyTenant = async (params: VerifyTenantParams, options?: RequestInit): Promise<TenantVerifyResponse> => {
+
+  return customFetch<TenantVerifyResponse>(getVerifyTenantUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getVerifyTenantQueryKey = (params?: VerifyTenantParams,) => {
+    return [
+    `/api/tenants/verify`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getVerifyTenantQueryOptions = <TData = Awaited<ReturnType<typeof verifyTenant>>, TError = ErrorType<ErrorResponse>>(params: VerifyTenantParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof verifyTenant>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getVerifyTenantQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof verifyTenant>>> = ({ signal }) => verifyTenant(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof verifyTenant>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type VerifyTenantQueryResult = NonNullable<Awaited<ReturnType<typeof verifyTenant>>>
+export type VerifyTenantQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Verify tenant name is active (public)
+ */
+
+export function useVerifyTenant<TData = Awaited<ReturnType<typeof verifyTenant>>, TError = ErrorType<ErrorResponse>>(
+ params: VerifyTenantParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof verifyTenant>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getVerifyTenantQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetTenantUrl = (id: number,) => {
 

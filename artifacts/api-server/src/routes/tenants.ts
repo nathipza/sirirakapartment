@@ -13,6 +13,33 @@ import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
 
+export const tenantsPublicRouter: IRouter = Router();
+
+tenantsPublicRouter.get("/tenants/verify", async (req, res): Promise<void> => {
+  const name = (typeof req.query["name"] === "string" ? req.query["name"] : "").trim();
+  if (!name) {
+    res.status(400).json({ error: "name is required" });
+    return;
+  }
+  try {
+    const confirmedTenants = await db
+      .select({ firstName: tenantsTable.firstName, lastName: tenantsTable.lastName })
+      .from(tenantsTable)
+      .where(eq(tenantsTable.paymentStatus, "confirmed"));
+
+    const normalized = name.replace(/\s+/g, " ").toLowerCase();
+    const verified = confirmedTenants.some((t) => {
+      const fullName = `${t.firstName} ${t.lastName}`.replace(/\s+/g, " ").toLowerCase();
+      return fullName === normalized;
+    });
+
+    res.json({ verified });
+  } catch (err) {
+    req.log.error({ err }, "Error verifying tenant");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.get("/tenants/stats", async (req, res): Promise<void> => {
   try {
     const [totalRow] = await db.select({ count: count() }).from(tenantsTable);
