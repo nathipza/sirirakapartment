@@ -275,23 +275,24 @@ function HomeNavBar() {
   };
 
   return (
-    <nav className="bg-[#FF9900] text-white">
+    <nav>
       <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/25">
         <Link href="/rooms">
-          <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors" data-testid="nav-rooms">
+          <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:brightness-95 transition-colors text-black" style={{ backgroundColor: "#FFC0CB" }} data-testid="nav-rooms">
             <BedDouble className="w-4 h-4 shrink-0" />
             {tr.nav_rooms}
           </button>
         </Link>
         <Link href="/contact">
-          <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors" data-testid="nav-contact">
+          <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors text-white bg-[#FF9900]" data-testid="nav-contact">
             <Phone className="w-4 h-4 shrink-0" />
             {tr.nav_contact}
           </button>
         </Link>
         <button
           onClick={goTaxi}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:brightness-95 transition-colors text-white disabled:opacity-60 disabled:cursor-not-allowed"
+          style={{ backgroundColor: "#006600" }}
           disabled={!taxiUrl}
           data-testid="nav-taxi"
         >
