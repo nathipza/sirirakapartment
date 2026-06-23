@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, memo } from "react";
 import { useListTenants, useUpdateTenantStatus, useUpdateTenant, useGetTenantStats, useDeleteTenant, getListTenantsQueryKey, getGetTenantStatsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -305,6 +305,26 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+const FormField = memo(function FormField({ label, type = "text", placeholder = "", value, onChange }: {
+  label: string;
+  type?: string;
+  placeholder?: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div className="space-y-1">
+      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Input
+        type={type}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+});
+
 function EditTenantDialog({ tenant, onClose, onSaved }: {
   tenant: Tenant;
   onClose: () => void;
@@ -353,6 +373,16 @@ function EditTenantDialog({ tenant, onClose, onSaved }: {
   const set = (k: keyof typeof form, v: string | boolean) =>
     setForm((prev) => ({ ...prev, [k]: v }));
 
+  const ff = (label: string, k: keyof typeof form, extra?: { type?: string; placeholder?: string }) => (
+    <FormField
+      label={label}
+      type={extra?.type}
+      placeholder={extra?.placeholder}
+      value={form[k] as string}
+      onChange={(v) => set(k, v)}
+    />
+  );
+
   const handleSave = async () => {
     setError("");
     try {
@@ -380,18 +410,6 @@ function EditTenantDialog({ tenant, onClose, onSaved }: {
     }
   };
 
-  const F = ({ label, k, type = "text", placeholder = "" }: { label: string; k: keyof typeof form; type?: string; placeholder?: string }) => (
-    <div className="space-y-1">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
-      <Input
-        type={type}
-        placeholder={placeholder}
-        value={form[k] as string}
-        onChange={(e) => set(k, e.target.value)}
-      />
-    </div>
-  );
-
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -403,40 +421,40 @@ function EditTenantDialog({ tenant, onClose, onSaved }: {
           <div>
             <p className="font-semibold border-b border-border pb-1 mb-3">ข้อมูลส่วนตัว</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <F label="คำนำหน้า" k="prefix" placeholder="นาย / นาง / นางสาว" />
-              <F label="ชื่อ" k="firstName" />
-              <F label="นามสกุล" k="lastName" />
-              <F label="เลขบัตรประชาชน" k="idCardNumber" />
-              <F label="วันเกิด" k="birthDate" type="date" />
-              <F label="สัญชาติ" k="nationality" />
-              <F label="ชื่อผู้อยู่ร่วม (ถ้ามี)" k="coResidentFirstName" />
-              <F label="นามสกุลผู้อยู่ร่วม" k="coResidentLastName" />
+              {ff("คำนำหน้า", "prefix", { placeholder: "นาย / นาง / นางสาว" })}
+              {ff("ชื่อ", "firstName")}
+              {ff("นามสกุล", "lastName")}
+              {ff("เลขบัตรประชาชน", "idCardNumber")}
+              {ff("วันเกิด", "birthDate", { type: "date" })}
+              {ff("สัญชาติ", "nationality")}
+              {ff("ชื่อผู้อยู่ร่วม (ถ้ามี)", "coResidentFirstName")}
+              {ff("นามสกุลผู้อยู่ร่วม", "coResidentLastName")}
             </div>
           </div>
           {/* ติดต่อ */}
           <div>
             <p className="font-semibold border-b border-border pb-1 mb-3">ข้อมูลการติดต่อ</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <F label="เบอร์โทรศัพท์" k="phone" type="tel" />
-              <F label="อีเมล" k="email" type="email" />
-              <F label="LINE ID" k="lineId" />
-              <F label="WhatsApp" k="whatsapp" />
+              {ff("เบอร์โทรศัพท์", "phone", { type: "tel" })}
+              {ff("อีเมล", "email", { type: "email" })}
+              {ff("LINE ID", "lineId")}
+              {ff("WhatsApp", "whatsapp")}
             </div>
           </div>
           {/* ที่อยู่ */}
           <div>
             <p className="font-semibold border-b border-border pb-1 mb-3">ที่อยู่</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <F label="บ้านเลขที่" k="addressHouseNumber" />
-              <F label="หมู่" k="addressMoo" />
-              <F label="ซอย" k="addressSoi" />
-              <F label="ถนน" k="addressRoad" />
-              <F label="ตำบล/แขวง" k="addressSubdistrict" />
-              <F label="อำเภอ/เขต" k="addressDistrict" />
-              <F label="จังหวัด" k="addressProvince" />
-              <F label="รหัสไปรษณีย์" k="addressPostalCode" />
+              {ff("บ้านเลขที่", "addressHouseNumber")}
+              {ff("หมู่", "addressMoo")}
+              {ff("ซอย", "addressSoi")}
+              {ff("ถนน", "addressRoad")}
+              {ff("ตำบล/แขวง", "addressSubdistrict")}
+              {ff("อำเภอ/เขต", "addressDistrict")}
+              {ff("จังหวัด", "addressProvince")}
+              {ff("รหัสไปรษณีย์", "addressPostalCode")}
               <div className="sm:col-span-2">
-                <F label="ประเทศ" k="addressCountry" />
+                {ff("ประเทศ", "addressCountry")}
               </div>
             </div>
           </div>
@@ -444,19 +462,19 @@ function EditTenantDialog({ tenant, onClose, onSaved }: {
           <div>
             <p className="font-semibold border-b border-border pb-1 mb-3">ผู้ติดต่อฉุกเฉิน</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <F label="ชื่อ-นามสกุล" k="emergencyContactName" />
-              <F label="ความสัมพันธ์" k="emergencyContactRelation" />
-              <F label="เบอร์โทรศัพท์" k="emergencyContactPhone" type="tel" />
+              {ff("ชื่อ-นามสกุล", "emergencyContactName")}
+              {ff("ความสัมพันธ์", "emergencyContactRelation")}
+              {ff("เบอร์โทรศัพท์", "emergencyContactPhone", { type: "tel" })}
             </div>
           </div>
           {/* ข้อมูลการเช่า */}
           <div>
             <p className="font-semibold border-b border-border pb-1 mb-3">ข้อมูลการเช่า</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <F label="อาคาร" k="building" placeholder="A หรือ B" />
-              <F label="เลขห้อง" k="roomNumber" />
-              <F label="วันที่เข้าอยู่" k="moveInDate" type="date" />
-              <F label="ระยะเวลาเช่า" k="rentalDuration" />
+              {ff("อาคาร", "building", { placeholder: "A หรือ B" })}
+              {ff("เลขห้อง", "roomNumber")}
+              {ff("วันที่เข้าอยู่", "moveInDate", { type: "date" })}
+              {ff("ระยะเวลาเช่า", "rentalDuration")}
               <div className="sm:col-span-2 flex items-center gap-2 pt-1">
                 <input
                   type="checkbox"
@@ -473,10 +491,10 @@ function EditTenantDialog({ tenant, onClose, onSaved }: {
           <div>
             <p className="font-semibold border-b border-border pb-1 mb-3">ยอดชำระเงิน</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <F label="ค่าประกัน (บาท)" k="paymentDepositAmount" type="number" placeholder="0" />
-              <F label="ค่าล่วงหน้า (บาท)" k="paymentAdvanceAmount" type="number" placeholder="0" />
-              <F label="ค่าเช่า (บาท)" k="paymentRentAmount" type="number" placeholder="0" />
-              <F label="ค่าอื่นๆ (บาท)" k="paymentOtherAmount" type="number" placeholder="0" />
+              {ff("ค่าประกัน (บาท)", "paymentDepositAmount", { type: "number", placeholder: "0" })}
+              {ff("ค่าล่วงหน้า (บาท)", "paymentAdvanceAmount", { type: "number", placeholder: "0" })}
+              {ff("ค่าเช่า (บาท)", "paymentRentAmount", { type: "number", placeholder: "0" })}
+              {ff("ค่าอื่นๆ (บาท)", "paymentOtherAmount", { type: "number", placeholder: "0" })}
             </div>
           </div>
 
