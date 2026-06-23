@@ -220,8 +220,12 @@ export default function EditProfilePage() {
 
   return (
     <div className="min-h-screen bg-background pb-16">
-      <div className="w-full">
+      <div className="relative w-full">
         <img src="/cover.jpeg" alt="Sirirak Apartment" className="w-full max-h-48 object-cover" />
+        <div className="absolute bottom-0 left-0 right-0 bg-primary/90 text-primary-foreground py-2 px-4">
+          <p className="text-sm font-semibold">แก้ไขข้อมูลส่วนตัว</p>
+          <p className="text-xs opacity-75">หอพักศิริรักษ์ สงขลา</p>
+        </div>
       </div>
 
       {/* ── Login state ─────────────────────────────────────── */}
