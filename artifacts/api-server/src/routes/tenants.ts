@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Router, type IRouter } from "express";
 import { eq, ilike, or, and, sql, count } from "drizzle-orm";
 import { db, tenantsTable } from "@workspace/db";
@@ -11,9 +12,173 @@ import {
 import { sendTenantApprovalEmail, sendTenantRejectionEmail } from "../lib/email";
 import { logger } from "../lib/logger";
 
+const SESSION_SECRET = process.env["SESSION_SECRET"] ?? "changeme-set-SESSION_SECRET";
+
+function signSelfToken(tenantId: number): string {
+  const expiry = Date.now() + 24 * 60 * 60 * 1000;
+  const payload = `${tenantId}:${expiry}`;
+  const sig = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
+  return Buffer.from(payload).toString("base64url") + "." + sig;
+}
+
+function verifySelfToken(token: string): number | null {
+  const dotIdx = token.indexOf(".");
+  if (dotIdx === -1) return null;
+  const payloadB64 = token.slice(0, dotIdx);
+  const sig = token.slice(dotIdx + 1);
+  let payload: string;
+  try { payload = Buffer.from(payloadB64, "base64url").toString("utf8"); } catch { return null; }
+  const expectedSig = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
+  if (sig.length !== expectedSig.length) return null;
+  try {
+    if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) return null;
+  } catch { return null; }
+  const colonIdx = payload.lastIndexOf(":");
+  if (colonIdx === -1) return null;
+  if (Date.now() > Number(payload.slice(colonIdx + 1))) return null;
+  const tenantId = Number(payload.slice(0, colonIdx));
+  if (!Number.isInteger(tenantId) || tenantId <= 0) return null;
+  return tenantId;
+}
+
+function getBearerToken(authHeader: unknown): string {
+  if (typeof authHeader !== "string" || !authHeader.startsWith("Bearer ")) return "";
+  return authHeader.slice(7).trim();
+}
+
+const SELF_EDITABLE_REQUIRED = [
+  "phone", "email", "addressHouseNumber", "addressDistrict", "addressProvince",
+  "addressCountry", "emergencyContactName", "emergencyContactRelation", "emergencyContactPhone",
+] as const;
+
+const SELF_EDITABLE_OPTIONAL = [
+  "lineId", "whatsapp", "addressMoo", "addressSoi", "addressRoad",
+  "addressSubdistrict", "addressPostalCode", "coResidentFirstName", "coResidentLastName",
+] as const;
+
 const router: IRouter = Router();
 
 export const tenantsPublicRouter: IRouter = Router();
+
+tenantsPublicRouter.post("/tenants/self-auth", async (req, res): Promise<void> => {
+  const body = req.body as Record<string, unknown>;
+  const name = typeof body["name"] === "string" ? body["name"].trim() : "";
+  const idCardLast4 = typeof body["idCardLast4"] === "string" ? body["idCardLast4"].trim() : "";
+
+  if (!name || !idCardLast4) {
+    res.status(400).json({ error: "กรุณากรอกชื่อ-นามสกุล และเลขบัตรประชาชน 4 ตัวสุดท้าย" });
+    return;
+  }
+  if (!/^\d{4}$/.test(idCardLast4)) {
+    res.status(400).json({ error: "กรุณากรอกเลขบัตรประชาชน 4 ตัวสุดท้าย (ตัวเลขเท่านั้น)" });
+    return;
+  }
+
+  try {
+    const confirmedTenants = await db
+      .select()
+      .from(tenantsTable)
+      .where(eq(tenantsTable.paymentStatus, "confirmed"));
+
+    const normalizedInput = name.replace(/\s+/g, " ").toLowerCase();
+    const match = confirmedTenants.find((t) => {
+      const fullName = `${t.firstName} ${t.lastName}`.replace(/\s+/g, " ").toLowerCase();
+      return fullName === normalizedInput && t.idCardNumber.slice(-4) === idCardLast4;
+    });
+
+    if (!match) {
+      res.status(401).json({ error: "ไม่พบข้อมูลผู้เช่า หรือข้อมูลไม่ถูกต้อง" });
+      return;
+    }
+
+    const token = signSelfToken(match.id);
+    res.json({ token });
+  } catch (err) {
+    req.log.error({ err }, "Error in self-auth");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+tenantsPublicRouter.get("/tenants/self", async (req, res): Promise<void> => {
+  const token = getBearerToken(req.headers["authorization"]);
+  const tenantId = verifySelfToken(token);
+  if (!tenantId) {
+    res.status(401).json({ error: "กรุณาเข้าสู่ระบบใหม่" });
+    return;
+  }
+
+  try {
+    const [tenant] = await db
+      .select()
+      .from(tenantsTable)
+      .where(eq(tenantsTable.id, tenantId));
+
+    if (!tenant || tenant.paymentStatus !== "confirmed") {
+      res.status(403).json({ error: "ไม่มีสิทธิ์เข้าถึงข้อมูล" });
+      return;
+    }
+
+    res.json(formatTenant(tenant));
+  } catch (err) {
+    req.log.error({ err }, "Error fetching self tenant");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+tenantsPublicRouter.put("/tenants/self", async (req, res): Promise<void> => {
+  const token = getBearerToken(req.headers["authorization"]);
+  const tenantId = verifySelfToken(token);
+  if (!tenantId) {
+    res.status(401).json({ error: "กรุณาเข้าสู่ระบบใหม่" });
+    return;
+  }
+
+  const body = req.body as Record<string, unknown>;
+  const update: Record<string, string | null | Date> = {};
+
+  for (const field of SELF_EDITABLE_REQUIRED) {
+    if (field in body) {
+      const val = body[field];
+      update[field] = typeof val === "string" ? val.trim() : "";
+    }
+  }
+  for (const field of SELF_EDITABLE_OPTIONAL) {
+    if (field in body) {
+      const val = body[field];
+      update[field] = typeof val === "string" && val.trim() ? val.trim() : null;
+    }
+  }
+  update["selfEditedAt"] = new Date();
+
+  try {
+    const existing = await db
+      .select({ paymentStatus: tenantsTable.paymentStatus })
+      .from(tenantsTable)
+      .where(eq(tenantsTable.id, tenantId));
+
+    if (!existing[0] || existing[0].paymentStatus !== "confirmed") {
+      res.status(403).json({ error: "ไม่มีสิทธิ์แก้ไขข้อมูล" });
+      return;
+    }
+
+    const [tenant] = await db
+      .update(tenantsTable)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .set(update as any)
+      .where(eq(tenantsTable.id, tenantId))
+      .returning();
+
+    if (!tenant) {
+      res.status(404).json({ error: "ไม่พบข้อมูลผู้เช่า" });
+      return;
+    }
+
+    res.json(formatTenant(tenant));
+  } catch (err) {
+    req.log.error({ err }, "Error in self update tenant");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
 
 tenantsPublicRouter.get("/tenants/verify", async (req, res): Promise<void> => {
   const name = (typeof req.query["name"] === "string" ? req.query["name"] : "").trim();

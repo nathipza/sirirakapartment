@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { CheckCircle2, Settings, BedDouble, Phone, Car } from "lucide-react";
+import { CheckCircle2, Settings, BedDouble, Phone, Car, PenLine } from "lucide-react";
 import { Link } from "wouter";
 import { useLang } from "@/contexts/LanguageContext";
 
@@ -276,22 +276,22 @@ function HomeNavBar() {
 
   return (
     <nav>
-      <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/25">
+      <div className="max-w-3xl mx-auto grid grid-cols-2 sm:grid-cols-4">
         <Link href="/rooms">
-          <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:brightness-95 transition-colors text-black" style={{ backgroundColor: "#FFC0CB" }} data-testid="nav-rooms">
+          <button className="w-full flex items-center justify-center gap-2 px-3 py-3.5 text-xs sm:text-sm font-medium hover:brightness-95 transition-colors text-black" style={{ backgroundColor: "#FFC0CB" }} data-testid="nav-rooms">
             <BedDouble className="w-4 h-4 shrink-0" />
             {tr.nav_rooms}
           </button>
         </Link>
         <Link href="/contact">
-          <button className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:bg-black/10 transition-colors text-white bg-[#FF9900]" data-testid="nav-contact">
+          <button className="w-full flex items-center justify-center gap-2 px-3 py-3.5 text-xs sm:text-sm font-medium hover:bg-black/10 transition-colors text-white bg-[#FF9900]" data-testid="nav-contact">
             <Phone className="w-4 h-4 shrink-0" />
             {tr.nav_contact}
           </button>
         </Link>
         <button
           onClick={goTaxi}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-medium hover:brightness-95 transition-colors text-white disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full flex items-center justify-center gap-2 px-3 py-3.5 text-xs sm:text-sm font-medium hover:brightness-95 transition-colors text-white disabled:opacity-60 disabled:cursor-not-allowed"
           style={{ backgroundColor: "#006600" }}
           disabled={!taxiUrl}
           data-testid="nav-taxi"
@@ -299,6 +299,12 @@ function HomeNavBar() {
           <Car className="w-4 h-4 shrink-0" />
           {taxiLabel}
         </button>
+        <Link href="/edit-profile">
+          <button className="w-full flex items-center justify-center gap-2 px-3 py-3.5 text-xs sm:text-sm font-medium hover:brightness-95 transition-colors text-white bg-red-700" data-testid="nav-edit-profile">
+            <PenLine className="w-4 h-4 shrink-0" />
+            แก้ไขข้อมูลส่วนตัว
+          </button>
+        </Link>
       </div>
     </nav>
   );
