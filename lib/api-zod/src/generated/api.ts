@@ -196,6 +196,101 @@ export const GetTenantResponse = zod.object({
 
 
 /**
+ * @summary Update tenant data (admin)
+ */
+export const UpdateTenantParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateTenantBody = zod.object({
+  "prefix": zod.string().optional(),
+  "firstName": zod.string().optional(),
+  "lastName": zod.string().optional(),
+  "idCardNumber": zod.string().optional(),
+  "birthDate": zod.string().optional(),
+  "nationality": zod.string().optional(),
+  "phone": zod.string().optional(),
+  "email": zod.string().optional(),
+  "lineId": zod.string().nullish(),
+  "whatsapp": zod.string().nullish(),
+  "addressHouseNumber": zod.string().optional(),
+  "addressMoo": zod.string().nullish(),
+  "addressSoi": zod.string().nullish(),
+  "addressRoad": zod.string().nullish(),
+  "addressSubdistrict": zod.string().nullish(),
+  "addressDistrict": zod.string().optional(),
+  "addressProvince": zod.string().optional(),
+  "addressPostalCode": zod.string().nullish(),
+  "addressCountry": zod.string().optional(),
+  "emergencyContactName": zod.string().optional(),
+  "emergencyContactRelation": zod.string().optional(),
+  "emergencyContactPhone": zod.string().optional(),
+  "building": zod.string().optional(),
+  "roomNumber": zod.string().optional(),
+  "moveInDate": zod.string().optional(),
+  "rentalDuration": zod.string().optional(),
+  "smoking": zod.boolean().optional(),
+  "coResidentFirstName": zod.string().nullish(),
+  "coResidentLastName": zod.string().nullish(),
+  "paymentDepositAmount": zod.string().nullish(),
+  "paymentAdvanceAmount": zod.string().nullish(),
+  "paymentRentAmount": zod.string().nullish(),
+  "paymentOtherAmount": zod.string().nullish()
+})
+
+export const UpdateTenantResponse = zod.object({
+  "id": zod.number(),
+  "prefix": zod.string(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "idCardNumber": zod.string(),
+  "birthDate": zod.string(),
+  "nationality": zod.string(),
+  "phone": zod.string(),
+  "email": zod.string(),
+  "lineId": zod.string().nullish(),
+  "whatsapp": zod.string().nullish(),
+  "addressHouseNumber": zod.string(),
+  "addressMoo": zod.string().nullish(),
+  "addressSoi": zod.string().nullish(),
+  "addressRoad": zod.string().nullish(),
+  "addressSubdistrict": zod.string().nullish(),
+  "addressDistrict": zod.string(),
+  "addressProvince": zod.string(),
+  "addressPostalCode": zod.string().nullish(),
+  "addressCountry": zod.string(),
+  "emergencyContactName": zod.string(),
+  "emergencyContactRelation": zod.string(),
+  "emergencyContactPhone": zod.string(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "moveInDate": zod.string(),
+  "rentalDuration": zod.string(),
+  "smoking": zod.boolean(),
+  "paymentStatus": zod.string(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "passportImagePath": zod.string().nullish(),
+  "carRegistrationImagePath": zod.string().nullish(),
+  "motorcycleRegistrationImagePath": zod.string().nullish(),
+  "depositSlipPath": zod.string().nullish(),
+  "rentSlipPath": zod.string().nullish(),
+  "coResidentFirstName": zod.string().nullish(),
+  "coResidentLastName": zod.string().nullish(),
+  "paymentDepositAmount": zod.string().nullish(),
+  "paymentAdvanceAmount": zod.string().nullish(),
+  "paymentRentAmount": zod.string().nullish(),
+  "paymentOtherAmount": zod.string().nullish(),
+  "depositSlipPaths": zod.string().nullish(),
+  "consentPrivacy": zod.boolean(),
+  "consentRentalAgreement": zod.boolean(),
+  "consentRefundPolicy": zod.boolean(),
+  "consentRules": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
  * @summary Delete tenant registration (admin)
  */
 export const DeleteTenantParams = zod.object({

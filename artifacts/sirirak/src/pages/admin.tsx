@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useListTenants, useUpdateTenantStatus, useGetTenantStats, useDeleteTenant, getListTenantsQueryKey, getGetTenantStatsQueryKey } from "@workspace/api-client-react";
+import { useListTenants, useUpdateTenantStatus, useUpdateTenant, useGetTenantStats, useDeleteTenant, getListTenantsQueryKey, getGetTenantStatsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useAdminAuth } from "@/hooks/use-admin-auth";
@@ -25,7 +25,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Search, ArrowLeft, ExternalLink, LogOut, Eye, CheckCircle, XCircle, BedDouble, Users, UserCog, Settings, Trash2, Loader2, Briefcase } from "lucide-react";
+import { Search, ArrowLeft, ExternalLink, LogOut, Eye, CheckCircle, XCircle, BedDouble, Users, UserCog, Settings, Trash2, Loader2, Briefcase, Pencil } from "lucide-react";
+import { Label } from "@/components/ui/label";
 
 type Tenant = {
   id: number;
@@ -230,6 +231,195 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+function EditTenantDialog({ tenant, onClose, onSaved }: {
+  tenant: Tenant;
+  onClose: () => void;
+  onSaved: (updated: Tenant) => void;
+}) {
+  const qc = useQueryClient();
+  const updateTenant = useUpdateTenant();
+  const [error, setError] = useState("");
+
+  const [form, setForm] = useState({
+    prefix: tenant.prefix ?? "",
+    firstName: tenant.firstName ?? "",
+    lastName: tenant.lastName ?? "",
+    idCardNumber: tenant.idCardNumber ?? "",
+    birthDate: tenant.birthDate ?? "",
+    nationality: tenant.nationality ?? "",
+    phone: tenant.phone ?? "",
+    email: tenant.email ?? "",
+    lineId: tenant.lineId ?? "",
+    whatsapp: tenant.whatsapp ?? "",
+    addressHouseNumber: tenant.addressHouseNumber ?? "",
+    addressMoo: tenant.addressMoo ?? "",
+    addressSoi: tenant.addressSoi ?? "",
+    addressRoad: tenant.addressRoad ?? "",
+    addressSubdistrict: tenant.addressSubdistrict ?? "",
+    addressDistrict: tenant.addressDistrict ?? "",
+    addressProvince: tenant.addressProvince ?? "",
+    addressPostalCode: tenant.addressPostalCode ?? "",
+    addressCountry: tenant.addressCountry ?? "",
+    emergencyContactName: tenant.emergencyContactName ?? "",
+    emergencyContactRelation: tenant.emergencyContactRelation ?? "",
+    emergencyContactPhone: tenant.emergencyContactPhone ?? "",
+    building: tenant.building ?? "",
+    roomNumber: tenant.roomNumber ?? "",
+    moveInDate: tenant.moveInDate ?? "",
+    rentalDuration: tenant.rentalDuration ?? "",
+    smoking: tenant.smoking ?? false,
+    coResidentFirstName: tenant.coResidentFirstName ?? "",
+    coResidentLastName: tenant.coResidentLastName ?? "",
+    paymentDepositAmount: tenant.paymentDepositAmount ?? "",
+    paymentAdvanceAmount: tenant.paymentAdvanceAmount ?? "",
+    paymentRentAmount: tenant.paymentRentAmount ?? "",
+    paymentOtherAmount: tenant.paymentOtherAmount ?? "",
+  });
+
+  const set = (k: keyof typeof form, v: string | boolean) =>
+    setForm((prev) => ({ ...prev, [k]: v }));
+
+  const handleSave = async () => {
+    setError("");
+    try {
+      const body = {
+        ...form,
+        lineId: form.lineId || null,
+        whatsapp: form.whatsapp || null,
+        addressMoo: form.addressMoo || null,
+        addressSoi: form.addressSoi || null,
+        addressRoad: form.addressRoad || null,
+        addressSubdistrict: form.addressSubdistrict || null,
+        addressPostalCode: form.addressPostalCode || null,
+        coResidentFirstName: form.coResidentFirstName || null,
+        coResidentLastName: form.coResidentLastName || null,
+        paymentDepositAmount: form.paymentDepositAmount || null,
+        paymentAdvanceAmount: form.paymentAdvanceAmount || null,
+        paymentRentAmount: form.paymentRentAmount || null,
+        paymentOtherAmount: form.paymentOtherAmount || null,
+      };
+      const updated = await updateTenant.mutateAsync({ id: tenant.id, data: body });
+      qc.invalidateQueries({ queryKey: getListTenantsQueryKey() });
+      onSaved(updated as unknown as Tenant);
+    } catch {
+      setError("เกิดข้อผิดพลาด กรุณาลองอีกครั้ง");
+    }
+  };
+
+  const F = ({ label, k, type = "text", placeholder = "" }: { label: string; k: keyof typeof form; type?: string; placeholder?: string }) => (
+    <div className="space-y-1">
+      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Input
+        type={type}
+        placeholder={placeholder}
+        value={form[k] as string}
+        onChange={(e) => set(k, e.target.value)}
+      />
+    </div>
+  );
+
+  return (
+    <Dialog open onOpenChange={onClose}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>แก้ไขข้อมูลผู้เช่า</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-5 py-1 text-sm">
+          {/* ข้อมูลส่วนตัว */}
+          <div>
+            <p className="font-semibold border-b border-border pb-1 mb-3">ข้อมูลส่วนตัว</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <F label="คำนำหน้า" k="prefix" placeholder="นาย / นาง / นางสาว" />
+              <F label="ชื่อ" k="firstName" />
+              <F label="นามสกุล" k="lastName" />
+              <F label="เลขบัตรประชาชน" k="idCardNumber" />
+              <F label="วันเกิด" k="birthDate" type="date" />
+              <F label="สัญชาติ" k="nationality" />
+              <F label="ชื่อผู้อยู่ร่วม (ถ้ามี)" k="coResidentFirstName" />
+              <F label="นามสกุลผู้อยู่ร่วม" k="coResidentLastName" />
+            </div>
+          </div>
+          {/* ติดต่อ */}
+          <div>
+            <p className="font-semibold border-b border-border pb-1 mb-3">ข้อมูลการติดต่อ</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <F label="เบอร์โทรศัพท์" k="phone" type="tel" />
+              <F label="อีเมล" k="email" type="email" />
+              <F label="LINE ID" k="lineId" />
+              <F label="WhatsApp" k="whatsapp" />
+            </div>
+          </div>
+          {/* ที่อยู่ */}
+          <div>
+            <p className="font-semibold border-b border-border pb-1 mb-3">ที่อยู่</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <F label="บ้านเลขที่" k="addressHouseNumber" />
+              <F label="หมู่" k="addressMoo" />
+              <F label="ซอย" k="addressSoi" />
+              <F label="ถนน" k="addressRoad" />
+              <F label="ตำบล/แขวง" k="addressSubdistrict" />
+              <F label="อำเภอ/เขต" k="addressDistrict" />
+              <F label="จังหวัด" k="addressProvince" />
+              <F label="รหัสไปรษณีย์" k="addressPostalCode" />
+              <div className="sm:col-span-2">
+                <F label="ประเทศ" k="addressCountry" />
+              </div>
+            </div>
+          </div>
+          {/* ผู้ติดต่อฉุกเฉิน */}
+          <div>
+            <p className="font-semibold border-b border-border pb-1 mb-3">ผู้ติดต่อฉุกเฉิน</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <F label="ชื่อ-นามสกุล" k="emergencyContactName" />
+              <F label="ความสัมพันธ์" k="emergencyContactRelation" />
+              <F label="เบอร์โทรศัพท์" k="emergencyContactPhone" type="tel" />
+            </div>
+          </div>
+          {/* ข้อมูลการเช่า */}
+          <div>
+            <p className="font-semibold border-b border-border pb-1 mb-3">ข้อมูลการเช่า</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <F label="อาคาร" k="building" placeholder="A หรือ B" />
+              <F label="เลขห้อง" k="roomNumber" />
+              <F label="วันที่เข้าอยู่" k="moveInDate" type="date" />
+              <F label="ระยะเวลาเช่า" k="rentalDuration" />
+              <div className="sm:col-span-2 flex items-center gap-2 pt-1">
+                <input
+                  type="checkbox"
+                  id="edit-smoking"
+                  checked={form.smoking}
+                  onChange={(e) => set("smoking", e.target.checked)}
+                  className="w-4 h-4"
+                />
+                <label htmlFor="edit-smoking" className="text-sm cursor-pointer">สูบบุหรี่</label>
+              </div>
+            </div>
+          </div>
+          {/* ยอดชำระเงิน */}
+          <div>
+            <p className="font-semibold border-b border-border pb-1 mb-3">ยอดชำระเงิน</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <F label="ค่าประกัน (บาท)" k="paymentDepositAmount" type="number" placeholder="0" />
+              <F label="ค่าล่วงหน้า (บาท)" k="paymentAdvanceAmount" type="number" placeholder="0" />
+              <F label="ค่าเช่า (บาท)" k="paymentRentAmount" type="number" placeholder="0" />
+              <F label="ค่าอื่นๆ (บาท)" k="paymentOtherAmount" type="number" placeholder="0" />
+            </div>
+          </div>
+
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={onClose}>ยกเลิก</Button>
+            <Button onClick={handleSave} disabled={updateTenant.isPending} data-testid="button-save-tenant">
+              {updateTenant.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : null}
+              บันทึก
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function DeleteTenantConfirm({ tenant, onClose, onDeleted }: {
   tenant: Tenant;
   onClose: () => void;
@@ -276,6 +466,7 @@ function AdminDashboard({ logout }: { logout: () => void }) {
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
+  const [tenantToEdit, setTenantToEdit] = useState<Tenant | null>(null);
   const [tenantToDelete, setTenantToDelete] = useState<Tenant | null>(null);
   const queryClient = useQueryClient();
 
@@ -501,6 +692,16 @@ function AdminDashboard({ logout }: { logout: () => void }) {
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            className="h-8 w-8 shrink-0 text-blue-600 border-blue-200 hover:bg-blue-50"
+                            title="แก้ไข"
+                            onClick={() => setTenantToEdit(tenant as unknown as Tenant)}
+                            data-testid={`button-edit-${tenant.id}`}
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Button>
                           {tenant.paymentStatus !== "confirmed" && (
                             <Button
                               size="icon"
@@ -579,6 +780,16 @@ function AdminDashboard({ logout }: { logout: () => void }) {
       </main>
 
       <TenantDetailModal tenant={selectedTenant} onClose={() => setSelectedTenant(null)} />
+      {tenantToEdit && (
+        <EditTenantDialog
+          tenant={tenantToEdit}
+          onClose={() => setTenantToEdit(null)}
+          onSaved={(updated) => {
+            setTenantToEdit(null);
+            if (selectedTenant?.id === updated.id) setSelectedTenant(updated);
+          }}
+        />
+      )}
       {tenantToDelete && (
         <DeleteTenantConfirm
           tenant={tenantToDelete}

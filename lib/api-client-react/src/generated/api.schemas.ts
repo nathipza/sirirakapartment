@@ -13,6 +13,55 @@ export interface ErrorResponse {
   error: string;
 }
 
+export interface TenantUpdate {
+  prefix?: string;
+  firstName?: string;
+  lastName?: string;
+  idCardNumber?: string;
+  birthDate?: string;
+  nationality?: string;
+  phone?: string;
+  email?: string;
+  /** @nullable */
+  lineId?: string | null;
+  /** @nullable */
+  whatsapp?: string | null;
+  addressHouseNumber?: string;
+  /** @nullable */
+  addressMoo?: string | null;
+  /** @nullable */
+  addressSoi?: string | null;
+  /** @nullable */
+  addressRoad?: string | null;
+  /** @nullable */
+  addressSubdistrict?: string | null;
+  addressDistrict?: string;
+  addressProvince?: string;
+  /** @nullable */
+  addressPostalCode?: string | null;
+  addressCountry?: string;
+  emergencyContactName?: string;
+  emergencyContactRelation?: string;
+  emergencyContactPhone?: string;
+  building?: string;
+  roomNumber?: string;
+  moveInDate?: string;
+  rentalDuration?: string;
+  smoking?: boolean;
+  /** @nullable */
+  coResidentFirstName?: string | null;
+  /** @nullable */
+  coResidentLastName?: string | null;
+  /** @nullable */
+  paymentDepositAmount?: string | null;
+  /** @nullable */
+  paymentAdvanceAmount?: string | null;
+  /** @nullable */
+  paymentRentAmount?: string | null;
+  /** @nullable */
+  paymentOtherAmount?: string | null;
+}
+
 export interface TenantInput {
   prefix: string;
   firstName: string;

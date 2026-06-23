@@ -6,6 +6,7 @@ import {
   UpdateTenantStatusParams,
   UpdateTenantStatusBody,
   ListTenantsQueryParams,
+  UpdateTenantBody,
 } from "@workspace/api-zod";
 import { sendTenantApprovalEmail, sendTenantRejectionEmail } from "../lib/email";
 import { logger } from "../lib/logger";
@@ -124,6 +125,38 @@ router.get("/tenants/:id", async (req, res): Promise<void> => {
     res.json(formatTenant(tenant));
   } catch (err) {
     req.log.error({ err }, "Error fetching tenant");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.put("/tenants/:id", async (req, res): Promise<void> => {
+  const params = GetTenantParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const body = UpdateTenantBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: body.error.message });
+    return;
+  }
+
+  try {
+    const [tenant] = await db
+      .update(tenantsTable)
+      .set(body.data)
+      .where(eq(tenantsTable.id, params.data.id))
+      .returning();
+
+    if (!tenant) {
+      res.status(404).json({ error: "ไม่พบข้อมูลผู้เช่า" });
+      return;
+    }
+
+    res.json(formatTenant(tenant));
+  } catch (err) {
+    req.log.error({ err }, "Error updating tenant");
     res.status(500).json({ error: "Internal server error" });
   }
 });

@@ -124,6 +124,35 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateTenant
+      tags: [tenants]
+      summary: Update tenant data (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantUpdate"
+      responses:
+        "200":
+          description: Updated tenant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
     delete:
       operationId: deleteTenant
       tags: [tenants]
@@ -715,6 +744,76 @@ components:
           type: string
       required:
         - error
+
+    TenantUpdate:
+      type: object
+      properties:
+        prefix:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        idCardNumber:
+          type: string
+        birthDate:
+          type: string
+        nationality:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        lineId:
+          type: ["string", "null"]
+        whatsapp:
+          type: ["string", "null"]
+        addressHouseNumber:
+          type: string
+        addressMoo:
+          type: ["string", "null"]
+        addressSoi:
+          type: ["string", "null"]
+        addressRoad:
+          type: ["string", "null"]
+        addressSubdistrict:
+          type: ["string", "null"]
+        addressDistrict:
+          type: string
+        addressProvince:
+          type: string
+        addressPostalCode:
+          type: ["string", "null"]
+        addressCountry:
+          type: string
+        emergencyContactName:
+          type: string
+        emergencyContactRelation:
+          type: string
+        emergencyContactPhone:
+          type: string
+        building:
+          type: string
+        roomNumber:
+          type: string
+        moveInDate:
+          type: string
+        rentalDuration:
+          type: string
+        smoking:
+          type: boolean
+        coResidentFirstName:
+          type: ["string", "null"]
+        coResidentLastName:
+          type: ["string", "null"]
+        paymentDepositAmount:
+          type: ["string", "null"]
+        paymentAdvanceAmount:
+          type: ["string", "null"]
+        paymentRentAmount:
+          type: ["string", "null"]
+        paymentOtherAmount:
+          type: ["string", "null"]
 
     TenantInput:
       type: object
