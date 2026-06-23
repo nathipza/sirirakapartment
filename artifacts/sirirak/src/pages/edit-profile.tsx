@@ -219,7 +219,7 @@ export default function EditProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className="min-h-screen bg-dots pb-16">
       <div className="relative w-full">
         <img src="/cover.jpeg" alt="Sirirak Apartment" className="w-full max-h-48 object-cover" />
         <div className="absolute bottom-0 left-0 right-0 bg-primary/90 text-primary-foreground py-2 px-4">
