@@ -72,7 +72,7 @@ async function sendRentPaymentEmail(payment: {
         ${slipLinksHtml ? `<tr style="background:#f0f4ff;"><td colspan="2"><b>📎 สลิปการโอนเงิน</b></td></tr><tr><td colspan="2">${slipLinksHtml}</td></tr>` : ""}
       </table>
       <p style="margin-top:16px;color:#dc2626;font-weight:bold;">
-        ⚠️ กรุณาตรวจสอบความถูกต้องของการชำระเงินอีกครั้ง
+        ⚠️ ลูกค้าเก่าชำระเงินค่าเช่าห้องผ่านระบบอัตโนมัติแล้ว เพื่อความไม่ประมาทกรุณาตรวจสอบข้อมูลการโอนเงินของลูกค้าทุกครั้ง
       </p>
     </div>
   `;
