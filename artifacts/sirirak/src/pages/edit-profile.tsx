@@ -231,7 +231,7 @@ export default function EditProfilePage() {
                   id="login-name"
                   value={loginName}
                   onChange={(e) => setLoginName(e.target.value)}
-                  placeholder="เช่น นพกฤษ รุ่งทอง"
+                  placeholder=""
                   disabled={authState === "loading"}
                 />
               </div>
@@ -242,7 +242,7 @@ export default function EditProfilePage() {
                   id="login-last4"
                   value={loginLast4}
                   onChange={(e) => setLoginLast4(e.target.value.replace(/\D/g, "").slice(0, 4))}
-                  placeholder="เช่น 6040"
+                  placeholder=""
                   maxLength={4}
                   inputMode="numeric"
                   disabled={authState === "loading"}
