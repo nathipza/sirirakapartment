@@ -7,6 +7,7 @@ import { publicRoomsRouter, adminRoomsRouter } from "./rooms";
 import { residentsRouter } from "./residents";
 import { employeesRouter } from "./employees";
 import { publicSettingsRouter, adminSettingsRouter } from "./settings";
+import { rentPaymentsPublicRouter, rentPaymentsAdminRouter } from "./rent-payments";
 import { requireAdmin } from "../middleware/requireAdmin";
 import { CreateTenantBody } from "@workspace/api-zod";
 import { db, tenantsTable } from "@workspace/db";
@@ -21,6 +22,7 @@ router.use(adminAuthRouter);
 router.use(storageRouter);
 router.use(publicRoomsRouter);
 router.use(publicSettingsRouter);
+router.use(rentPaymentsPublicRouter);
 
 router.post("/tenants", async (req, res): Promise<void> => {
   const parsed = CreateTenantBody.safeParse(req.body);
@@ -120,5 +122,6 @@ router.use(requireAdmin, adminRoomsRouter);
 router.use(requireAdmin, residentsRouter);
 router.use(requireAdmin, employeesRouter);
 router.use(requireAdmin, adminSettingsRouter);
+router.use(requireAdmin, rentPaymentsAdminRouter);
 
 export default router;

@@ -500,6 +500,32 @@ export interface SiteSettingsInput {
   taxiLabel?: string;
 }
 
+export interface RentPayment {
+  id: number;
+  name: string;
+  phone: string;
+  building: string;
+  roomNumber: string;
+  months: string;
+  transferTime: string;
+  slipPaths: string;
+  createdAt: string;
+}
+
+export interface RentPaymentInput {
+  name: string;
+  phone: string;
+  building: string;
+  roomNumber: string;
+  months: string;
+  transferTime: string;
+  slipPaths?: string;
+}
+
+export type ListRentPaymentsParams = {
+building?: string;
+};
+
 export type ListTenantsParams = {
 search?: string;
 status?: string;

@@ -8,6 +8,7 @@ import { AdminRoomsSection } from "@/pages/admin-rooms";
 import { AdminResidentsSection } from "@/pages/admin-residents";
 import { AdminSettingsSection } from "@/pages/admin-settings";
 import { AdminEmployeesSection } from "@/pages/admin-employees";
+import { AdminRentPaymentsSection } from "@/pages/admin-rent-payments";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -472,7 +473,7 @@ function DeleteTenantConfirm({ tenant, onClose, onDeleted }: {
 }
 
 function AdminDashboard({ logout }: { logout: () => void }) {
-  const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "employees" | "settings">("tenants");
+  const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "employees" | "settings" | "rent-payments">("tenants");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -565,6 +566,7 @@ function AdminDashboard({ logout }: { logout: () => void }) {
                 { key: "residents", icon: <UserCog className="w-4 h-4" />, label: "ผู้พักอาศัย" },
                 { key: "rooms", icon: <BedDouble className="w-4 h-4" />, label: "ห้องพัก" },
                 { key: "employees", icon: <Briefcase className="w-4 h-4" />, label: "พนักงาน" },
+                { key: "rent-payments", icon: <span className="text-sm">💰</span>, label: "ลูกค้าเก่าโอนค่าเช่า" },
                 { key: "settings", icon: <Settings className="w-4 h-4" />, label: "ตั้งค่า" },
               ] as const
             ).map(({ key, icon, label }) => (
@@ -594,6 +596,8 @@ function AdminDashboard({ logout }: { logout: () => void }) {
           <AdminRoomsSection />
         ) : tab === "employees" ? (
           <AdminEmployeesSection />
+        ) : tab === "rent-payments" ? (
+          <AdminRentPaymentsSection />
         ) : (
           <>
         {/* Stats */}

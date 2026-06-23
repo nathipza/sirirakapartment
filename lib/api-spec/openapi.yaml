@@ -22,6 +22,8 @@ tags:
     description: Employee management (admin only)
   - name: settings
     description: Site settings
+  - name: rentPayments
+    description: Rent payment submissions (existing tenants)
 paths:
   /healthz:
     get:
@@ -36,6 +38,50 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /rent-payments:
+    post:
+      operationId: createRentPayment
+      tags: [rentPayments]
+      summary: Submit rent payment (public)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RentPaymentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RentPayment"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      operationId: listRentPayments
+      tags: [rentPayments]
+      summary: List rent payments (admin)
+      parameters:
+        - name: building
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of rent payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RentPayment"
 
   /tenants:
     get:
@@ -1542,4 +1588,47 @@ components:
         taxiUrl:
           type: string
         taxiLabel:
+          type: string
+
+    RentPayment:
+      type: object
+      required: [id, name, phone, building, roomNumber, months, transferTime, slipPaths, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        building:
+          type: string
+        roomNumber:
+          type: string
+        months:
+          type: string
+        transferTime:
+          type: string
+        slipPaths:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    RentPaymentInput:
+      type: object
+      required: [name, phone, building, roomNumber, months, transferTime]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        building:
+          type: string
+        roomNumber:
+          type: string
+        months:
+          type: string
+        transferTime:
+          type: string
+        slipPaths:
           type: string

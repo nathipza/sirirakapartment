@@ -7,6 +7,7 @@ import Home from "@/pages/home";
 import Admin from "@/pages/admin";
 import Rooms from "@/pages/rooms";
 import Contact from "@/pages/contact";
+import PayPage from "@/pages/pay";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 
 const queryClient = new QueryClient({
@@ -27,6 +28,7 @@ function Router() {
       <Route path="/rooms" component={Rooms} />
       <Route path="/rooms/:building" component={Rooms} />
       <Route path="/rooms/:building/:roomCode" component={Rooms} />
+      <Route path="/pay" component={PayPage} />
       <Route component={NotFound} />
     </Switch>
   );

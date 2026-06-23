@@ -26,8 +26,11 @@ import type {
   ErrorResponse,
   HealthStatus,
   ListEmployees200,
+  ListRentPaymentsParams,
   ListResidentsParams,
   ListTenantsParams,
+  RentPayment,
+  RentPaymentInput,
   Resident,
   ResidentInput,
   Room,
@@ -126,6 +129,161 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getHealthCheckQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateRentPaymentUrl = () => {
+
+
+
+
+  return `/api/rent-payments`
+}
+
+/**
+ * @summary Submit rent payment (public)
+ */
+export const createRentPayment = async (rentPaymentInput: RentPaymentInput, options?: RequestInit): Promise<RentPayment> => {
+
+  return customFetch<RentPayment>(getCreateRentPaymentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      rentPaymentInput,)
+  }
+);}
+
+
+
+
+export const getCreateRentPaymentMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRentPayment>>, TError,{data: BodyType<RentPaymentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRentPayment>>, TError,{data: BodyType<RentPaymentInput>}, TContext> => {
+
+const mutationKey = ['createRentPayment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRentPayment>>, {data: BodyType<RentPaymentInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRentPayment(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRentPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof createRentPayment>>>
+    export type CreateRentPaymentMutationBody = BodyType<RentPaymentInput>
+    export type CreateRentPaymentMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Submit rent payment (public)
+ */
+export const useCreateRentPayment = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRentPayment>>, TError,{data: BodyType<RentPaymentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRentPayment>>,
+        TError,
+        {data: BodyType<RentPaymentInput>},
+        TContext
+      > => {
+      return useMutation(getCreateRentPaymentMutationOptions(options));
+    }
+
+export const getListRentPaymentsUrl = (params?: ListRentPaymentsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/rent-payments?${stringifiedParams}` : `/api/rent-payments`
+}
+
+/**
+ * @summary List rent payments (admin)
+ */
+export const listRentPayments = async (params?: ListRentPaymentsParams, options?: RequestInit): Promise<RentPayment[]> => {
+
+  return customFetch<RentPayment[]>(getListRentPaymentsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListRentPaymentsQueryKey = (params?: ListRentPaymentsParams,) => {
+    return [
+    `/api/rent-payments`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListRentPaymentsQueryOptions = <TData = Awaited<ReturnType<typeof listRentPayments>>, TError = ErrorType<unknown>>(params?: ListRentPaymentsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRentPayments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListRentPaymentsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRentPayments>>> = ({ signal }) => listRentPayments(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRentPayments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListRentPaymentsQueryResult = NonNullable<Awaited<ReturnType<typeof listRentPayments>>>
+export type ListRentPaymentsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List rent payments (admin)
+ */
+
+export function useListRentPayments<TData = Awaited<ReturnType<typeof listRentPayments>>, TError = ErrorType<unknown>>(
+ params?: ListRentPaymentsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRentPayments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListRentPaymentsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

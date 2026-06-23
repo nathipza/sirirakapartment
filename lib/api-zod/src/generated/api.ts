@@ -18,6 +18,41 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * @summary Submit rent payment (public)
+ */
+export const CreateRentPaymentBody = zod.object({
+  "name": zod.string(),
+  "phone": zod.string(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "months": zod.string(),
+  "transferTime": zod.string(),
+  "slipPaths": zod.string().optional()
+})
+
+
+/**
+ * @summary List rent payments (admin)
+ */
+export const ListRentPaymentsQueryParams = zod.object({
+  "building": zod.coerce.string().optional()
+})
+
+export const ListRentPaymentsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "phone": zod.string(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "months": zod.string(),
+  "transferTime": zod.string(),
+  "slipPaths": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+export const ListRentPaymentsResponse = zod.array(ListRentPaymentsResponseItem)
+
+
+/**
  * @summary List all tenants (admin)
  */
 export const ListTenantsQueryParams = zod.object({

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { MultiFileUpload } from "@/components/multi-file-upload";
 import { useForm } from "react-hook-form";
@@ -1402,6 +1403,40 @@ export default function Home() {
           </div>
         </footer>
       </main>
+
+      <FloatingPayButton />
+    </div>
+  );
+}
+
+function FloatingPayButton() {
+  const [, navigate] = useLocation();
+  const [dismissed, setDismissed] = useState(() =>
+    typeof window !== "undefined" && localStorage.getItem("pay_btn_dismissed") === "1"
+  );
+
+  useEffect(() => {
+    if (dismissed) localStorage.setItem("pay_btn_dismissed", "1");
+  }, [dismissed]);
+
+  if (dismissed) return null;
+
+  return (
+    <div className="fixed bottom-5 right-4 z-50 flex items-start gap-1">
+      <button
+        onClick={() => navigate("/pay")}
+        className="relative flex items-center justify-center px-4 py-3 rounded-xl font-bold text-yellow-300 text-sm leading-tight shadow-[0_4px_0_#7f0000,0_6px_12px_rgba(0,0,0,0.4)] active:shadow-[0_1px_0_#7f0000] active:translate-y-[3px] transition-all select-none"
+        style={{ background: "linear-gradient(180deg,#e00 0%,#b00 100%)", minWidth: 160 }}
+      >
+        ผู้พักอาศัยเก่า<br />ชำระเงินค่าเช่าที่นี่
+      </button>
+      <button
+        onClick={() => setDismissed(true)}
+        aria-label="ปิด"
+        className="w-5 h-5 rounded-full bg-gray-700/80 text-white text-xs flex items-center justify-center hover:bg-gray-900 transition-colors shrink-0 mt-0.5"
+      >
+        ✕
+      </button>
     </div>
   );
 }
