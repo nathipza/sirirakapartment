@@ -101,7 +101,7 @@ function DocLink({ label, path }: { label: string; path?: string | null }) {
   if (!path) return null;
   return (
     <a
-      href={`/api/storage${path}`}
+      href={`/api/storage/objects${path}`}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center gap-1 text-primary hover:underline text-sm"
@@ -177,32 +177,43 @@ function TenantDetailModal({ tenant, onClose }: { tenant: Tenant | null; onClose
             <Row label="ยอมรับเงื่อนไขการคืนเงิน" value={tenant.consentRefundPolicy ? "✅ ยืนยัน" : "❌ ไม่ยืนยัน"} />
             <Row label="ยอมรับกฎระเบียบหอพัก" value={tenant.consentRules ? "✅ ยืนยัน" : "❌ ไม่ยืนยัน"} />
           </Section>
-          {(tenant.paymentDepositAmount || tenant.paymentAdvanceAmount || tenant.paymentRentAmount || tenant.paymentOtherAmount) && (
-            <Section title="ยอดชำระเงิน">
-              {tenant.paymentDepositAmount && <Row label="ค่าประกัน" value={`${Number(tenant.paymentDepositAmount).toLocaleString("th-TH")} บาท`} />}
-              {tenant.paymentAdvanceAmount && <Row label="ค่าล่วงหน้า" value={`${Number(tenant.paymentAdvanceAmount).toLocaleString("th-TH")} บาท`} />}
-              {tenant.paymentRentAmount && <Row label="ค่าเช่า" value={`${Number(tenant.paymentRentAmount).toLocaleString("th-TH")} บาท`} />}
-              {tenant.paymentOtherAmount && <Row label="ค่าอื่นๆ" value={`${Number(tenant.paymentOtherAmount).toLocaleString("th-TH")} บาท`} />}
-            </Section>
-          )}
-          <Section title="เอกสารแนบ">
-            <div className="flex flex-wrap gap-3">
-              <DocLink label="บัตรประชาชน" path={tenant.idCardImagePath} />
-              <DocLink label="ทะเบียนบ้าน" path={tenant.houseRegistrationImagePath} />
-              <DocLink label="หนังสือเดินทาง" path={tenant.passportImagePath} />
-              <DocLink label="ทะเบียนรถยนต์" path={tenant.carRegistrationImagePath} />
-              <DocLink label="ทะเบียนรถจักรยานยนต์" path={tenant.motorcycleRegistrationImagePath} />
-              <DocLink label="สลิปการโอนเงิน" path={tenant.depositSlipPath} />
-              <DocLink label="สลิปค่าเช่า" path={tenant.rentSlipPath} />
+          <Section title="ยอดชำระเงิน">
+            <Row
+              label="ค่าประกัน"
+              value={tenant.paymentDepositAmount ? `${Number(tenant.paymentDepositAmount).toLocaleString("th-TH")} บาท` : "-"}
+            />
+            <Row
+              label="ค่าล่วงหน้า"
+              value={tenant.paymentAdvanceAmount ? `${Number(tenant.paymentAdvanceAmount).toLocaleString("th-TH")} บาท` : "-"}
+            />
+            <Row
+              label="ค่าเช่า"
+              value={tenant.paymentRentAmount ? `${Number(tenant.paymentRentAmount).toLocaleString("th-TH")} บาท` : "-"}
+            />
+            <Row
+              label="ค่าอื่นๆ"
+              value={tenant.paymentOtherAmount ? `${Number(tenant.paymentOtherAmount).toLocaleString("th-TH")} บาท` : "-"}
+            />
+          </Section>
+          <Section title="สลิปการชำระเงิน / เอกสารแนบ">
+            <div className="col-span-2 flex flex-wrap gap-3">
               {tenant.depositSlipPaths && (() => {
                 try {
                   const paths: string[] = JSON.parse(tenant.depositSlipPaths);
                   return paths.map((p, i) => <DocLink key={i} label={`สลิปที่ ${i + 1}`} path={p} />);
                 } catch { return null; }
               })()}
-              {!tenant.idCardImagePath && !tenant.houseRegistrationImagePath && !tenant.passportImagePath &&
-                !tenant.depositSlipPath && !tenant.rentSlipPath && !tenant.depositSlipPaths && (
-                <span className="text-muted-foreground">ไม่มีเอกสาร</span>
+              <DocLink label="สลิปการโอนเงิน" path={tenant.depositSlipPath} />
+              <DocLink label="สลิปค่าเช่า" path={tenant.rentSlipPath} />
+              <DocLink label="บัตรประชาชน" path={tenant.idCardImagePath} />
+              <DocLink label="ทะเบียนบ้าน" path={tenant.houseRegistrationImagePath} />
+              <DocLink label="หนังสือเดินทาง" path={tenant.passportImagePath} />
+              <DocLink label="ทะเบียนรถยนต์" path={tenant.carRegistrationImagePath} />
+              <DocLink label="ทะเบียนรถจักรยานยนต์" path={tenant.motorcycleRegistrationImagePath} />
+              {!tenant.depositSlipPaths && !tenant.depositSlipPath && !tenant.rentSlipPath &&
+               !tenant.idCardImagePath && !tenant.houseRegistrationImagePath && !tenant.passportImagePath &&
+               !tenant.carRegistrationImagePath && !tenant.motorcycleRegistrationImagePath && (
+                <span className="text-muted-foreground text-sm">ไม่มีเอกสารแนบ</span>
               )}
             </div>
           </Section>
