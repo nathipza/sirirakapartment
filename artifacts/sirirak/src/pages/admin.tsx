@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useListTenants, useUpdateTenantStatus, useUpdateTenant, useGetTenantStats, useDeleteTenant, getListTenantsQueryKey, getGetTenantStatsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { useAdminAuth } from "@/hooks/use-admin-auth";
+import { useAdminAuth, getStoredToken } from "@/hooks/use-admin-auth";
 import { AdminLogin } from "@/pages/admin-login";
 import { AdminRoomsSection } from "@/pages/admin-rooms";
 import { AdminResidentsSection } from "@/pages/admin-residents";
@@ -129,7 +129,9 @@ function TenantDetailModal({ tenant, onClose }: { tenant: Tenant | null; onClose
   useEffect(() => {
     if (!tenant) { setHistory([]); return; }
     setHistoryLoading(true);
-    fetch(`/api/tenants/${tenant.id}/history`, { credentials: "include" })
+    fetch(`/api/tenants/${tenant.id}/history`, {
+        headers: { Authorization: `Bearer ${getStoredToken() ?? ""}` },
+      })
       .then((r) => r.json())
       .then((data) => setHistory(Array.isArray(data) ? (data as HistoryEntry[]) : []))
       .catch(() => setHistory([]))
