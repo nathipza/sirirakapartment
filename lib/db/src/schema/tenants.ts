@@ -59,6 +59,16 @@ export const insertTenantSchema = createInsertSchema(tenantsTable).omit({ id: tr
 export type InsertTenant = z.infer<typeof insertTenantSchema>;
 export type Tenant = typeof tenantsTable.$inferSelect;
 
+export const tenantEditHistoryTable = pgTable("tenant_edit_history", {
+  id: serial("id").primaryKey(),
+  tenantId: integer("tenant_id").notNull(),
+  editedBy: text("edited_by").notNull(),
+  changes: text("changes").notNull(),
+  editedAt: timestamp("edited_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type TenantEditHistory = typeof tenantEditHistoryTable.$inferSelect;
+
 export const employeesTable = pgTable("employees", {
   id: serial("id").primaryKey(),
   fullName: text("full_name").notNull(),

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { Router, type IRouter } from "express";
 import { eq, ilike, or, and, sql, count } from "drizzle-orm";
-import { db, tenantsTable } from "@workspace/db";
+import { db, tenantsTable, tenantEditHistoryTable } from "@workspace/db";
 import {
   GetTenantParams,
   UpdateTenantStatusParams,
@@ -54,7 +54,59 @@ const SELF_EDITABLE_REQUIRED = [
 const SELF_EDITABLE_OPTIONAL = [
   "lineId", "whatsapp", "addressMoo", "addressSoi", "addressRoad",
   "addressSubdistrict", "addressPostalCode", "coResidentFirstName", "coResidentLastName",
+  "paymentDepositAmount", "paymentAdvanceAmount", "paymentRentAmount", "paymentOtherAmount",
 ] as const;
+
+const TRACKED_FIELDS: Record<string, string> = {
+  prefix: "คำนำหน้า",
+  firstName: "ชื่อ",
+  lastName: "นามสกุล",
+  idCardNumber: "เลขบัตรประชาชน",
+  birthDate: "วันเกิด",
+  nationality: "สัญชาติ",
+  phone: "เบอร์โทรศัพท์",
+  email: "อีเมล",
+  lineId: "LINE ID",
+  whatsapp: "WhatsApp",
+  addressHouseNumber: "บ้านเลขที่",
+  addressMoo: "หมู่",
+  addressSoi: "ซอย",
+  addressRoad: "ถนน",
+  addressSubdistrict: "ตำบล/แขวง",
+  addressDistrict: "อำเภอ/เขต",
+  addressProvince: "จังหวัด",
+  addressPostalCode: "รหัสไปรษณีย์",
+  addressCountry: "ประเทศ",
+  emergencyContactName: "ชื่อผู้ติดต่อฉุกเฉิน",
+  emergencyContactRelation: "ความสัมพันธ์ผู้ติดต่อฉุกเฉิน",
+  emergencyContactPhone: "เบอร์โทรผู้ติดต่อฉุกเฉิน",
+  coResidentFirstName: "ชื่อผู้อยู่ร่วม",
+  coResidentLastName: "นามสกุลผู้อยู่ร่วม",
+  building: "ตึก",
+  roomNumber: "ห้อง",
+  moveInDate: "วันที่เข้าอยู่",
+  rentalDuration: "ระยะเวลาเช่า",
+  smoking: "สูบบุหรี่",
+  paymentDepositAmount: "ค่าประกัน",
+  paymentAdvanceAmount: "ค่าล่วงหน้า",
+  paymentRentAmount: "ค่าเช่า",
+  paymentOtherAmount: "ค่าอื่นๆ",
+  paymentStatus: "สถานะ",
+};
+
+function computeChanges(
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+): Array<{ field: string; label: string; oldValue: string; newValue: string }> {
+  return Object.entries(TRACKED_FIELDS)
+    .filter(([field]) => String(before[field] ?? "") !== String(after[field] ?? ""))
+    .map(([field, label]) => ({
+      field,
+      label,
+      oldValue: String(before[field] ?? ""),
+      newValue: String(after[field] ?? ""),
+    }));
+}
 
 const router: IRouter = Router();
 
@@ -151,12 +203,12 @@ tenantsPublicRouter.put("/tenants/self", async (req, res): Promise<void> => {
   update["selfEditedAt"] = new Date();
 
   try {
-    const existing = await db
-      .select({ paymentStatus: tenantsTable.paymentStatus })
+    const [existingTenant] = await db
+      .select()
       .from(tenantsTable)
       .where(eq(tenantsTable.id, tenantId));
 
-    if (!existing[0] || existing[0].paymentStatus !== "confirmed") {
+    if (!existingTenant || existingTenant.paymentStatus !== "confirmed") {
       res.status(403).json({ error: "ไม่มีสิทธิ์แก้ไขข้อมูล" });
       return;
     }
@@ -171,6 +223,18 @@ tenantsPublicRouter.put("/tenants/self", async (req, res): Promise<void> => {
     if (!tenant) {
       res.status(404).json({ error: "ไม่พบข้อมูลผู้เช่า" });
       return;
+    }
+
+    const changes = computeChanges(
+      existingTenant as unknown as Record<string, unknown>,
+      tenant as unknown as Record<string, unknown>,
+    );
+    if (changes.length > 0) {
+      await db.insert(tenantEditHistoryTable).values({
+        tenantId,
+        editedBy: "customer",
+        changes: JSON.stringify(changes),
+      });
     }
 
     res.json(formatTenant(tenant));
@@ -335,6 +399,16 @@ router.put("/tenants/:id", async (req, res): Promise<void> => {
   }
 
   try {
+    const [before] = await db
+      .select()
+      .from(tenantsTable)
+      .where(eq(tenantsTable.id, params.data.id));
+
+    if (!before) {
+      res.status(404).json({ error: "ไม่พบข้อมูลผู้เช่า" });
+      return;
+    }
+
     const [tenant] = await db
       .update(tenantsTable)
       .set(body.data)
@@ -344,6 +418,18 @@ router.put("/tenants/:id", async (req, res): Promise<void> => {
     if (!tenant) {
       res.status(404).json({ error: "ไม่พบข้อมูลผู้เช่า" });
       return;
+    }
+
+    const changes = computeChanges(
+      before as unknown as Record<string, unknown>,
+      tenant as unknown as Record<string, unknown>,
+    );
+    if (changes.length > 0) {
+      await db.insert(tenantEditHistoryTable).values({
+        tenantId: params.data.id,
+        editedBy: "admin",
+        changes: JSON.stringify(changes),
+      });
     }
 
     res.json(formatTenant(tenant));
@@ -391,6 +477,30 @@ router.patch("/tenants/:id/status", async (req, res): Promise<void> => {
     res.json(formatTenant(tenant));
   } catch (err) {
     req.log.error({ err }, "Error updating tenant status");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/tenants/:id/history", async (req, res): Promise<void> => {
+  const params = GetTenantParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  try {
+    const history = await db
+      .select()
+      .from(tenantEditHistoryTable)
+      .where(eq(tenantEditHistoryTable.tenantId, params.data.id))
+      .orderBy(sql`${tenantEditHistoryTable.editedAt} DESC`);
+
+    res.json(history.map((h) => ({
+      ...h,
+      changes: JSON.parse(h.changes) as Array<{ field: string; label: string; oldValue: string; newValue: string }>,
+      editedAt: h.editedAt instanceof Date ? h.editedAt.toISOString() : String(h.editedAt),
+    })));
+  } catch (err) {
+    req.log.error({ err }, "Error fetching tenant history");
     res.status(500).json({ error: "Internal server error" });
   }
 });

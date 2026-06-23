@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useListTenants, useUpdateTenantStatus, useUpdateTenant, useGetTenantStats, useDeleteTenant, getListTenantsQueryKey, getGetTenantStatsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -80,6 +80,14 @@ type Tenant = {
   createdAt: string;
 };
 
+type HistoryEntry = {
+  id: number;
+  tenantId: number;
+  editedBy: "customer" | "admin";
+  changes: Array<{ field: string; label: string; oldValue: string; newValue: string }>;
+  editedAt: string;
+};
+
 function statusLabel(status: string) {
   switch (status) {
     case "confirmed": return "ยืนยันแล้ว";
@@ -115,6 +123,19 @@ function DocLink({ label, path }: { label: string; path?: string | null }) {
 }
 
 function TenantDetailModal({ tenant, onClose }: { tenant: Tenant | null; onClose: () => void }) {
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+
+  useEffect(() => {
+    if (!tenant) { setHistory([]); return; }
+    setHistoryLoading(true);
+    fetch(`/api/tenants/${tenant.id}/history`, { credentials: "include" })
+      .then((r) => r.json())
+      .then((data) => setHistory(Array.isArray(data) ? (data as HistoryEntry[]) : []))
+      .catch(() => setHistory([]))
+      .finally(() => setHistoryLoading(false));
+  }, [tenant?.id]);
+
   if (!tenant) return null;
 
   const fullAddress = [
@@ -217,6 +238,45 @@ function TenantDetailModal({ tenant, onClose }: { tenant: Tenant | null; onClose
                 <span className="text-muted-foreground text-sm">ไม่มีเอกสารแนบ</span>
               )}
             </div>
+          </Section>
+          <Section title="ประวัติการแก้ไขข้อมูล">
+            {historyLoading ? (
+              <div className="col-span-2 flex justify-center py-3">
+                <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+              </div>
+            ) : history.length === 0 ? (
+              <p className="col-span-2 text-sm text-muted-foreground">ยังไม่มีประวัติการแก้ไข</p>
+            ) : (
+              <div className="col-span-2 space-y-3">
+                {history.map((h) => (
+                  <div key={h.id} className="border border-border rounded-md overflow-hidden text-xs">
+                    <div className={`flex items-center gap-2 px-3 py-2 font-medium ${h.editedBy === "customer" ? "bg-blue-50 text-blue-700" : "bg-orange-50 text-orange-700"}`}>
+                      <span>{h.editedBy === "customer" ? "👤 ลูกค้า" : "🔑 ผู้ดูแลระบบ"}</span>
+                      <span className="text-muted-foreground font-normal">·</span>
+                      <span className="font-normal text-foreground">{new Date(h.editedAt).toLocaleString("th-TH", { timeZone: "Asia/Bangkok", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+                    </div>
+                    <table className="w-full border-collapse">
+                      <thead>
+                        <tr className="bg-muted/50 text-muted-foreground">
+                          <th className="text-left px-3 py-1.5 font-medium w-1/4">ฟิลด์</th>
+                          <th className="text-left px-3 py-1.5 font-medium w-[37%]">ข้อมูลเดิม</th>
+                          <th className="text-left px-3 py-1.5 font-medium w-[37%]">ข้อมูลใหม่</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {h.changes.map((c, i) => (
+                          <tr key={i} className="border-t border-border">
+                            <td className="px-3 py-1.5 text-muted-foreground">{c.label}</td>
+                            <td className="px-3 py-1.5 text-red-600 line-through">{c.oldValue || "—"}</td>
+                            <td className="px-3 py-1.5 text-green-700 font-medium">{c.newValue || "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ))}
+              </div>
+            )}
           </Section>
           <p className="text-xs text-muted-foreground">วันที่ลงทะเบียน: {new Date(tenant.createdAt).toLocaleString("th-TH")}</p>
         </div>

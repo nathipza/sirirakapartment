@@ -34,6 +34,10 @@ type TenantSelf = {
   emergencyContactPhone: string;
   coResidentFirstName: string | null;
   coResidentLastName: string | null;
+  paymentDepositAmount: string | null;
+  paymentAdvanceAmount: string | null;
+  paymentRentAmount: string | null;
+  paymentOtherAmount: string | null;
   selfEditedAt: string | null;
 };
 
@@ -56,6 +60,10 @@ type FormState = {
   emergencyContactPhone: string;
   coResidentFirstName: string;
   coResidentLastName: string;
+  paymentDepositAmount: string;
+  paymentAdvanceAmount: string;
+  paymentRentAmount: string;
+  paymentOtherAmount: string;
 };
 
 function tenantToForm(t: TenantSelf): FormState {
@@ -78,6 +86,10 @@ function tenantToForm(t: TenantSelf): FormState {
     emergencyContactPhone: t.emergencyContactPhone,
     coResidentFirstName: t.coResidentFirstName ?? "",
     coResidentLastName: t.coResidentLastName ?? "",
+    paymentDepositAmount: t.paymentDepositAmount ?? "",
+    paymentAdvanceAmount: t.paymentAdvanceAmount ?? "",
+    paymentRentAmount: t.paymentRentAmount ?? "",
+    paymentOtherAmount: t.paymentOtherAmount ?? "",
   };
 }
 
@@ -392,6 +404,29 @@ export default function EditProfilePage() {
                 <div className="space-y-2">
                   <Label htmlFor="coLast">นามสกุล</Label>
                   <Input id="coLast" value={form.coResidentLastName} onChange={(e) => setField("coResidentLastName", e.target.value)} />
+                </div>
+              </div>
+            </section>
+
+            {/* ── ยอดชำระเงิน ── */}
+            <section className="space-y-4">
+              <h2 className="text-base font-semibold border-b pb-2">ยอดชำระเงิน</h2>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label htmlFor="deposit">ค่าประกัน (บาท)</Label>
+                  <Input id="deposit" type="number" min="0" value={form.paymentDepositAmount} onChange={(e) => setField("paymentDepositAmount", e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="advance">ค่าล่วงหน้า (บาท)</Label>
+                  <Input id="advance" type="number" min="0" value={form.paymentAdvanceAmount} onChange={(e) => setField("paymentAdvanceAmount", e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="rent">ค่าเช่า (บาท)</Label>
+                  <Input id="rent" type="number" min="0" value={form.paymentRentAmount} onChange={(e) => setField("paymentRentAmount", e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="other">ค่าอื่นๆ (บาท)</Label>
+                  <Input id="other" type="number" min="0" value={form.paymentOtherAmount} onChange={(e) => setField("paymentOtherAmount", e.target.value)} />
                 </div>
               </div>
             </section>
