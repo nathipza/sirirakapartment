@@ -1,49 +1,89 @@
 import { Router, type IRouter } from "express";
 import { requireAdmin } from "../middleware/requireAdmin";
-import { generateAdminToken, verifyAdminToken } from "../lib/admin-token";
+import { generateManagerToken, verifyManagerToken, SUPER_ADMIN_EMAIL } from "../lib/manager-token";
+import { db, employeesTable } from "@workspace/db";
+import { and, eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 
 const router: IRouter = Router();
 
 router.get("/admin/me", (req, res) => {
-  if (req.session.isAdmin === true) {
-    res.json({ isAdmin: true });
-    return;
-  }
   const auth = req.headers["authorization"];
   if (auth?.startsWith("Bearer ")) {
     const token = auth.slice(7);
-    if (verifyAdminToken(token)) {
-      res.json({ isAdmin: true });
+    const payload = verifyManagerToken(token);
+    if (payload) {
+      res.json({
+        isAdmin: true,
+        manager: {
+          id: payload.managerId,
+          email: payload.email,
+          isSuperAdmin: payload.isSuperAdmin,
+        },
+      });
       return;
     }
   }
-  res.status(401).json({ isAdmin: false });
+  res.status(401).json({ isAdmin: false, manager: null });
 });
 
-router.post("/admin/login", (req, res) => {
-  const { password } = req.body as { password?: string };
-  const adminPassword = process.env["ADMIN_PASSWORD"];
+router.post("/admin/login", async (req, res) => {
+  const { email, password } = req.body as { email?: string; password?: string };
 
-  if (!adminPassword) {
-    res.status(500).json({ error: "ยังไม่ได้ตั้งค่ารหัสผ่านของระบบ กรุณาติดต่อผู้ดูแล" });
+  if (!email?.trim() || !password) {
+    res.status(400).json({ error: "กรุณากรอกอีเมลและรหัสผ่าน" });
     return;
   }
 
-  if (!password || password !== adminPassword) {
-    res.status(401).json({ error: "รหัสผ่านไม่ถูกต้อง" });
-    return;
-  }
+  try {
+    const [manager] = await db
+      .select()
+      .from(employeesTable)
+      .where(
+        and(
+          eq(employeesTable.email, email.toLowerCase().trim()),
+          eq(employeesTable.isManager, true),
+        ),
+      );
 
-  req.session.isAdmin = true;
-  const token = generateAdminToken();
-
-  req.session.save((err) => {
-    if (err) {
-      res.status(500).json({ error: "เกิดข้อผิดพลาดในการบันทึก session" });
+    if (!manager || !manager.loginPassword) {
+      res.status(401).json({ error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง" });
       return;
     }
+
+    let isValid: boolean;
+    const stored = manager.loginPassword;
+
+    if (stored.startsWith("$2b$") || stored.startsWith("$2a$")) {
+      isValid = await bcrypt.compare(password, stored);
+    } else {
+      isValid = password === stored;
+      if (isValid) {
+        const hash = await bcrypt.hash(password, 10);
+        await db
+          .update(employeesTable)
+          .set({ loginPassword: hash })
+          .where(eq(employeesTable.id, manager.id));
+      }
+    }
+
+    if (!isValid) {
+      res.status(401).json({ error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง" });
+      return;
+    }
+
+    const isSuperAdmin = manager.email?.toLowerCase().trim() === SUPER_ADMIN_EMAIL;
+    const token = generateManagerToken({
+      managerId: manager.id,
+      email: manager.email!,
+      isSuperAdmin,
+    });
+
     res.json({ ok: true, token });
-  });
+  } catch (err) {
+    req.log.error({ err }, "Login error");
+    res.status(500).json({ error: "เกิดข้อผิดพลาด กรุณาลองอีกครั้ง" });
+  }
 });
 
 router.post("/admin/logout", requireAdmin, (req, res) => {

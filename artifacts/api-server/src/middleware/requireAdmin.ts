@@ -1,15 +1,17 @@
 import { type Request, type Response, type NextFunction } from "express";
-import { verifyAdminToken } from "../lib/admin-token";
+import { verifyManagerToken } from "../lib/manager-token";
 
 export function requireAdmin(req: Request, res: Response, next: NextFunction): void {
-  if (req.session.isAdmin === true) {
-    next();
-    return;
-  }
   const auth = req.headers["authorization"];
   if (auth?.startsWith("Bearer ")) {
     const token = auth.slice(7);
-    if (verifyAdminToken(token)) {
+    const payload = verifyManagerToken(token);
+    if (payload) {
+      req.manager = {
+        id: payload.managerId,
+        email: payload.email,
+        isSuperAdmin: payload.isSuperAdmin,
+      };
       next();
       return;
     }

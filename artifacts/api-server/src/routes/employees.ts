@@ -1,24 +1,34 @@
 import { Router, type IRouter } from "express";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { db, employeesTable } from "@workspace/db";
 import { CreateEmployeeBody, UpdateEmployeeBody, GetEmployeeParams, DeleteEmployeeParams } from "@workspace/api-zod";
 import { sendEmployeeWelcomeEmail, sendManagerWelcomeEmail } from "../lib/email";
 import { logger } from "../lib/logger";
+import { requireAdmin } from "../middleware/requireAdmin";
+import bcrypt from "bcryptjs";
 
 export const employeesRouter: IRouter = Router();
 
 function fmt(e: typeof employeesTable.$inferSelect) {
+  const { loginPassword, ...rest } = e;
   return {
-    ...e,
+    ...rest,
     startDate: e.startDate ?? null,
     endDate: e.endDate ?? null,
+    hasLoginPassword: !!loginPassword,
     createdAt: e.createdAt instanceof Date ? e.createdAt.toISOString() : String(e.createdAt),
   };
 }
 
-employeesRouter.get("/admin/employees", async (req, res): Promise<void> => {
+employeesRouter.get("/admin/employees", requireAdmin, async (req, res): Promise<void> => {
   try {
-    const employees = await db.select().from(employeesTable).orderBy(employeesTable.createdAt);
+    const manager = req.manager!;
+    let employees = await db.select().from(employeesTable).orderBy(employeesTable.createdAt);
+
+    if (!manager.isSuperAdmin) {
+      employees = employees.filter((e) => !e.isManager || e.id === manager.id);
+    }
+
     res.json({ employees: employees.map(fmt) });
   } catch (err) {
     req.log.error({ err }, "Error listing employees");
@@ -26,14 +36,26 @@ employeesRouter.get("/admin/employees", async (req, res): Promise<void> => {
   }
 });
 
-employeesRouter.post("/admin/employees", async (req, res): Promise<void> => {
+employeesRouter.post("/admin/employees", requireAdmin, async (req, res): Promise<void> => {
   const parsed = CreateEmployeeBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
   const d = parsed.data;
+  const manager = req.manager!;
+
+  if (d.isManager && !manager.isSuperAdmin) {
+    res.status(403).json({ error: "คุณไม่มีสิทธิ์เพิ่มผู้บริหารในระบบ" });
+    return;
+  }
+
   try {
+    let hashedPassword: string | null = null;
+    if (d.loginPassword) {
+      hashedPassword = await bcrypt.hash(d.loginPassword, 10);
+    }
+
     const [employee] = await db.insert(employeesTable).values({
       fullName: d.fullName,
       nickname: d.nickname,
@@ -57,7 +79,7 @@ employeesRouter.post("/admin/employees", async (req, res): Promise<void> => {
       bankAccount: d.bankAccount ?? null,
       trueMoneyNumber: d.trueMoneyNumber ?? null,
       isManager: d.isManager ?? false,
-      loginPassword: d.loginPassword ?? null,
+      loginPassword: hashedPassword,
     }).returning();
     if (!employee) { res.status(500).json({ error: "Failed to create employee" }); return; }
     if (employee.email) {
@@ -86,12 +108,19 @@ employeesRouter.post("/admin/employees", async (req, res): Promise<void> => {
   }
 });
 
-employeesRouter.get("/admin/employees/:id", async (req, res): Promise<void> => {
+employeesRouter.get("/admin/employees/:id", requireAdmin, async (req, res): Promise<void> => {
   const parsed = GetEmployeeParams.safeParse({ id: Number(req.params.id) });
   if (!parsed.success) { res.status(400).json({ error: "Invalid id" }); return; }
+  const manager = req.manager!;
   try {
     const [employee] = await db.select().from(employeesTable).where(eq(employeesTable.id, parsed.data.id));
     if (!employee) { res.status(404).json({ error: "Not found" }); return; }
+
+    if (employee.isManager && !manager.isSuperAdmin && employee.id !== manager.id) {
+      res.status(403).json({ error: "คุณไม่มีสิทธิ์เข้าถึงหรือแก้ไขข้อมูลของผู้บริหารท่านนี้" });
+      return;
+    }
+
     res.json(fmt(employee));
   } catch (err) {
     req.log.error({ err }, "Error getting employee");
@@ -99,14 +128,24 @@ employeesRouter.get("/admin/employees/:id", async (req, res): Promise<void> => {
   }
 });
 
-employeesRouter.put("/admin/employees/:id", async (req, res): Promise<void> => {
+employeesRouter.put("/admin/employees/:id", requireAdmin, async (req, res): Promise<void> => {
   const idParsed = GetEmployeeParams.safeParse({ id: Number(req.params.id) });
   if (!idParsed.success) { res.status(400).json({ error: "Invalid id" }); return; }
   const parsed = UpdateEmployeeBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
   const d = parsed.data;
+  const manager = req.manager!;
+
   try {
-    const [employee] = await db.update(employeesTable).set({
+    const [existing] = await db.select().from(employeesTable).where(eq(employeesTable.id, idParsed.data.id));
+    if (!existing) { res.status(404).json({ error: "Not found" }); return; }
+
+    if (existing.isManager && !manager.isSuperAdmin && existing.id !== manager.id) {
+      res.status(403).json({ error: "คุณไม่มีสิทธิ์เข้าถึงหรือแก้ไขข้อมูลของผู้บริหารท่านนี้" });
+      return;
+    }
+
+    const updateData: Partial<typeof employeesTable.$inferInsert> = {
       fullName: d.fullName,
       nickname: d.nickname,
       idCardNumber: d.idCardNumber ?? null,
@@ -129,8 +168,13 @@ employeesRouter.put("/admin/employees/:id", async (req, res): Promise<void> => {
       bankAccount: d.bankAccount ?? null,
       trueMoneyNumber: d.trueMoneyNumber ?? null,
       isManager: d.isManager ?? false,
-      loginPassword: d.loginPassword ?? null,
-    }).where(eq(employeesTable.id, idParsed.data.id)).returning();
+    };
+
+    if (d.loginPassword) {
+      updateData.loginPassword = await bcrypt.hash(d.loginPassword, 10);
+    }
+
+    const [employee] = await db.update(employeesTable).set(updateData).where(eq(employeesTable.id, idParsed.data.id)).returning();
     if (!employee) { res.status(404).json({ error: "Not found" }); return; }
     res.json(fmt(employee));
   } catch (err) {
@@ -139,10 +183,19 @@ employeesRouter.put("/admin/employees/:id", async (req, res): Promise<void> => {
   }
 });
 
-employeesRouter.delete("/admin/employees/:id", async (req, res): Promise<void> => {
+employeesRouter.delete("/admin/employees/:id", requireAdmin, async (req, res): Promise<void> => {
   const parsed = DeleteEmployeeParams.safeParse({ id: Number(req.params.id) });
   if (!parsed.success) { res.status(400).json({ error: "Invalid id" }); return; }
+  const manager = req.manager!;
   try {
+    const [existing] = await db.select().from(employeesTable).where(eq(employeesTable.id, parsed.data.id));
+    if (!existing) { res.status(404).json({ error: "Not found" }); return; }
+
+    if (existing.isManager && !manager.isSuperAdmin) {
+      res.status(403).json({ error: "คุณไม่มีสิทธิ์ลบบัญชีผู้บริหาร" });
+      return;
+    }
+
     const [deleted] = await db.delete(employeesTable).where(eq(employeesTable.id, parsed.data.id)).returning({ id: employeesTable.id });
     if (!deleted) { res.status(404).json({ error: "Not found" }); return; }
     res.status(204).send();

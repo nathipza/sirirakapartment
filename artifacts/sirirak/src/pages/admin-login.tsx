@@ -10,6 +10,7 @@ interface AdminLoginProps {
 }
 
 export function AdminLogin({ onSuccess }: AdminLoginProps) {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -23,13 +24,13 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
 
       const data = await res.json() as { ok?: boolean; token?: string; error?: string };
 
       if (!res.ok) {
-        setError(data.error ?? "รหัสผ่านไม่ถูกต้อง");
+        setError(data.error ?? "อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง");
         return;
       }
 
@@ -62,20 +63,32 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
               <Lock className="w-7 h-7 text-primary" />
             </div>
           </div>
-          <h1 className="text-xl font-semibold text-foreground">เข้าสู่ระบบ Admin</h1>
+          <h1 className="text-xl font-semibold text-foreground">เข้าสู่ระบบผู้บริหาร</h1>
           <p className="text-sm text-muted-foreground">Sirirak Apartment Songkhla</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="password">รหัสผ่าน</Label>
+            <Label htmlFor="email">Email ผู้บริหาร</Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="กรอก Email ของคุณ"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoFocus
+              autoComplete="email"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="password">รหัสผ่านเพื่อเข้าสู่ระบบหลังบ้าน</Label>
             <Input
               id="password"
               type="password"
               placeholder="กรอกรหัสผ่าน"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              autoFocus
               autoComplete="current-password"
               data-testid="input-admin-password"
             />
@@ -90,7 +103,7 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
           <Button
             type="submit"
             className="w-full"
-            disabled={isLoading || !password}
+            disabled={isLoading || !email.trim() || !password}
             data-testid="button-admin-login"
           >
             {isLoading ? "กำลังตรวจสอบ..." : "เข้าสู่ระบบ"}

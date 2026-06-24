@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { FileUpload } from "@/components/file-upload";
 import { Plus, Eye, Pencil, Trash2, Loader2, UserRound } from "lucide-react";
+import { useAdminAuth, type ManagerInfo } from "@/hooks/use-admin-auth";
 
 type Employee = {
   id: number;
@@ -44,7 +45,7 @@ type Employee = {
   bankAccount?: string | null;
   trueMoneyNumber?: string | null;
   isManager: boolean;
-  loginPassword?: string | null;
+  hasLoginPassword?: boolean;
   createdAt: string;
 };
 
@@ -121,7 +122,7 @@ function toForm(e: Employee): FormData {
     bankName: e.bankName ?? "",
     bankAccount: e.bankAccount ?? "",
     trueMoneyNumber: e.trueMoneyNumber ?? "",
-    loginPassword: e.loginPassword ?? "",
+    loginPassword: "",
   };
 }
 
@@ -483,7 +484,10 @@ function EmployeeDetailDialog({ employee, onClose }: { employee: Employee; onClo
             <div className="rounded-md bg-yellow-50 border border-yellow-200 p-3 space-y-1">
               <p className="text-xs text-yellow-700 font-medium">ข้อมูลการเข้าระบบ</p>
               <p className="text-sm font-medium">
-                รหัสเข้าระบบหลังบ้าน: {employee.loginPassword || <span className="text-muted-foreground">ยังไม่ได้ตั้ง</span>}
+                รหัสเข้าระบบหลังบ้าน:{" "}
+                {employee.hasLoginPassword
+                  ? <span className="text-green-700">ตั้งค่าแล้ว (ไม่แสดงเพื่อความปลอดภัย)</span>
+                  : <span className="text-muted-foreground">ยังไม่ได้ตั้ง</span>}
               </p>
             </div>
           )}
@@ -541,6 +545,9 @@ function DeleteEmployeeConfirm({ employee, onClose }: { employee: Employee; onCl
 /* ── Main Section ─────────────────────────────────────────── */
 export function AdminEmployeesSection() {
   const { data, isLoading } = useListEmployees();
+  const { manager: currentManager } = useAdminAuth();
+  const isSuperAdmin = currentManager?.isSuperAdmin ?? false;
+
   const all: Employee[] = (data?.employees ?? []) as Employee[];
   const managers = all.filter((e) => e.isManager);
   const staffs = all.filter((e) => !e.isManager);
@@ -551,12 +558,33 @@ export function AdminEmployeesSection() {
   const [viewEmployee, setViewEmployee] = useState<Employee | null>(null);
   const [deleteEmployee, setDeleteEmployee] = useState<Employee | null>(null);
 
-  const ActionBtns = ({ emp, asManager }: { emp: Employee; asManager: boolean }) => (
+  const canEditManager = (emp: Employee) =>
+    isSuperAdmin || emp.id === currentManager?.id;
+
+  const ManagerActionBtns = ({ emp }: { emp: Employee }) => (
     <div className="flex items-center justify-end gap-1">
       <Button size="icon" variant="outline" className="h-8 w-8" title="ดูข้อมูล" onClick={() => setViewEmployee(emp)}>
         <Eye className="w-4 h-4" />
       </Button>
-      <Button size="icon" variant="outline" className="h-8 w-8" title="แก้ไข" onClick={() => setEditEmployee({ emp, isManager: asManager })}>
+      {canEditManager(emp) && (
+        <Button size="icon" variant="outline" className="h-8 w-8" title="แก้ไข" onClick={() => setEditEmployee({ emp, isManager: true })}>
+          <Pencil className="w-4 h-4" />
+        </Button>
+      )}
+      {isSuperAdmin && (
+        <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10" title="ลบ" onClick={() => setDeleteEmployee(emp)}>
+          <Trash2 className="w-4 h-4" />
+        </Button>
+      )}
+    </div>
+  );
+
+  const StaffActionBtns = ({ emp }: { emp: Employee }) => (
+    <div className="flex items-center justify-end gap-1">
+      <Button size="icon" variant="outline" className="h-8 w-8" title="ดูข้อมูล" onClick={() => setViewEmployee(emp)}>
+        <Eye className="w-4 h-4" />
+      </Button>
+      <Button size="icon" variant="outline" className="h-8 w-8" title="แก้ไข" onClick={() => setEditEmployee({ emp, isManager: false })}>
         <Pencil className="w-4 h-4" />
       </Button>
       <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10" title="ลบ" onClick={() => setDeleteEmployee(emp)}>
@@ -571,13 +599,15 @@ export function AdminEmployeesSection() {
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="text-base font-semibold">ผู้บริหาร</h2>
-          <Button
-            onClick={() => setShowManagerForm(true)}
-            className="bg-yellow-400 hover:bg-yellow-300 text-black border-yellow-500"
-          >
-            <Plus className="w-4 h-4 mr-1" />
-            เพิ่มผู้บริหาร
-          </Button>
+          {isSuperAdmin && (
+            <Button
+              onClick={() => setShowManagerForm(true)}
+              className="bg-yellow-400 hover:bg-yellow-300 text-black border-yellow-500"
+            >
+              <Plus className="w-4 h-4 mr-1" />
+              เพิ่มผู้บริหาร
+            </Button>
+          )}
         </div>
         <div className="border border-border rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
@@ -605,15 +635,19 @@ export function AdminEmployeesSection() {
                 ) : (
                   managers.map((emp) => {
                     const buildings = [emp.buildingA && "ตึก A", emp.buildingB && "ตึก B"].filter(Boolean).join(", ");
+                    const isOwn = emp.id === currentManager?.id;
                     return (
-                      <tr key={emp.id} className="hover:bg-yellow-50/60 transition-colors">
+                      <tr key={emp.id} className={`hover:bg-yellow-50/60 transition-colors ${isOwn ? "bg-yellow-50/30" : ""}`}>
                         <td className="px-4 py-3">
-                          <div className="font-medium">{emp.fullName}</div>
+                          <div className="font-medium flex items-center gap-2">
+                            {emp.fullName}
+                            {isOwn && <span className="text-xs bg-yellow-200 text-yellow-800 px-1.5 py-0.5 rounded">คุณ</span>}
+                          </div>
                           <div className="text-xs text-muted-foreground">{emp.nickname}</div>
                         </td>
                         <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{emp.position}</td>
                         <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{buildings || "-"}</td>
-                        <td className="px-4 py-3"><ActionBtns emp={emp} asManager={true} /></td>
+                        <td className="px-4 py-3"><ManagerActionBtns emp={emp} /></td>
                       </tr>
                     );
                   })
@@ -670,7 +704,7 @@ export function AdminEmployeesSection() {
                         <td className="px-4 py-3 text-muted-foreground hidden md:table-cell">
                           {net > 0 ? `${net.toLocaleString("th-TH")} บาท` : "-"}
                         </td>
-                        <td className="px-4 py-3"><ActionBtns emp={emp} asManager={false} /></td>
+                        <td className="px-4 py-3"><StaffActionBtns emp={emp} /></td>
                       </tr>
                     );
                   })

@@ -3,9 +3,16 @@ import { setAuthTokenGetter } from "@workspace/api-client-react";
 
 const TOKEN_KEY = "sirirak_admin_token";
 
+export type ManagerInfo = {
+  id: number;
+  email: string;
+  isSuperAdmin: boolean;
+};
+
 export type AdminAuthState = {
   isAdmin: boolean;
   isLoading: boolean;
+  manager: ManagerInfo | null;
   refetch: () => void;
   logout: () => void;
 };
@@ -39,29 +46,34 @@ export function clearToken(): void {
 export function useAdminAuth(): AdminAuthState {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [manager, setManager] = useState<ManagerInfo | null>(null);
 
   const check = useCallback(() => {
     setIsLoading(true);
     const token = getStoredToken();
     if (!token) {
       setIsAdmin(false);
+      setManager(null);
       setIsLoading(false);
       return;
     }
-    // Verify token is still valid with server
     fetch("/api/admin/me", {
       headers: { Authorization: `Bearer ${token}` },
     })
-      .then((r) => {
-        setIsAdmin(r.ok);
+      .then(async (r) => {
+        const data = await r.json() as { isAdmin: boolean; manager: ManagerInfo | null };
+        setIsAdmin(data.isAdmin ?? false);
+        setManager(data.manager ?? null);
         if (!r.ok) clearToken();
       })
-      .catch(() => setIsAdmin(false))
+      .catch(() => {
+        setIsAdmin(false);
+        setManager(null);
+      })
       .finally(() => setIsLoading(false));
   }, []);
 
   useEffect(() => {
-    // Register token getter for all API hooks on mount
     const token = getStoredToken();
     if (token) {
       setAuthTokenGetter(() => localStorage.getItem(TOKEN_KEY));
@@ -72,7 +84,8 @@ export function useAdminAuth(): AdminAuthState {
   const logout = useCallback(() => {
     clearToken();
     setIsAdmin(false);
+    setManager(null);
   }, []);
 
-  return { isAdmin, isLoading, refetch: check, logout };
+  return { isAdmin, isLoading, manager, refetch: check, logout };
 }
