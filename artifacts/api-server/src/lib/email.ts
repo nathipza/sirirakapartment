@@ -92,16 +92,16 @@ export async function sendAdminNotificationEmail(tenant: {
   if (tenant.depositSlipPaths) {
     try {
       const paths: string[] = JSON.parse(tenant.depositSlipPaths);
-      paths.forEach((p, i) => slipLinks.push(`<a href="${baseUrl}/api/storage/objects${p}">สลิปที่ ${i + 1}</a>`));
+      paths.forEach((p, i) => slipLinks.push(`<a href="${baseUrl}/api/storage${p}">สลิปที่ ${i + 1}</a>`));
     } catch { /* ignore */ }
   }
-  if (tenant.depositSlipPath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.depositSlipPath}">สลิปการโอนเงิน</a>`);
-  if (tenant.rentSlipPath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.rentSlipPath}">สลิปค่าเช่า</a>`);
-  if (tenant.idCardImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.idCardImagePath}">บัตรประชาชน</a>`);
-  if (tenant.houseRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.houseRegistrationImagePath}">ทะเบียนบ้าน</a>`);
-  if (tenant.passportImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.passportImagePath}">หนังสือเดินทาง</a>`);
-  if (tenant.carRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.carRegistrationImagePath}">ทะเบียนรถยนต์</a>`);
-  if (tenant.motorcycleRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage/objects${tenant.motorcycleRegistrationImagePath}">ทะเบียนรถจักรยานยนต์</a>`);
+  if (tenant.depositSlipPath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.depositSlipPath}">สลิปการโอนเงิน</a>`);
+  if (tenant.rentSlipPath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.rentSlipPath}">สลิปค่าเช่า</a>`);
+  if (tenant.idCardImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.idCardImagePath}">บัตรประชาชน</a>`);
+  if (tenant.houseRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.houseRegistrationImagePath}">ทะเบียนบ้าน</a>`);
+  if (tenant.passportImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.passportImagePath}">หนังสือเดินทาง</a>`);
+  if (tenant.carRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.carRegistrationImagePath}">ทะเบียนรถยนต์</a>`);
+  if (tenant.motorcycleRegistrationImagePath) slipLinks.push(`<a href="${baseUrl}/api/storage${tenant.motorcycleRegistrationImagePath}">ทะเบียนรถจักรยานยนต์</a>`);
   const docLinks = slipLinks.join(" | ");
 
   const paymentRows = [

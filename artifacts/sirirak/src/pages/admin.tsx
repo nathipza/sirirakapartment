@@ -110,7 +110,7 @@ function DocLink({ label, path }: { label: string; path?: string | null }) {
   if (!path) return null;
   return (
     <a
-      href={`/api/storage/objects${path}`}
+      href={`/api/storage${path}`}
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center gap-1 text-primary hover:underline text-sm"
