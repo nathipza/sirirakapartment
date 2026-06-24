@@ -44,5 +44,6 @@ export interface Employee {
   bankAccount?: string | null;
   /** @nullable */
   trueMoneyNumber?: string | null;
+  isManager: boolean;
   createdAt: string;
 }

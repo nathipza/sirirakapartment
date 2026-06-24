@@ -446,6 +446,7 @@ export interface Employee {
   bankAccount?: string | null;
   /** @nullable */
   trueMoneyNumber?: string | null;
+  isManager: boolean;
   createdAt: string;
 }
 
@@ -486,7 +487,7 @@ export interface EmployeeInput {
   bankAccount?: string | null;
   /** @nullable */
   trueMoneyNumber?: string | null;
-  isManager?: boolean;
+  isManager: boolean;
 }
 
 export interface SiteSettings {

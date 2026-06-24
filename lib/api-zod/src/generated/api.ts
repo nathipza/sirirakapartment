@@ -897,6 +897,7 @@ export const ListEmployeesResponse = zod.object({
   "bankName": zod.string().nullish(),
   "bankAccount": zod.string().nullish(),
   "trueMoneyNumber": zod.string().nullish(),
+  "isManager": zod.boolean(),
   "createdAt": zod.string()
 }))
 })
@@ -927,7 +928,7 @@ export const CreateEmployeeBody = zod.object({
   "bankName": zod.string().nullish(),
   "bankAccount": zod.string().nullish(),
   "trueMoneyNumber": zod.string().nullish(),
-  "isManager": zod.boolean().optional()
+  "isManager": zod.boolean()
 })
 
 
@@ -961,6 +962,7 @@ export const GetEmployeeResponse = zod.object({
   "bankName": zod.string().nullish(),
   "bankAccount": zod.string().nullish(),
   "trueMoneyNumber": zod.string().nullish(),
+  "isManager": zod.boolean(),
   "createdAt": zod.string()
 })
 
@@ -994,7 +996,7 @@ export const UpdateEmployeeBody = zod.object({
   "bankName": zod.string().nullish(),
   "bankAccount": zod.string().nullish(),
   "trueMoneyNumber": zod.string().nullish(),
-  "isManager": zod.boolean().optional()
+  "isManager": zod.boolean()
 })
 
 export const UpdateEmployeeResponse = zod.object({
@@ -1020,6 +1022,7 @@ export const UpdateEmployeeResponse = zod.object({
   "bankName": zod.string().nullish(),
   "bankAccount": zod.string().nullish(),
   "trueMoneyNumber": zod.string().nullish(),
+  "isManager": zod.boolean(),
   "createdAt": zod.string()
 })
 

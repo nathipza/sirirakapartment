@@ -1547,7 +1547,7 @@ components:
 
     Employee:
       type: object
-      required: [id, fullName, nickname, position, phone, buildingA, buildingB, createdAt]
+      required: [id, fullName, nickname, position, phone, buildingA, buildingB, isManager, createdAt]
       properties:
         id:
           type: integer
@@ -1593,12 +1593,14 @@ components:
           type: ["string", "null"]
         trueMoneyNumber:
           type: ["string", "null"]
+        isManager:
+          type: boolean
         createdAt:
           type: string
 
     EmployeeInput:
       type: object
-      required: [fullName, nickname, position, phone, buildingA, buildingB]
+      required: [fullName, nickname, position, phone, buildingA, buildingB, isManager]
       properties:
         fullName:
           type: string

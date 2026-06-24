@@ -43,6 +43,7 @@ type Employee = {
   bankName?: string | null;
   bankAccount?: string | null;
   trueMoneyNumber?: string | null;
+  isManager: boolean;
   createdAt: string;
 };
 
@@ -217,7 +218,7 @@ function EmployeeFormDialog({
     };
     try {
       if (editId != null) {
-        await update.mutateAsync({ id: editId, data: body });
+        await update.mutateAsync({ id: editId, data: { ...body, isManager } });
       } else {
         await create.mutateAsync({ data: { ...body, isManager } });
       }
@@ -514,7 +515,9 @@ function DeleteEmployeeConfirm({ employee, onClose }: { employee: Employee; onCl
 /* ── Main Section ─────────────────────────────────────────── */
 export function AdminEmployeesSection() {
   const { data, isLoading } = useListEmployees();
-  const employees: Employee[] = (data?.employees ?? []) as Employee[];
+  const all: Employee[] = (data?.employees ?? []) as Employee[];
+  const managers = all.filter((e) => e.isManager);
+  const staffs = all.filter((e) => !e.isManager);
 
   const [showForm, setShowForm] = useState(false);
   const [showManagerForm, setShowManagerForm] = useState(false);
@@ -522,99 +525,138 @@ export function AdminEmployeesSection() {
   const [viewEmployee, setViewEmployee] = useState<Employee | null>(null);
   const [deleteEmployee, setDeleteEmployee] = useState<Employee | null>(null);
 
+  const ActionBtns = ({ emp, asManager }: { emp: Employee; asManager: boolean }) => (
+    <div className="flex items-center justify-end gap-1">
+      <Button size="icon" variant="outline" className="h-8 w-8" title="ดูข้อมูล" onClick={() => setViewEmployee(emp)}>
+        <Eye className="w-4 h-4" />
+      </Button>
+      <Button size="icon" variant="outline" className="h-8 w-8" title="แก้ไข" onClick={() => setEditEmployee({ emp, isManager: asManager })}>
+        <Pencil className="w-4 h-4" />
+      </Button>
+      <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10" title="ลบ" onClick={() => setDeleteEmployee(emp)}>
+        <Trash2 className="w-4 h-4" />
+      </Button>
+    </div>
+  );
+
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h2 className="text-base font-semibold">จัดการพนักงาน</h2>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setShowManagerForm(true)}>
+    <div className="space-y-6">
+      {/* ── ผู้บริหาร ──────────────────────────────────────── */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h2 className="text-base font-semibold">ผู้บริหาร</h2>
+          <Button
+            onClick={() => setShowManagerForm(true)}
+            className="bg-yellow-400 hover:bg-yellow-300 text-black border-yellow-500"
+          >
             <Plus className="w-4 h-4 mr-1" />
             เพิ่มผู้บริหาร
           </Button>
+        </div>
+        <div className="border border-border rounded-lg overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-yellow-50 border-b border-border">
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">ชื่อ-นามสกุล</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">ตำแหน่ง</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">ตึก</th>
+                  <th className="text-right px-4 py-3 font-medium text-muted-foreground">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {isLoading ? (
+                  Array.from({ length: 2 }).map((_, i) => (
+                    <tr key={i}><td colSpan={4} className="px-4 py-3"><Skeleton className="h-5 w-full" /></td></tr>
+                  ))
+                ) : managers.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">
+                      <UserRound className="w-7 h-7 mx-auto mb-1 opacity-30" />
+                      ยังไม่มีข้อมูลผู้บริหาร
+                    </td>
+                  </tr>
+                ) : (
+                  managers.map((emp) => {
+                    const buildings = [emp.buildingA && "ตึก A", emp.buildingB && "ตึก B"].filter(Boolean).join(", ");
+                    return (
+                      <tr key={emp.id} className="hover:bg-yellow-50/60 transition-colors">
+                        <td className="px-4 py-3">
+                          <div className="font-medium">{emp.fullName}</div>
+                          <div className="text-xs text-muted-foreground">{emp.nickname}</div>
+                        </td>
+                        <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{emp.position}</td>
+                        <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{buildings || "-"}</td>
+                        <td className="px-4 py-3"><ActionBtns emp={emp} asManager={true} /></td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* ── พนักงาน ────────────────────────────────────────── */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h2 className="text-base font-semibold">จัดการพนักงาน</h2>
           <Button onClick={() => setShowForm(true)}>
             <Plus className="w-4 h-4 mr-1" />
             เพิ่มพนักงาน
           </Button>
         </div>
-      </div>
-
-      {/* Table */}
-      <div className="border border-border rounded-lg overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-muted border-b border-border">
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground">ชื่อ-นามสกุล</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">ตำแหน่ง</th>
-                <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">เงินเดือน</th>
-                <th className="text-right px-4 py-3 font-medium text-muted-foreground">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {isLoading ? (
-                Array.from({ length: 3 }).map((_, i) => (
-                  <tr key={i}>
-                    <td colSpan={4} className="px-4 py-3">
-                      <Skeleton className="h-5 w-full" />
+        <div className="border border-border rounded-lg overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-muted border-b border-border">
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground">ชื่อ-นามสกุล</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden sm:table-cell">ตำแหน่ง</th>
+                  <th className="text-left px-4 py-3 font-medium text-muted-foreground hidden md:table-cell">เงินเดือน</th>
+                  <th className="text-right px-4 py-3 font-medium text-muted-foreground">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {isLoading ? (
+                  Array.from({ length: 3 }).map((_, i) => (
+                    <tr key={i}><td colSpan={4} className="px-4 py-3"><Skeleton className="h-5 w-full" /></td></tr>
+                  ))
+                ) : staffs.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
+                      <UserRound className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                      ยังไม่มีข้อมูลพนักงาน
                     </td>
                   </tr>
-                ))
-              ) : employees.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
-                    <UserRound className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                    ยังไม่มีข้อมูลพนักงาน
-                  </td>
-                </tr>
-              ) : (
-                employees.map((emp) => {
-                  const buildings = [emp.buildingA && "A", emp.buildingB && "B"].filter(Boolean).join(", ");
-                  const net = (emp.buildingA ? (emp.salaryA ?? 0) : 0) + (emp.buildingB ? (emp.salaryB ?? 0) : 0);
-                  return (
-                    <tr key={emp.id} className="hover:bg-muted/40 transition-colors">
-                      <td className="px-4 py-3">
-                        <div className="font-medium">{emp.fullName}</div>
-                        <div className="text-xs text-muted-foreground">{emp.nickname} · ตึก {buildings || "-"}</div>
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{emp.position}</td>
-                      <td className="px-4 py-3 text-muted-foreground hidden md:table-cell">
-                        {net > 0 ? `${net.toLocaleString("th-TH")} บาท` : "-"}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-1">
-                          <Button size="icon" variant="outline" className="h-8 w-8" title="ดูข้อมูล" onClick={() => setViewEmployee(emp)}>
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          <Button size="icon" variant="outline" className="h-8 w-8" title="แก้ไข" onClick={() => setEditEmployee({ emp, isManager: false })}>
-                            <Pencil className="w-4 h-4" />
-                          </Button>
-                          <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10" title="ลบ" onClick={() => setDeleteEmployee(emp)}>
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  staffs.map((emp) => {
+                    const buildings = [emp.buildingA && "A", emp.buildingB && "B"].filter(Boolean).join(", ");
+                    const net = (emp.buildingA ? (emp.salaryA ?? 0) : 0) + (emp.buildingB ? (emp.salaryB ?? 0) : 0);
+                    return (
+                      <tr key={emp.id} className="hover:bg-muted/40 transition-colors">
+                        <td className="px-4 py-3">
+                          <div className="font-medium">{emp.fullName}</div>
+                          <div className="text-xs text-muted-foreground">{emp.nickname} · ตึก {buildings || "-"}</div>
+                        </td>
+                        <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{emp.position}</td>
+                        <td className="px-4 py-3 text-muted-foreground hidden md:table-cell">
+                          {net > 0 ? `${net.toLocaleString("th-TH")} บาท` : "-"}
+                        </td>
+                        <td className="px-4 py-3"><ActionBtns emp={emp} asManager={false} /></td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      {showForm && (
-        <EmployeeFormDialog
-          open
-          onClose={() => setShowForm(false)}
-        />
-      )}
-      {showManagerForm && (
-        <EmployeeFormDialog
-          open
-          isManager
-          onClose={() => setShowManagerForm(false)}
-        />
-      )}
+      {showForm && <EmployeeFormDialog open onClose={() => setShowForm(false)} />}
+      {showManagerForm && <EmployeeFormDialog open isManager onClose={() => setShowManagerForm(false)} />}
       {editEmployee && (
         <EmployeeFormDialog
           open
@@ -624,12 +666,8 @@ export function AdminEmployeesSection() {
           editId={editEmployee.emp.id}
         />
       )}
-      {viewEmployee && (
-        <EmployeeDetailDialog employee={viewEmployee} onClose={() => setViewEmployee(null)} />
-      )}
-      {deleteEmployee && (
-        <DeleteEmployeeConfirm employee={deleteEmployee} onClose={() => setDeleteEmployee(null)} />
-      )}
+      {viewEmployee && <EmployeeDetailDialog employee={viewEmployee} onClose={() => setViewEmployee(null)} />}
+      {deleteEmployee && <DeleteEmployeeConfirm employee={deleteEmployee} onClose={() => setDeleteEmployee(null)} />}
     </div>
   );
 }

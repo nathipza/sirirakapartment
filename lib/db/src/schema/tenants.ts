@@ -92,6 +92,7 @@ export const employeesTable = pgTable("employees", {
   bankName: text("bank_name"),
   bankAccount: text("bank_account"),
   trueMoneyNumber: text("true_money_number"),
+  isManager: boolean("is_manager").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
