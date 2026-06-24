@@ -441,7 +441,7 @@ function EmployeeDetailDialog({ employee, onClose }: { employee: Employee; onClo
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>ข้อมูลพนักงาน</DialogTitle>
+          <DialogTitle>{employee.isManager ? "ข้อมูลผู้บริหาร" : "ข้อมูลพนักงาน"}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3 text-sm">
           <div className="grid grid-cols-2 gap-y-2 gap-x-4">
@@ -452,7 +452,7 @@ function EmployeeDetailDialog({ employee, onClose }: { employee: Employee; onClo
             <Kv k="เลขบัตรประชาชน" v={employee.idCardNumber} />
             <Kv k="ID LINE" v={employee.lineId} />
             <Kv k="Email" v={employee.email} />
-            <Kv k="ทำงานในตึก" v={buildings || "-"} />
+            <Kv k={employee.isManager ? "ดูแลตึก" : "ทำงานในตึก"} v={buildings || "-"} />
             <Kv k="วันเริ่มงาน" v={employee.startDate} />
             <Kv k="วันสิ้นสุด" v={employee.endDate} />
             {employee.buildingA && <Kv k="เงินเดือน ตึก A" v={employee.salaryA != null ? `${employee.salaryA.toLocaleString("th-TH")} บาท` : undefined} />}
@@ -477,6 +477,14 @@ function EmployeeDetailDialog({ employee, onClose }: { employee: Employee; onClo
               {employee.paymentChannel === "truemoney" && (
                 <p className="text-sm font-medium">TrueMoney: {employee.trueMoneyNumber || "-"}</p>
               )}
+            </div>
+          )}
+          {employee.isManager && (
+            <div className="rounded-md bg-yellow-50 border border-yellow-200 p-3 space-y-1">
+              <p className="text-xs text-yellow-700 font-medium">ข้อมูลการเข้าระบบ</p>
+              <p className="text-sm font-medium">
+                รหัสเข้าระบบหลังบ้าน: {employee.loginPassword || <span className="text-muted-foreground">ยังไม่ได้ตั้ง</span>}
+              </p>
             </div>
           )}
           <div className="flex flex-wrap gap-3 pt-1">
