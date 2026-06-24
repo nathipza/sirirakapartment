@@ -72,6 +72,7 @@ const T = {
     age_unit: "ปี",
     nat: "สัญชาติ",
     co_resident: "ผู้อยู่ร่วมห้อง (ถ้ามี)",
+    co_resident_checkbox: "มีผู้อยู่ร่วมห้อง",
     co_resident_first: "ชื่อผู้อยู่ร่วมห้อง",
     co_resident_last: "นามสกุลผู้อยู่ร่วมห้อง",
     upload_docs: "อัปโหลดเอกสาร",
@@ -182,6 +183,7 @@ const T = {
     age_unit: "yrs",
     nat: "Nationality",
     co_resident: "Co-Resident (if any)",
+    co_resident_checkbox: "Has a co-resident",
     co_resident_first: "Co-Resident First Name",
     co_resident_last: "Co-Resident Last Name",
     upload_docs: "Upload Documents",
@@ -383,6 +385,7 @@ const DURATIONS_EN = ["1 Month", "3 Months", "6 Months", "12 Months"];
 export default function Home() {
   const [submitted, setSubmitted] = useState(false);
   const [qrOpen, setQrOpen] = useState<"A" | "B" | null>(null);
+  const [hasCoResident, setHasCoResident] = useState(false);
   const queryClient = useQueryClient();
   const createTenant = useCreateTenant();
   const { lang } = useLang();
@@ -692,35 +695,52 @@ export default function Home() {
               </div>
 
               <div className="space-y-3 rounded-lg border border-dashed border-border p-4 bg-muted/30">
-                <p className="text-sm font-medium text-foreground">{tr.co_resident}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="coResidentFirstName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{tr.co_resident_first}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={tr.co_resident_first} {...field} data-testid="input-coResidentFirstName" autoComplete="off" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
+                <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={hasCoResident}
+                    onChange={(e) => {
+                      setHasCoResident(e.target.checked);
+                      if (!e.target.checked) {
+                        form.setValue("coResidentFirstName", "");
+                        form.setValue("coResidentLastName", "");
+                      }
+                    }}
+                    className="w-4 h-4 accent-primary"
+                    data-testid="checkbox-hasCoResident"
                   />
-                  <FormField
-                    control={form.control}
-                    name="coResidentLastName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{tr.co_resident_last}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={tr.co_resident_last} {...field} data-testid="input-coResidentLastName" autoComplete="off" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                  <span className="text-sm font-medium text-foreground">{tr.co_resident_checkbox}</span>
+                </label>
+                {hasCoResident && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                    <FormField
+                      control={form.control}
+                      name="coResidentFirstName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{tr.co_resident_first}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={tr.co_resident_first} {...field} data-testid="input-coResidentFirstName" autoComplete="new-password" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="coResidentLastName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{tr.co_resident_last}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={tr.co_resident_last} {...field} data-testid="input-coResidentLastName" autoComplete="new-password" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="space-y-3">
