@@ -412,7 +412,7 @@ function ResidentFormModal({
                 <p className="text-xs text-muted-foreground mb-2">สำเนาบัตรประชาชน</p>
                 {idCardImagePath ? (
                   <div className="flex items-center gap-2">
-                    <a href={`/api/storage/objects/${idCardImagePath}`} target="_blank" rel="noreferrer" className="flex-1 flex items-center gap-2 rounded-md border border-border px-3 py-2 bg-muted/50 hover:bg-muted text-sm text-primary transition-colors">
+                    <a href={`/api/storage${idCardImagePath}`} target="_blank" rel="noreferrer" className="flex-1 flex items-center gap-2 rounded-md border border-border px-3 py-2 bg-muted/50 hover:bg-muted text-sm text-primary transition-colors">
                       <File className="w-4 h-4 shrink-0" />สำเนาบัตรประชาชน<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
                     </a>
                     <button type="button" onClick={() => setIdCardImagePath(null)} className="text-muted-foreground hover:text-destructive"><X className="w-4 h-4" /></button>
@@ -425,7 +425,7 @@ function ResidentFormModal({
                 <p className="text-xs text-muted-foreground mb-2">สำเนาทะเบียนบ้าน</p>
                 {houseRegImagePath ? (
                   <div className="flex items-center gap-2">
-                    <a href={`/api/storage/objects/${houseRegImagePath}`} target="_blank" rel="noreferrer" className="flex-1 flex items-center gap-2 rounded-md border border-border px-3 py-2 bg-muted/50 hover:bg-muted text-sm text-primary transition-colors">
+                    <a href={`/api/storage${houseRegImagePath}`} target="_blank" rel="noreferrer" className="flex-1 flex items-center gap-2 rounded-md border border-border px-3 py-2 bg-muted/50 hover:bg-muted text-sm text-primary transition-colors">
                       <File className="w-4 h-4 shrink-0" />สำเนาทะเบียนบ้าน<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
                     </a>
                     <button type="button" onClick={() => setHouseRegImagePath(null)} className="text-muted-foreground hover:text-destructive"><X className="w-4 h-4" /></button>
@@ -438,7 +438,7 @@ function ResidentFormModal({
                 <p className="text-xs text-muted-foreground mb-2">เอกสารอื่นๆ (สลิปค่าเช่า, พาสปอร์ต ฯลฯ)</p>
                 {docPaths.map((path, i) => (
                   <div key={i} className="flex items-center gap-2 mb-2">
-                    <a href={`/api/storage/objects/${path}`} target="_blank" rel="noreferrer" className="flex-1 flex items-center gap-2 rounded-md border border-border px-3 py-2 bg-muted/50 hover:bg-muted text-sm text-primary transition-colors">
+                    <a href={`/api/storage${path}`} target="_blank" rel="noreferrer" className="flex-1 flex items-center gap-2 rounded-md border border-border px-3 py-2 bg-muted/50 hover:bg-muted text-sm text-primary transition-colors">
                       <File className="w-4 h-4 shrink-0" />เอกสาร {i + 1}<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
                     </a>
                     <button type="button" onClick={() => setDocPaths((p) => p.filter((_, idx) => idx !== i))} className="text-muted-foreground hover:text-destructive"><X className="w-4 h-4" /></button>
@@ -589,19 +589,19 @@ function ResidentDetailModal({ resident, onClose }: { resident: Resident | null;
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5"><FileText className="w-3.5 h-3.5" />เอกสารแนบ</p>
               <div className="space-y-2">
                 {resident.idCardImagePath && (
-                  <a href={`/api/storage/objects/${resident.idCardImagePath}`} target="_blank" rel="noreferrer"
+                  <a href={`/api/storage${resident.idCardImagePath}`} target="_blank" rel="noreferrer"
                      className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 hover:bg-muted/50 transition-colors text-sm text-primary">
                     <File className="w-4 h-4 shrink-0" />สำเนาบัตรประชาชน<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
                   </a>
                 )}
                 {resident.houseRegistrationImagePath && (
-                  <a href={`/api/storage/objects/${resident.houseRegistrationImagePath}`} target="_blank" rel="noreferrer"
+                  <a href={`/api/storage${resident.houseRegistrationImagePath}`} target="_blank" rel="noreferrer"
                      className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 hover:bg-muted/50 transition-colors text-sm text-primary">
                     <File className="w-4 h-4 shrink-0" />สำเนาทะเบียนบ้าน<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
                   </a>
                 )}
                 {(resident.documentPaths ?? []).map((path: string, i: number) => (
-                  <a key={i} href={`/api/storage/objects/${path}`} target="_blank" rel="noreferrer"
+                  <a key={i} href={`/api/storage${path}`} target="_blank" rel="noreferrer"
                      className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 hover:bg-muted/50 transition-colors text-sm text-primary">
                     <File className="w-4 h-4 shrink-0" />เอกสาร {i + 1}<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
                   </a>
