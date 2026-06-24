@@ -40,6 +40,7 @@ const T = {
     nav_rooms: "ดูตัวอย่างห้องพัก",
     nav_contact: "ติดต่อผู้ดูแลที่พัก",
     nav_taxi_fallback: "เรียกแท็กซี่บริการผู้พักอาศัย",
+    nav_edit_profile: "แก้ไขข้อมูลส่วนตัว",
     taxi_title: "กำลังออกจากเว็บไซต์",
     taxi_desc: "คุณกำลังจะไปยังเว็บไซต์ของพาร์ตเนอร์ภายนอก ต้องการดำเนินการต่อหรือไม่?",
     taxi_cancel: "ยกเลิก",
@@ -149,6 +150,7 @@ const T = {
     nav_rooms: "View Rooms",
     nav_contact: "Contact Manager",
     nav_taxi_fallback: "Resident Taxi Service",
+    nav_edit_profile: "Edit Profile",
     taxi_title: "Opening External Link",
     taxi_desc: "You are about to open a partner website in a new tab. Do you want to continue?",
     taxi_cancel: "Cancel",
@@ -303,7 +305,7 @@ function HomeNavBar() {
         <Link href="/edit-profile">
           <button className="w-full flex items-center justify-center gap-2 px-3 py-3.5 text-xs sm:text-sm font-medium hover:brightness-95 transition-colors text-white bg-red-700" data-testid="nav-edit-profile">
             <PenLine className="w-4 h-4 shrink-0" />
-            แก้ไขข้อมูลส่วนตัว
+            {tr.nav_edit_profile}
           </button>
         </Link>
       </div>
