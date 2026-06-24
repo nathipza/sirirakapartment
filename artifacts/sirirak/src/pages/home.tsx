@@ -701,7 +701,7 @@ export default function Home() {
                       <FormItem>
                         <FormLabel>{tr.co_resident_first}</FormLabel>
                         <FormControl>
-                          <Input placeholder={tr.co_resident_first} {...field} data-testid="input-coResidentFirstName" />
+                          <Input placeholder={tr.co_resident_first} {...field} data-testid="input-coResidentFirstName" autoComplete="off" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -714,7 +714,7 @@ export default function Home() {
                       <FormItem>
                         <FormLabel>{tr.co_resident_last}</FormLabel>
                         <FormControl>
-                          <Input placeholder={tr.co_resident_last} {...field} data-testid="input-coResidentLastName" />
+                          <Input placeholder={tr.co_resident_last} {...field} data-testid="input-coResidentLastName" autoComplete="off" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
