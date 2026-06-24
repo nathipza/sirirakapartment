@@ -280,33 +280,65 @@ function HomeNavBar() {
   };
 
   return (
-    <nav>
-      <div className="max-w-3xl mx-auto grid grid-cols-2 sm:grid-cols-4">
-        <Link href="/rooms">
-          <button className="w-full flex items-center justify-center gap-2 px-3 py-3.5 text-xs sm:text-sm font-medium hover:brightness-95 transition-colors text-black" style={{ backgroundColor: "#FFC0CB" }} data-testid="nav-rooms">
-            <BedDouble className="w-4 h-4 shrink-0" />
+    <nav className="max-w-3xl mx-auto px-2.5 py-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <Link href="/rooms" className="block">
+          <button
+            className="group w-full flex flex-col items-center justify-center gap-1.5 px-2 py-4 rounded-2xl text-white font-semibold text-xs sm:text-[13px] leading-tight text-center transition-all duration-200 select-none
+              bg-gradient-to-br from-pink-400 to-rose-600
+              shadow-[0_4px_16px_rgba(225,29,72,0.30)]
+              hover:shadow-[0_8px_24px_rgba(225,29,72,0.42)] hover:-translate-y-[2px]
+              active:scale-[0.96] active:translate-y-0 active:shadow-[0_2px_8px_rgba(225,29,72,0.20)]
+              border border-white/20"
+            data-testid="nav-rooms"
+          >
+            <BedDouble className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 drop-shadow-sm" />
             {tr.nav_rooms}
           </button>
         </Link>
-        <Link href="/contact">
-          <button className="w-full flex items-center justify-center gap-2 px-3 py-3.5 text-xs sm:text-sm font-medium hover:bg-black/10 transition-colors text-white bg-[#FF9900]" data-testid="nav-contact">
-            <Phone className="w-4 h-4 shrink-0" />
+
+        <Link href="/contact" className="block">
+          <button
+            className="group w-full flex flex-col items-center justify-center gap-1.5 px-2 py-4 rounded-2xl text-white font-semibold text-xs sm:text-[13px] leading-tight text-center transition-all duration-200 select-none
+              bg-gradient-to-br from-amber-400 to-orange-500
+              shadow-[0_4px_16px_rgba(245,158,11,0.30)]
+              hover:shadow-[0_8px_24px_rgba(245,158,11,0.42)] hover:-translate-y-[2px]
+              active:scale-[0.96] active:translate-y-0 active:shadow-[0_2px_8px_rgba(245,158,11,0.20)]
+              border border-white/20"
+            data-testid="nav-contact"
+          >
+            <Phone className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 drop-shadow-sm" />
             {tr.nav_contact}
           </button>
         </Link>
+
         <button
           onClick={goTaxi}
-          className="w-full flex items-center justify-center gap-2 px-3 py-3.5 text-xs sm:text-sm font-medium hover:brightness-95 transition-colors text-white disabled:opacity-60 disabled:cursor-not-allowed"
-          style={{ backgroundColor: "#006600" }}
           disabled={!taxiUrl}
+          className="group flex flex-col items-center justify-center gap-1.5 px-2 py-4 rounded-2xl text-white font-semibold text-xs sm:text-[13px] leading-tight text-center transition-all duration-200 select-none
+            bg-gradient-to-br from-emerald-400 to-green-700
+            shadow-[0_4px_16px_rgba(5,150,105,0.30)]
+            hover:shadow-[0_8px_24px_rgba(5,150,105,0.42)] hover:-translate-y-[2px]
+            active:scale-[0.96] active:translate-y-0 active:shadow-[0_2px_8px_rgba(5,150,105,0.20)]
+            border border-white/20
+            disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-[0_4px_16px_rgba(5,150,105,0.30)] disabled:hover:translate-y-0"
           data-testid="nav-taxi"
         >
-          <Car className="w-4 h-4 shrink-0" />
+          <Car className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 drop-shadow-sm" />
           {taxiLabel}
         </button>
-        <Link href="/edit-profile">
-          <button className="w-full flex items-center justify-center gap-2 px-3 py-3.5 text-xs sm:text-sm font-medium hover:brightness-95 transition-colors text-white bg-red-700" data-testid="nav-edit-profile">
-            <PenLine className="w-4 h-4 shrink-0" />
+
+        <Link href="/edit-profile" className="block">
+          <button
+            className="group w-full flex flex-col items-center justify-center gap-1.5 px-2 py-4 rounded-2xl text-white font-semibold text-xs sm:text-[13px] leading-tight text-center transition-all duration-200 select-none
+              bg-gradient-to-br from-blue-500 to-indigo-700
+              shadow-[0_4px_16px_rgba(79,70,229,0.30)]
+              hover:shadow-[0_8px_24px_rgba(79,70,229,0.42)] hover:-translate-y-[2px]
+              active:scale-[0.96] active:translate-y-0 active:shadow-[0_2px_8px_rgba(79,70,229,0.20)]
+              border border-white/20"
+            data-testid="nav-edit-profile"
+          >
+            <PenLine className="w-5 h-5 transition-transform duration-200 group-hover:scale-110 drop-shadow-sm" />
             {tr.nav_edit_profile}
           </button>
         </Link>
@@ -1348,7 +1380,7 @@ export default function Home() {
 
             <Button
               type="submit"
-              className="w-full h-12 text-base font-semibold"
+              className="w-full h-13 text-base font-semibold rounded-2xl shadow-[0_4px_16px_rgba(var(--primary)/0.35)] hover:shadow-[0_8px_24px_rgba(var(--primary)/0.45)] hover:-translate-y-[1px] active:scale-[0.98] transition-all duration-200"
               disabled={!allConsents || createTenant.isPending}
               data-testid="button-submit"
             >
@@ -1449,8 +1481,8 @@ function FloatingPayButton() {
     <div className="fixed bottom-5 right-4 z-50 flex items-start gap-1">
       <button
         onClick={() => navigate("/pay")}
-        className="relative flex items-center justify-center px-4 py-3 rounded-xl font-bold text-yellow-300 text-sm leading-tight shadow-[0_4px_0_#7f0000,0_6px_12px_rgba(0,0,0,0.4)] active:shadow-[0_1px_0_#7f0000] active:translate-y-[3px] transition-all select-none"
-        style={{ background: "linear-gradient(180deg,#e00 0%,#b00 100%)", minWidth: 160 }}
+        className="relative flex items-center justify-center px-5 py-3.5 rounded-2xl font-bold text-yellow-200 text-sm leading-tight shadow-[0_5px_0_#7f0000,0_8px_20px_rgba(0,0,0,0.45)] active:shadow-[0_1px_0_#7f0000] active:translate-y-[4px] hover:brightness-110 transition-all duration-150 select-none border border-white/10"
+        style={{ background: "linear-gradient(160deg,#f00 0%,#c00 50%,#a00 100%)", minWidth: 160 }}
       >
         ผู้พักอาศัยเก่า<br />ชำระเงินค่าเช่าที่นี่
       </button>
