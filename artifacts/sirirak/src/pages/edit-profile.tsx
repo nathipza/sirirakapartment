@@ -43,6 +43,7 @@ const T = {
     placeholder_emg_relation: "เช่น บิดา, มารดา, พี่สาว",
     label_emg_phone: "เบอร์โทรศัพท์ผู้ติดต่อ",
     section_coresident: "ผู้อยู่ร่วมห้อง (ถ้ามี)",
+    co_resident_checkbox: "มีผู้อยู่ร่วมห้อง",
     label_co_first: "ชื่อ",
     label_co_last: "นามสกุล",
     section_payment: "ยอดชำระเงิน",
@@ -91,6 +92,7 @@ const T = {
     placeholder_emg_relation: "e.g. Father, Mother, Sibling",
     label_emg_phone: "Contact Phone",
     section_coresident: "Co-resident (if any)",
+    co_resident_checkbox: "Has a co-resident",
     label_co_first: "First Name",
     label_co_last: "Last Name",
     section_payment: "Payment Amounts",
@@ -229,13 +231,14 @@ export default function EditProfilePage() {
   const [tenant, setTenant] = useState<TenantSelf | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [hasCoResident, setHasCoResident] = useState(false);
 
   useEffect(() => {
     const token = sessionStorage.getItem(TOKEN_KEY);
     if (!token) return;
     setAuthState("loading");
     apiGetSelf(token)
-      .then((t) => { setTenant(t); setForm(tenantToForm(t)); setAuthState("editing"); })
+      .then((t) => { setTenant(t); setForm(tenantToForm(t)); setHasCoResident(!!(t.coResidentFirstName || t.coResidentLastName)); setAuthState("editing"); })
       .catch(() => { sessionStorage.removeItem(TOKEN_KEY); setAuthState("login"); });
   }, []);
 
@@ -250,7 +253,7 @@ export default function EditProfilePage() {
       const token = await apiSelfAuth(loginName.trim(), loginLast4.trim());
       sessionStorage.setItem(TOKEN_KEY, token);
       const t = await apiGetSelf(token);
-      setTenant(t); setForm(tenantToForm(t)); setAuthState("editing");
+      setTenant(t); setForm(tenantToForm(t)); setHasCoResident(!!(t.coResidentFirstName || t.coResidentLastName)); setAuthState("editing");
     } catch (err) {
       setLoginError(err instanceof Error ? err.message : tr.err_generic);
       setAuthState("login");
@@ -409,10 +412,27 @@ export default function EditProfilePage() {
             {/* Co-resident */}
             <section className="space-y-4">
               <h2 className="text-base font-semibold border-b pb-2">{tr.section_coresident}</h2>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2"><Label htmlFor="coFirst">{tr.label_co_first}</Label><Input id="coFirst" value={form.coResidentFirstName} onChange={(e) => setField("coResidentFirstName", e.target.value)} /></div>
-                <div className="space-y-2"><Label htmlFor="coLast">{tr.label_co_last}</Label><Input id="coLast" value={form.coResidentLastName} onChange={(e) => setField("coResidentLastName", e.target.value)} /></div>
-              </div>
+              <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={hasCoResident}
+                  onChange={(e) => {
+                    setHasCoResident(e.target.checked);
+                    if (!e.target.checked) {
+                      setField("coResidentFirstName", "");
+                      setField("coResidentLastName", "");
+                    }
+                  }}
+                  className="w-4 h-4 accent-primary"
+                />
+                <span className="text-sm font-medium">{tr.co_resident_checkbox}</span>
+              </label>
+              {hasCoResident && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2"><Label htmlFor="coFirst">{tr.label_co_first}</Label><Input id="coFirst" value={form.coResidentFirstName} onChange={(e) => setField("coResidentFirstName", e.target.value)} autoComplete="new-password" /></div>
+                  <div className="space-y-2"><Label htmlFor="coLast">{tr.label_co_last}</Label><Input id="coLast" value={form.coResidentLastName} onChange={(e) => setField("coResidentLastName", e.target.value)} autoComplete="new-password" /></div>
+                </div>
+              )}
             </section>
 
             {/* Payment */}
