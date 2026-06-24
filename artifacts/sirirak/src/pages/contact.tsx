@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowLeft, Phone, Mail, User } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLang } from "@/contexts/LanguageContext";
+import { LangToggle } from "@/components/lang-toggle";
 
 const T = {
   th: {
@@ -31,7 +32,7 @@ export default function Contact() {
   const { data: settings, isLoading } = useGetSettings({
     query: { queryKey: getGetSettingsQueryKey() },
   });
-  const { lang, toggleLang } = useLang();
+  const { lang } = useLang();
   const tr = T[lang];
 
   const phones = (settings?.contactPhones ?? "")
@@ -60,12 +61,7 @@ export default function Contact() {
           </Link>
         </div>
         <div className="absolute top-3 right-3">
-          <button
-            onClick={toggleLang}
-            className="px-3 py-1.5 rounded-md text-xs font-semibold bg-white/80 hover:bg-white text-slate-700 shadow transition-colors backdrop-blur-sm"
-          >
-            {tr.lang_switch}
-          </button>
+          <LangToggle />
         </div>
         <div className="absolute bottom-0 left-0 right-0 bg-primary/90 text-primary-foreground py-2 px-4">
           <p className="text-sm font-semibold">{tr.header_title}</p>

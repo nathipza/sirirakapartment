@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLang } from "@/contexts/LanguageContext";
+import { LangToggle } from "@/components/lang-toggle";
 
 // ── Translations ──────────────────────────────────────────────────────────────
 const T = {
@@ -86,7 +87,7 @@ function RoomStatusBadge({ status, tr }: {
 /* ── Building list page ── */
 function BuildingsPage() {
   const { data: buildings, isLoading } = useListBuildings();
-  const { lang, toggleLang } = useLang();
+  const { lang } = useLang();
   const tr = T[lang];
 
   return (
@@ -109,12 +110,7 @@ function BuildingsPage() {
           </Link>
         </div>
         <div className="absolute top-3 right-3">
-          <button
-            onClick={toggleLang}
-            className="px-3 py-1.5 rounded-md text-xs font-semibold bg-white/80 hover:bg-white text-slate-700 shadow transition-colors backdrop-blur-sm"
-          >
-            {tr.lang_switch}
-          </button>
+          <LangToggle />
         </div>
         <div className="absolute bottom-0 left-0 right-0 bg-primary/90 text-primary-foreground py-2 px-4">
           <p className="text-sm font-semibold">{tr.header_title}</p>
@@ -178,7 +174,7 @@ function RoomListPage({ buildingName }: { buildingName: string }) {
     building?.id ?? 0,
     { query: { queryKey: getListBuildingRoomsQueryKey(building?.id ?? 0), enabled: !!building } }
   );
-  const { lang, toggleLang } = useLang();
+  const { lang } = useLang();
   const tr = T[lang];
 
   return (
@@ -196,12 +192,7 @@ function RoomListPage({ buildingName }: { buildingName: string }) {
               <p className="text-xs text-primary-foreground/70">{tr.room_list}</p>
             </div>
           </div>
-          <button
-            onClick={toggleLang}
-            className="px-3 py-1.5 rounded-md text-xs font-semibold bg-white/20 hover:bg-white/30 text-white transition-colors"
-          >
-            {tr.lang_switch}
-          </button>
+          <LangToggle variant="dark" />
         </div>
       </header>
 
@@ -265,7 +256,7 @@ function RoomDetailPage({ roomCode }: { roomCode: string }) {
   const [activeImg, setActiveImg] = useState(0);
   const { data: room, isLoading } = useGetRoom(roomCode);
   const { data: settings } = useGetSettings({ query: { queryKey: getGetSettingsQueryKey() } });
-  const { lang, toggleLang } = useLang();
+  const { lang } = useLang();
   const tr = T[lang];
 
   const phones = (settings?.contactPhones ?? "")
@@ -290,12 +281,7 @@ function RoomDetailPage({ roomCode }: { roomCode: string }) {
               <p className="text-xs text-primary-foreground/70">{tr.room_detail}</p>
             </div>
           </div>
-          <button
-            onClick={toggleLang}
-            className="px-3 py-1.5 rounded-md text-xs font-semibold bg-white/20 hover:bg-white/30 text-white transition-colors"
-          >
-            {tr.lang_switch}
-          </button>
+          <LangToggle variant="dark" />
         </div>
       </header>
 

@@ -32,6 +32,7 @@ import { Label } from "@/components/ui/label";
 import { CheckCircle2, Settings, BedDouble, Phone, Car, PenLine } from "lucide-react";
 import { Link } from "wouter";
 import { useLang } from "@/contexts/LanguageContext";
+import { LangToggle } from "@/components/lang-toggle";
 
 // ── Translations ──────────────────────────────────────────────────────────────
 const T = {
@@ -382,7 +383,7 @@ export default function Home() {
   const [qrOpen, setQrOpen] = useState<"A" | "B" | null>(null);
   const queryClient = useQueryClient();
   const createTenant = useCreateTenant();
-  const { lang, toggleLang } = useLang();
+  const { lang } = useLang();
   const tr = T[lang];
 
   const { data: siteSettings } = useGetSettings({
@@ -535,13 +536,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-black/10" />
         {/* Language toggle - top left */}
         <div className="absolute top-3 left-3">
-          <button
-            onClick={toggleLang}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold bg-white/80 hover:bg-white text-slate-700 shadow transition-colors backdrop-blur-sm"
-            data-testid="button-lang-toggle"
-          >
-            {tr.lang_switch}
-          </button>
+          <LangToggle />
         </div>
         {/* Admin link - top right */}
         <div className="absolute top-3 right-3">
