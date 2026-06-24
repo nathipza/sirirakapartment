@@ -1595,6 +1595,8 @@ components:
           type: ["string", "null"]
         isManager:
           type: boolean
+        loginPassword:
+          type: ["string", "null"]
         createdAt:
           type: string
 
@@ -1646,6 +1648,8 @@ components:
           type: ["string", "null"]
         isManager:
           type: boolean
+        loginPassword:
+          type: ["string", "null"]
 
     SiteSettings:
       type: object

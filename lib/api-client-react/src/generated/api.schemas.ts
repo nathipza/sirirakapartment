@@ -447,6 +447,8 @@ export interface Employee {
   /** @nullable */
   trueMoneyNumber?: string | null;
   isManager: boolean;
+  /** @nullable */
+  loginPassword?: string | null;
   createdAt: string;
 }
 
@@ -488,6 +490,8 @@ export interface EmployeeInput {
   /** @nullable */
   trueMoneyNumber?: string | null;
   isManager: boolean;
+  /** @nullable */
+  loginPassword?: string | null;
 }
 
 export interface SiteSettings {

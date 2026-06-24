@@ -45,5 +45,7 @@ export interface Employee {
   /** @nullable */
   trueMoneyNumber?: string | null;
   isManager: boolean;
+  /** @nullable */
+  loginPassword?: string | null;
   createdAt: string;
 }

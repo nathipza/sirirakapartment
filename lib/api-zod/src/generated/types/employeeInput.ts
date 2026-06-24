@@ -44,4 +44,6 @@ export interface EmployeeInput {
   /** @nullable */
   trueMoneyNumber?: string | null;
   isManager: boolean;
+  /** @nullable */
+  loginPassword?: string | null;
 }

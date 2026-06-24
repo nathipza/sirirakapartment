@@ -57,6 +57,7 @@ employeesRouter.post("/admin/employees", async (req, res): Promise<void> => {
       bankAccount: d.bankAccount ?? null,
       trueMoneyNumber: d.trueMoneyNumber ?? null,
       isManager: d.isManager ?? false,
+      loginPassword: d.loginPassword ?? null,
     }).returning();
     if (!employee) { res.status(500).json({ error: "Failed to create employee" }); return; }
     if (employee.email) {
@@ -128,6 +129,7 @@ employeesRouter.put("/admin/employees/:id", async (req, res): Promise<void> => {
       bankAccount: d.bankAccount ?? null,
       trueMoneyNumber: d.trueMoneyNumber ?? null,
       isManager: d.isManager ?? false,
+      loginPassword: d.loginPassword ?? null,
     }).where(eq(employeesTable.id, idParsed.data.id)).returning();
     if (!employee) { res.status(404).json({ error: "Not found" }); return; }
     res.json(fmt(employee));

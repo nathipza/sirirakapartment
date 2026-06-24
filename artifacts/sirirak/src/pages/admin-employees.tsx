@@ -44,6 +44,7 @@ type Employee = {
   bankAccount?: string | null;
   trueMoneyNumber?: string | null;
   isManager: boolean;
+  loginPassword?: string | null;
   createdAt: string;
 };
 
@@ -69,6 +70,7 @@ type FormData = {
   bankName: string;
   bankAccount: string;
   trueMoneyNumber: string;
+  loginPassword: string;
 };
 
 const emptyForm: FormData = {
@@ -93,6 +95,7 @@ const emptyForm: FormData = {
   bankName: "",
   bankAccount: "",
   trueMoneyNumber: "",
+  loginPassword: "",
 };
 
 function toForm(e: Employee): FormData {
@@ -118,6 +121,7 @@ function toForm(e: Employee): FormData {
     bankName: e.bankName ?? "",
     bankAccount: e.bankAccount ?? "",
     trueMoneyNumber: e.trueMoneyNumber ?? "",
+    loginPassword: e.loginPassword ?? "",
   };
 }
 
@@ -215,6 +219,7 @@ function EmployeeFormDialog({
       bankName: form.paymentChannel === "bank" ? (form.bankName || null) : null,
       bankAccount: form.paymentChannel === "bank" ? (form.bankAccount || null) : null,
       trueMoneyNumber: form.paymentChannel === "truemoney" ? (form.trueMoneyNumber || null) : null,
+      loginPassword: isManager ? (form.loginPassword || null) : null,
     };
     try {
       if (editId != null) {
@@ -375,6 +380,19 @@ function EmployeeFormDialog({
               </div>
             )}
           </div>
+
+          {/* รหัสเข้าระบบ (เฉพาะผู้บริหาร) */}
+          {isManager && (
+            <div className="space-y-3 p-3 rounded-lg bg-yellow-50 border border-yellow-200">
+              <p className="text-sm font-semibold text-yellow-800">ข้อมูลการเข้าระบบ</p>
+              <FieldInput
+                label="รหัสเพื่อเข้าระบบหลังบ้าน"
+                value={form.loginPassword}
+                onChange={(e) => set("loginPassword", e.target.value)}
+                placeholder="ตั้งรหัสผ่านสำหรับผู้บริหาร"
+              />
+            </div>
+          )}
 
           {/* เอกสาร */}
           <div className="space-y-3">
