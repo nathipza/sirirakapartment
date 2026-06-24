@@ -602,7 +602,7 @@ export function AdminEmployeesSection() {
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="text-base font-semibold">จัดการพนักงาน</h2>
-          <Button onClick={() => setShowForm(true)}>
+          <Button onClick={() => setShowForm(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
             <Plus className="w-4 h-4 mr-1" />
             เพิ่มพนักงาน
           </Button>
