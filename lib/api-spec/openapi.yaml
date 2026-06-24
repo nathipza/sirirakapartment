@@ -1642,6 +1642,8 @@ components:
           type: ["string", "null"]
         trueMoneyNumber:
           type: ["string", "null"]
+        isManager:
+          type: boolean
 
     SiteSettings:
       type: object

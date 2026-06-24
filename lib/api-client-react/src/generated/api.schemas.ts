@@ -486,6 +486,7 @@ export interface EmployeeInput {
   bankAccount?: string | null;
   /** @nullable */
   trueMoneyNumber?: string | null;
+  isManager?: boolean;
 }
 
 export interface SiteSettings {

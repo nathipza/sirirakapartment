@@ -926,7 +926,8 @@ export const CreateEmployeeBody = zod.object({
   "paymentChannel": zod.string().nullish(),
   "bankName": zod.string().nullish(),
   "bankAccount": zod.string().nullish(),
-  "trueMoneyNumber": zod.string().nullish()
+  "trueMoneyNumber": zod.string().nullish(),
+  "isManager": zod.boolean().optional()
 })
 
 
@@ -992,7 +993,8 @@ export const UpdateEmployeeBody = zod.object({
   "paymentChannel": zod.string().nullish(),
   "bankName": zod.string().nullish(),
   "bankAccount": zod.string().nullish(),
-  "trueMoneyNumber": zod.string().nullish()
+  "trueMoneyNumber": zod.string().nullish(),
+  "isManager": zod.boolean().optional()
 })
 
 export const UpdateEmployeeResponse = zod.object({

@@ -351,6 +351,74 @@ export async function sendTenantRejectionEmail(tenant: {
   }
 }
 
+export async function sendManagerWelcomeEmail(manager: {
+  fullName: string;
+  nickname: string;
+  position: string;
+  email: string;
+  buildingA: boolean;
+  buildingB: boolean;
+}): Promise<void> {
+  const transporter = createTransporter();
+  if (!transporter) {
+    logger.warn("SMTP not configured — skipping manager welcome email");
+    return;
+  }
+
+  const baseUrl = getBaseUrl();
+  const buildings = [manager.buildingA && "ตึก A", manager.buildingB && "ตึก B"].filter(Boolean).join(" และ ");
+
+  const html = `
+    <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
+      ${coverImageHtml(baseUrl)}
+      <h2 style="color:#1d4ed8;margin-top:8px;">${BRAND}</h2>
+      <p style="color:#555;margin-top:0;">${TAGLINE}</p>
+
+      <div style="background:#fefce8;border-left:4px solid #ca8a04;padding:20px;margin:20px 0;border-radius:6px;">
+        <h3 style="margin:0 0 8px 0;color:#854d0e;font-size:18px;">🏆 ยินดีต้อนรับผู้บริหารสู่ Sirirak!</h3>
+        <p style="margin:0;font-size:16px;color:#713f12;">
+          เรียน คุณ<strong>${manager.fullName}</strong> (${manager.nickname})
+        </p>
+      </div>
+
+      <p style="font-size:15px;line-height:1.8;color:#333;">
+        ทางทีมงาน <strong>${BRAND}</strong> มีความยินดีและเป็นเกียรติอย่างยิ่งที่ได้ต้อนรับคุณเข้าสู่ทีมผู้บริหารในตำแหน่ง
+        <strong style="color:#1d4ed8;">${manager.position}</strong>
+        ${buildings ? `สำหรับ <strong>${buildings}</strong>` : ""}
+      </p>
+
+      <p style="font-size:15px;line-height:1.8;color:#333;">
+        ทางหอพักมั่นใจว่าความสามารถและประสบการณ์ของคุณจะเป็นประโยชน์อย่างยิ่งต่อการพัฒนาและบริหารงานของเราให้ก้าวหน้าต่อไป
+        ขอให้คุณมีความสุขและประสบความสำเร็จในหน้าที่ใหม่นี้ 🙏
+      </p>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:20px 0;">
+        <p style="margin:0 0 8px 0;font-weight:bold;color:#334155;">ติดต่อสำนักงาน</p>
+        <p style="margin:4px 0;color:#555;">📞 093-7363396 (คุณเบส)</p>
+        <p style="margin:4px 0;color:#555;">📞 082-8253916 (คุณนพ)</p>
+        <p style="margin:4px 0;color:#555;">✉️ <a href="mailto:${ADMIN_EMAIL}" style="color:#1d4ed8;">${ADMIN_EMAIL}</a></p>
+      </div>
+
+      <p style="font-size:15px;color:#333;">ขอบคุณและยินดีต้อนรับสู่ครอบครัว Sirirak อีกครั้งครับ/ค่ะ 🎉</p>
+      <p style="color:#888;font-size:13px;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:16px;">
+        อีเมลนี้ส่งโดยอัตโนมัติจากระบบ ${BRAND} — กรุณาอย่าตอบกลับอีเมลฉบับนี้โดยตรง
+      </p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"${BRAND}" <${process.env["SMTP_USER"]}>`,
+      to: manager.email,
+      subject: `ยินดีต้อนรับผู้บริหาร ${BRAND} 🏆`,
+      html,
+    });
+    logger.info({ to: manager.email }, "Manager welcome email sent");
+  } catch (err) {
+    logger.error({ err }, "Failed to send manager welcome email");
+  }
+}
+
 export async function sendEmployeeWelcomeEmail(employee: {
   fullName: string;
   nickname: string;

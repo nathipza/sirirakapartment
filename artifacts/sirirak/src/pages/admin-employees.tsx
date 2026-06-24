@@ -163,11 +163,13 @@ function EmployeeFormDialog({
   onClose,
   initial,
   editId,
+  isManager = false,
 }: {
   open: boolean;
   onClose: () => void;
   initial?: FormData;
   editId?: number;
+  isManager?: boolean;
 }) {
   const qc = useQueryClient();
   const [form, setForm] = useState<FormData>(initial ?? emptyForm);
@@ -186,6 +188,9 @@ function EmployeeFormDialog({
     if (!form.nickname.trim()) { setError("กรุณากรอกชื่อเล่น"); return; }
     if (!form.position.trim()) { setError("กรุณากรอกตำแหน่ง"); return; }
     if (!form.phone.trim()) { setError("กรุณากรอกเบอร์โทรศัพท์"); return; }
+    if (isManager && !form.paymentChannel) { setError("กรุณาระบุช่องทางการโอนเงิน"); return; }
+    if (isManager && form.paymentChannel === "bank" && !form.bankName.trim()) { setError("กรุณาระบุชื่อธนาคาร"); return; }
+    if (isManager && form.paymentChannel === "bank" && !form.bankAccount.trim()) { setError("กรุณาระบุเลขบัญชีธนาคาร"); return; }
     setError("");
     const body = {
       fullName: form.fullName,
@@ -214,7 +219,7 @@ function EmployeeFormDialog({
       if (editId != null) {
         await update.mutateAsync({ id: editId, data: body });
       } else {
-        await create.mutateAsync({ data: body });
+        await create.mutateAsync({ data: { ...body, isManager } });
       }
       qc.invalidateQueries({ queryKey: getListEmployeesQueryKey() });
       onClose();
@@ -229,7 +234,11 @@ function EmployeeFormDialog({
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{editId != null ? "แก้ไขข้อมูลพนักงาน" : "เพิ่มพนักงานใหม่"}</DialogTitle>
+          <DialogTitle>
+            {isManager
+              ? (editId != null ? "แก้ไขข้อมูลผู้บริหาร" : "เพิ่มผู้บริหารใหม่")
+              : (editId != null ? "แก้ไขข้อมูลพนักงาน" : "เพิ่มพนักงานใหม่")}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
@@ -248,9 +257,9 @@ function EmployeeFormDialog({
             </div>
           </div>
 
-          {/* ทำงานในตึก */}
+          {/* ทำงานในตึก / ผู้บริหารตึก */}
           <div className="space-y-2 rounded-lg border border-border p-3">
-            <p className="text-sm font-semibold">ทำงานในตึก</p>
+            <p className="text-sm font-semibold">{isManager ? "ผู้บริหารตึกใด" : "ทำงานในตึก"}</p>
             <div className="flex flex-wrap gap-4">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
@@ -508,18 +517,25 @@ export function AdminEmployeesSection() {
   const employees: Employee[] = (data?.employees ?? []) as Employee[];
 
   const [showForm, setShowForm] = useState(false);
-  const [editEmployee, setEditEmployee] = useState<Employee | null>(null);
+  const [showManagerForm, setShowManagerForm] = useState(false);
+  const [editEmployee, setEditEmployee] = useState<{ emp: Employee; isManager: boolean } | null>(null);
   const [viewEmployee, setViewEmployee] = useState<Employee | null>(null);
   const [deleteEmployee, setDeleteEmployee] = useState<Employee | null>(null);
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <h2 className="text-base font-semibold">จัดการพนักงาน</h2>
-        <Button onClick={() => setShowForm(true)}>
-          <Plus className="w-4 h-4 mr-1" />
-          เพิ่มพนักงาน
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setShowManagerForm(true)}>
+            <Plus className="w-4 h-4 mr-1" />
+            เพิ่มผู้บริหาร
+          </Button>
+          <Button onClick={() => setShowForm(true)}>
+            <Plus className="w-4 h-4 mr-1" />
+            เพิ่มพนักงาน
+          </Button>
+        </div>
       </div>
 
       {/* Table */}
@@ -569,7 +585,7 @@ export function AdminEmployeesSection() {
                           <Button size="icon" variant="outline" className="h-8 w-8" title="ดูข้อมูล" onClick={() => setViewEmployee(emp)}>
                             <Eye className="w-4 h-4" />
                           </Button>
-                          <Button size="icon" variant="outline" className="h-8 w-8" title="แก้ไข" onClick={() => setEditEmployee(emp)}>
+                          <Button size="icon" variant="outline" className="h-8 w-8" title="แก้ไข" onClick={() => setEditEmployee({ emp, isManager: false })}>
                             <Pencil className="w-4 h-4" />
                           </Button>
                           <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10" title="ลบ" onClick={() => setDeleteEmployee(emp)}>
@@ -592,12 +608,20 @@ export function AdminEmployeesSection() {
           onClose={() => setShowForm(false)}
         />
       )}
+      {showManagerForm && (
+        <EmployeeFormDialog
+          open
+          isManager
+          onClose={() => setShowManagerForm(false)}
+        />
+      )}
       {editEmployee && (
         <EmployeeFormDialog
           open
+          isManager={editEmployee.isManager}
           onClose={() => setEditEmployee(null)}
-          initial={toForm(editEmployee)}
-          editId={editEmployee.id}
+          initial={toForm(editEmployee.emp)}
+          editId={editEmployee.emp.id}
         />
       )}
       {viewEmployee && (

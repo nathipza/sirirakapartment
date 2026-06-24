@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, employeesTable } from "@workspace/db";
 import { CreateEmployeeBody, UpdateEmployeeBody, GetEmployeeParams, DeleteEmployeeParams } from "@workspace/api-zod";
-import { sendEmployeeWelcomeEmail } from "../lib/email";
+import { sendEmployeeWelcomeEmail, sendManagerWelcomeEmail } from "../lib/email";
 import { logger } from "../lib/logger";
 
 export const employeesRouter: IRouter = Router();
@@ -59,12 +59,23 @@ employeesRouter.post("/admin/employees", async (req, res): Promise<void> => {
     }).returning();
     if (!employee) { res.status(500).json({ error: "Failed to create employee" }); return; }
     if (employee.email) {
-      sendEmployeeWelcomeEmail({
-        fullName: employee.fullName,
-        nickname: employee.nickname,
-        position: employee.position,
-        email: employee.email,
-      }).catch((err) => logger.error({ err }, "Employee welcome email failed"));
+      if (d.isManager) {
+        sendManagerWelcomeEmail({
+          fullName: employee.fullName,
+          nickname: employee.nickname,
+          position: employee.position,
+          email: employee.email,
+          buildingA: employee.buildingA,
+          buildingB: employee.buildingB,
+        }).catch((err) => logger.error({ err }, "Manager welcome email failed"));
+      } else {
+        sendEmployeeWelcomeEmail({
+          fullName: employee.fullName,
+          nickname: employee.nickname,
+          position: employee.position,
+          email: employee.email,
+        }).catch((err) => logger.error({ err }, "Employee welcome email failed"));
+      }
     }
     res.status(201).json(fmt(employee));
   } catch (err) {
