@@ -25,10 +25,6 @@ employeesRouter.get("/admin/employees", requireAdmin, async (req, res): Promise<
     const manager = req.manager!;
     let employees = await db.select().from(employeesTable).orderBy(employeesTable.createdAt);
 
-    if (!manager.isSuperAdmin) {
-      employees = employees.filter((e) => !e.isManager || e.id === manager.id);
-    }
-
     res.json({ employees: employees.map(fmt) });
   } catch (err) {
     req.log.error({ err }, "Error listing employees");
