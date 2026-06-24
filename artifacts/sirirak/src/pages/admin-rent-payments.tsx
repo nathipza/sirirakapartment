@@ -54,7 +54,7 @@ function slipPaths(raw: string): string[] {
 
 function SlipLink({ path, index }: { path: string; index: number }) {
   return (
-    <a href={`/api/storage/objects${path}`} target="_blank" rel="noopener noreferrer"
+    <a href={`/api/storage${path}`} target="_blank" rel="noopener noreferrer"
       className="inline-flex items-center gap-1 text-primary hover:underline text-sm">
       <ExternalLink className="w-3 h-3" />สลิปที่ {index + 1}
     </a>
@@ -275,8 +275,8 @@ function DetailModal({ payment, onClose }: { payment: RentPayment; onClose: () =
               </div>
               <div className="flex flex-wrap gap-2 mt-2">
                 {paths.map((p, i) => (
-                  <a key={i} href={`/api/storage/objects${p}`} target="_blank" rel="noopener noreferrer">
-                    <img src={`/api/storage/objects${p}`} alt={`สลิปที่ ${i + 1}`}
+                  <a key={i} href={`/api/storage${p}`} target="_blank" rel="noopener noreferrer">
+                    <img src={`/api/storage${p}`} alt={`สลิปที่ ${i + 1}`}
                       className="w-24 h-24 object-cover rounded-lg border hover:opacity-80 transition-opacity"
                       onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
                   </a>

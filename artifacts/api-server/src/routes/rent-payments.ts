@@ -53,7 +53,7 @@ async function sendRentPaymentEmail(payment: {
   try {
     const paths: string[] = JSON.parse(payment.slipPaths);
     slipLinksHtml = paths
-      .map((p, i) => `<a href="${baseUrl}/api/storage/objects${p}" style="color:#1d4ed8;">สลิปที่ ${i + 1}</a>`)
+      .map((p, i) => `<a href="${baseUrl}/api/storage${p}" style="color:#1d4ed8;">สลิปที่ ${i + 1}</a>`)
       .join(" | ");
   } catch { /* ignore */ }
 
