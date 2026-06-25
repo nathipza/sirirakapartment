@@ -27,7 +27,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Search, ArrowLeft, LogOut, Eye, CheckCircle, XCircle, BedDouble, Users, UserCog, Settings, Trash2, Loader2, Briefcase, Pencil } from "lucide-react";
-import { DocLink } from "@/components/doc-viewer";
+import { DocThumbnail } from "@/components/doc-thumbnail";
 import { Label } from "@/components/ui/label";
 
 type Tenant = {
@@ -210,16 +210,16 @@ function TenantDetailModal({ tenant, onClose }: { tenant: Tenant | null; onClose
               {tenant.depositSlipPaths && (() => {
                 try {
                   const paths: string[] = JSON.parse(tenant.depositSlipPaths);
-                  return paths.map((p, i) => <DocLink key={i} label={`สลิปที่ ${i + 1}`} path={p} />);
+                  return paths.map((p, i) => <DocThumbnail key={i} label={`สลิปที่ ${i + 1}`} path={p} />);
                 } catch { return null; }
               })()}
-              <DocLink label="สลิปการโอนเงิน" path={tenant.depositSlipPath} />
-              <DocLink label="สลิปค่าเช่า" path={tenant.rentSlipPath} />
-              <DocLink label="บัตรประชาชน" path={tenant.idCardImagePath} />
-              <DocLink label="ทะเบียนบ้าน" path={tenant.houseRegistrationImagePath} />
-              <DocLink label="หนังสือเดินทาง" path={tenant.passportImagePath} />
-              <DocLink label="ทะเบียนรถยนต์" path={tenant.carRegistrationImagePath} />
-              <DocLink label="ทะเบียนรถจักรยานยนต์" path={tenant.motorcycleRegistrationImagePath} />
+              <DocThumbnail label="สลิปการโอนเงิน" path={tenant.depositSlipPath} />
+              <DocThumbnail label="สลิปค่าเช่า" path={tenant.rentSlipPath} />
+              <DocThumbnail label="บัตรประชาชน" path={tenant.idCardImagePath} />
+              <DocThumbnail label="ทะเบียนบ้าน" path={tenant.houseRegistrationImagePath} />
+              <DocThumbnail label="หนังสือเดินทาง" path={tenant.passportImagePath} />
+              <DocThumbnail label="ทะเบียนรถยนต์" path={tenant.carRegistrationImagePath} />
+              <DocThumbnail label="ทะเบียนรถจักรยานยนต์" path={tenant.motorcycleRegistrationImagePath} />
               {!tenant.depositSlipPaths && !tenant.depositSlipPath && !tenant.rentSlipPath &&
                !tenant.idCardImagePath && !tenant.houseRegistrationImagePath && !tenant.passportImagePath &&
                !tenant.carRegistrationImagePath && !tenant.motorcycleRegistrationImagePath && (

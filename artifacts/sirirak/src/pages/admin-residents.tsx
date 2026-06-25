@@ -15,7 +15,7 @@ import {
   type Roommate,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { DocLinkBlock } from "@/components/doc-viewer";
+import { DocThumbnail } from "@/components/doc-thumbnail";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -588,11 +588,11 @@ function ResidentDetailModal({ resident, onClose }: { resident: Resident | null;
           {(resident.idCardImagePath || resident.houseRegistrationImagePath || (resident.documentPaths ?? []).length > 0) && (
             <div>
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5"><FileText className="w-3.5 h-3.5" />เอกสารแนบ</p>
-              <div className="space-y-2">
-                <DocLinkBlock label="สำเนาบัตรประชาชน" path={resident.idCardImagePath} />
-                <DocLinkBlock label="สำเนาทะเบียนบ้าน" path={resident.houseRegistrationImagePath} />
+              <div className="flex flex-wrap gap-3">
+                <DocThumbnail label="สำเนาบัตรประชาชน" path={resident.idCardImagePath} />
+                <DocThumbnail label="สำเนาทะเบียนบ้าน" path={resident.houseRegistrationImagePath} />
                 {(resident.documentPaths ?? []).map((path: string, i: number) => (
-                  <DocLinkBlock key={i} label={`เอกสาร ${i + 1}`} path={path} />
+                  <DocThumbnail key={i} label={`เอกสาร ${i + 1}`} path={path} />
                 ))}
               </div>
             </div>

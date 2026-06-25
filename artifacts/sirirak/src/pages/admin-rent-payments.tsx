@@ -5,7 +5,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ExternalLink, ChevronDown, ChevronUp, Pencil, Trash2, History, ArrowLeft } from "lucide-react";
+import { ChevronDown, ChevronUp, Pencil, Trash2, History, ArrowLeft } from "lucide-react";
+import { DocThumbnail } from "@/components/doc-thumbnail";
 
 const THAI_MONTHS: Record<string, string> = {
   "01": "มกราคม", "02": "กุมภาพันธ์", "03": "มีนาคม",
@@ -50,15 +51,6 @@ function formatMonths(months: string): string {
 
 function slipPaths(raw: string): string[] {
   try { return JSON.parse(raw) as string[]; } catch { return []; }
-}
-
-function SlipLink({ path, index }: { path: string; index: number }) {
-  return (
-    <a href={`/api/storage${path}`} target="_blank" rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 text-primary hover:underline text-sm">
-      <ExternalLink className="w-3 h-3" />สลิปที่ {index + 1}
-    </a>
-  );
 }
 
 /* ─── Edit Modal ──────────────────────────────────────────────── */
@@ -270,16 +262,9 @@ function DetailModal({ payment, onClose }: { payment: RentPayment; onClose: () =
           {paths.length > 0 && (
             <div className="space-y-2">
               <p className="text-muted-foreground text-xs font-medium">สลิปการโอนเงิน</p>
-              <div className="flex flex-wrap gap-2">
-                {paths.map((p, i) => <SlipLink key={i} path={p} index={i} />)}
-              </div>
-              <div className="flex flex-wrap gap-2 mt-2">
+              <div className="flex flex-wrap gap-3">
                 {paths.map((p, i) => (
-                  <a key={i} href={`/api/storage${p}`} target="_blank" rel="noopener noreferrer">
-                    <img src={`/api/storage${p}`} alt={`สลิปที่ ${i + 1}`}
-                      className="w-24 h-24 object-cover rounded-lg border hover:opacity-80 transition-opacity"
-                      onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }} />
-                  </a>
+                  <DocThumbnail key={i} label={`สลิปที่ ${i + 1}`} path={p} />
                 ))}
               </div>
             </div>
