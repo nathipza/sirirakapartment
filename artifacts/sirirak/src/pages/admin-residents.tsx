@@ -15,6 +15,7 @@ import {
   type Roommate,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
+import { DocLinkBlock } from "@/components/doc-viewer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -588,23 +589,10 @@ function ResidentDetailModal({ resident, onClose }: { resident: Resident | null;
             <div>
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5"><FileText className="w-3.5 h-3.5" />เอกสารแนบ</p>
               <div className="space-y-2">
-                {resident.idCardImagePath && (
-                  <a href={`/api/storage${resident.idCardImagePath}`} target="_blank" rel="noreferrer"
-                     className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 hover:bg-muted/50 transition-colors text-sm text-primary">
-                    <File className="w-4 h-4 shrink-0" />สำเนาบัตรประชาชน<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
-                  </a>
-                )}
-                {resident.houseRegistrationImagePath && (
-                  <a href={`/api/storage${resident.houseRegistrationImagePath}`} target="_blank" rel="noreferrer"
-                     className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 hover:bg-muted/50 transition-colors text-sm text-primary">
-                    <File className="w-4 h-4 shrink-0" />สำเนาทะเบียนบ้าน<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
-                  </a>
-                )}
+                <DocLinkBlock label="สำเนาบัตรประชาชน" path={resident.idCardImagePath} />
+                <DocLinkBlock label="สำเนาทะเบียนบ้าน" path={resident.houseRegistrationImagePath} />
                 {(resident.documentPaths ?? []).map((path: string, i: number) => (
-                  <a key={i} href={`/api/storage${path}`} target="_blank" rel="noreferrer"
-                     className="flex items-center gap-2 rounded-lg border border-border px-3 py-2.5 hover:bg-muted/50 transition-colors text-sm text-primary">
-                    <File className="w-4 h-4 shrink-0" />เอกสาร {i + 1}<ExternalLink className="w-3.5 h-3.5 ml-auto shrink-0" />
-                  </a>
+                  <DocLinkBlock key={i} label={`เอกสาร ${i + 1}`} path={path} />
                 ))}
               </div>
             </div>

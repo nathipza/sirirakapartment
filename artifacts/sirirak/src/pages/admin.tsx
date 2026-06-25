@@ -26,7 +26,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Search, ArrowLeft, ExternalLink, LogOut, Eye, CheckCircle, XCircle, BedDouble, Users, UserCog, Settings, Trash2, Loader2, Briefcase, Pencil } from "lucide-react";
+import { Search, ArrowLeft, LogOut, Eye, CheckCircle, XCircle, BedDouble, Users, UserCog, Settings, Trash2, Loader2, Briefcase, Pencil } from "lucide-react";
+import { DocLink } from "@/components/doc-viewer";
 import { Label } from "@/components/ui/label";
 
 type Tenant = {
@@ -106,21 +107,6 @@ function StatusBadge({ status }: { status: string }) {
   return <Badge className="bg-yellow-100 text-yellow-800 border border-yellow-200 hover:bg-yellow-100" data-testid={`status-${status}`}>{statusLabel(status)}</Badge>;
 }
 
-function DocLink({ label, path }: { label: string; path?: string | null }) {
-  if (!path) return null;
-  return (
-    <a
-      href={`/api/storage${path}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 text-primary hover:underline text-sm"
-      data-testid={`link-doc-${label}`}
-    >
-      <ExternalLink className="w-3 h-3" />
-      {label}
-    </a>
-  );
-}
 
 function TenantDetailModal({ tenant, onClose }: { tenant: Tenant | null; onClose: () => void }) {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
