@@ -29,63 +29,65 @@ export function DocViewer({ url, label, onClose }: DocViewerProps) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] bg-black/85 flex flex-col items-center justify-start p-4 overflow-auto"
+      className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-3 sm:p-6"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl flex items-center justify-between mb-3 sticky top-0 z-10"
+        className="flex flex-col w-full max-w-3xl max-h-[95vh] sm:max-h-[90vh] bg-neutral-900 rounded-2xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="text-white font-medium text-sm truncate max-w-[55%] flex items-center gap-1.5">
-          <FileText className="w-4 h-4 shrink-0" />
-          {label}
-        </span>
-        <div className="flex items-center gap-2">
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-white/70 hover:text-white text-xs flex items-center gap-1 px-2 py-1 rounded hover:bg-white/10 transition-colors"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            เปิดในแท็บใหม่
-          </a>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="text-white hover:bg-white/20 hover:text-white gap-1.5 font-medium"
-          >
-            <X className="w-5 h-5" />
-            ปิด
-          </Button>
+        {/* Header bar */}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
+          <span className="text-white font-medium text-sm truncate max-w-[55%] flex items-center gap-1.5">
+            <FileText className="w-4 h-4 shrink-0 text-white/60" />
+            {label}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden sm:flex text-white/60 hover:text-white text-xs items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-white/10 transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              ดาวน์โหลด
+            </a>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className="text-white hover:bg-white/20 hover:text-white gap-1.5 font-semibold px-3"
+            >
+              <X className="w-4 h-4" />
+              ปิด
+            </Button>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-auto flex items-center justify-center bg-neutral-950 min-h-0">
+          {isImage ? (
+            <img
+              src={url}
+              alt={label}
+              className="max-w-full max-h-[calc(95vh-56px)] sm:max-h-[calc(90vh-56px)] w-auto h-auto object-contain p-3 sm:p-6"
+            />
+          ) : (
+            <iframe
+              src={url}
+              title={label}
+              className="w-full h-[calc(95vh-56px)] sm:h-[calc(90vh-56px)] bg-white"
+            />
+          )}
+        </div>
+
+        {/* Footer hint (desktop only) */}
+        <div className="hidden sm:flex items-center justify-center py-2 border-t border-white/5">
+          <p className="text-white/30 text-xs">
+            กด <kbd className="bg-white/10 px-1.5 py-0.5 rounded text-white/40">ESC</kbd> หรือคลิกพื้นหลังเพื่อปิด
+          </p>
         </div>
       </div>
-
-      <div
-        className="w-full max-w-4xl flex items-center justify-center"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {isImage ? (
-          <img
-            src={url}
-            alt={label}
-            className="max-w-full object-contain rounded-xl shadow-2xl"
-          />
-        ) : (
-          <iframe
-            src={url}
-            title={label}
-            className="w-full h-[80vh] rounded-xl bg-white shadow-2xl"
-          />
-        )}
-      </div>
-
-      <p className="text-white/40 text-xs mt-4 mb-2">
-        กดปุ่ม <kbd className="bg-white/10 px-1.5 py-0.5 rounded text-white/60">ESC</kbd>{" "}
-        หรือคลิกพื้นหลังเพื่อปิด
-      </p>
     </div>,
     document.body,
   );
