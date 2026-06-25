@@ -66,19 +66,19 @@ export function DocViewer({ url, label, onClose }: DocViewerProps) {
           </div>
         </div>
 
-        {/* Content area — fills remaining space, image fits inside */}
-        <div className="flex-1 min-h-0 relative bg-neutral-950">
+        {/* Content area — flex-1 fills remaining space, overflow-hidden clips content */}
+        <div className="flex-1 min-h-0 overflow-hidden bg-neutral-950 flex items-center justify-center">
           {isImage ? (
             <img
               src={url}
               alt={label}
-              className="absolute inset-0 w-full h-full object-contain p-3 sm:p-6"
+              style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", padding: "12px" }}
             />
           ) : (
             <iframe
               src={url}
               title={label}
-              className="absolute inset-0 w-full h-full bg-white"
+              style={{ width: "100%", height: "100%", border: "none", background: "white" }}
             />
           )}
         </div>
