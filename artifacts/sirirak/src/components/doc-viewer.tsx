@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { X, ExternalLink, FileText } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 const IMAGE_EXTS = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic"];
 
@@ -28,77 +27,174 @@ export function DocViewer({ url, label, onClose }: DocViewerProps) {
   const isImage = isImageUrl(url);
 
   return createPortal(
+    /* Backdrop — click to close */
     <div
-      className="fixed inset-0 z-[9999] bg-black/80 flex flex-col items-center justify-end sm:justify-center sm:p-6"
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 9999,
+        background: "rgba(0,0,0,0.82)",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "flex-end",
+      }}
       onClick={onClose}
     >
-      {/* Card: bottom-sheet on mobile, centered modal on desktop */}
+      {/*
+       * Card — MUST use height (not max-height) so flex children get a
+       * definite height and percentage-based sizing works correctly.
+       * On mobile: full-width bottom sheet.
+       * On desktop (≥640px): centered, max 768px wide.
+       */}
       <div
-        className="flex flex-col w-full sm:max-w-3xl bg-neutral-900 sm:rounded-2xl rounded-t-2xl shadow-2xl overflow-hidden"
-        style={{ maxHeight: "min(92dvh, 92vh)" }}
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          width: "100%",
+          height: "92svh",       /* svh = small viewport height (excludes browser chrome) */
+          background: "#171717",
+          borderRadius: "16px 16px 0 0",
+          overflow: "hidden",
+          boxShadow: "0 -4px 40px rgba(0,0,0,0.5)",
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header — always visible, never scrolls away */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
-          <span className="text-white font-medium text-sm truncate max-w-[55%] flex items-center gap-1.5">
-            <FileText className="w-4 h-4 shrink-0 text-white/60" />
+        {/* ── Header bar ── */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "12px 16px",
+            borderBottom: "1px solid rgba(255,255,255,0.08)",
+            flexShrink: 0,
+          }}
+        >
+          <span
+            style={{
+              color: "#fff",
+              fontSize: 14,
+              fontWeight: 500,
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              maxWidth: "55%",
+            }}
+          >
+            <FileText size={15} style={{ opacity: 0.5, flexShrink: 0 }} />
             {label}
           </span>
-          <div className="flex items-center gap-1.5">
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <a
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:flex text-white/60 hover:text-white text-xs items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-white/10 transition-colors"
+              style={{
+                color: "rgba(255,255,255,0.5)",
+                fontSize: 12,
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
+                padding: "6px 8px",
+                borderRadius: 8,
+                textDecoration: "none",
+              }}
+              onClick={(e) => e.stopPropagation()}
             >
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink size={13} />
               ดาวน์โหลด
             </a>
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              type="button"
               onClick={onClose}
-              className="text-white hover:bg-white/20 hover:text-white gap-1.5 font-semibold px-3"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
+                background: "rgba(255,255,255,0.12)",
+                border: "none",
+                borderRadius: 8,
+                padding: "6px 12px",
+                color: "#fff",
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
             >
-              <X className="w-4 h-4" />
+              <X size={15} />
               ปิด
-            </Button>
+            </button>
           </div>
         </div>
 
-        {/* Content area — flex-1 fills remaining space, overflow-hidden clips content */}
-        <div className="flex-1 min-h-0 overflow-hidden bg-neutral-950 flex items-center justify-center">
+        {/*
+         * ── Content area ──
+         * flex: 1 → takes remaining height
+         * position: relative → anchor for the absolute image
+         * overflow: hidden → no overflow
+         * The card has explicit `height: 92svh` so flex-1 here gets a
+         * definite pixel height → absolute child can fill it with inset:0.
+         */}
+        <div style={{ flex: 1, position: "relative", overflow: "hidden", background: "#0a0a0a" }}>
           {isImage ? (
             <img
               src={url}
               alt={label}
-              style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", padding: "12px" }}
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                padding: 12,
+                boxSizing: "border-box",
+              }}
             />
           ) : (
             <iframe
               src={url}
               title={label}
-              style={{ width: "100%", height: "100%", border: "none", background: "white" }}
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                border: "none",
+                background: "#fff",
+              }}
             />
           )}
         </div>
 
-        {/* Mobile close strip */}
-        <div className="sm:hidden flex items-center justify-center py-3 border-t border-white/10 shrink-0">
+        {/* ── Mobile close strip ── */}
+        <div
+          style={{
+            flexShrink: 0,
+            padding: "10px 16px 14px",
+            borderTop: "1px solid rgba(255,255,255,0.08)",
+          }}
+        >
           <button
             type="button"
             onClick={onClose}
-            className="w-full mx-4 py-2.5 rounded-xl bg-white/10 text-white text-sm font-semibold active:bg-white/20"
+            style={{
+              width: "100%",
+              padding: "12px",
+              borderRadius: 12,
+              background: "rgba(255,255,255,0.1)",
+              border: "none",
+              color: "#fff",
+              fontSize: 15,
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
           >
             ปิด
           </button>
-        </div>
-
-        {/* Desktop footer hint */}
-        <div className="hidden sm:flex items-center justify-center py-2 border-t border-white/5 shrink-0">
-          <p className="text-white/30 text-xs">
-            กด <kbd className="bg-white/10 px-1.5 py-0.5 rounded text-white/40">ESC</kbd> หรือคลิกพื้นหลังเพื่อปิด
-          </p>
         </div>
       </div>
     </div>,
