@@ -29,14 +29,16 @@ export function DocViewer({ url, label, onClose }: DocViewerProps) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-[9999] bg-black/80 flex flex-col items-center justify-end sm:justify-center sm:p-6"
       onClick={onClose}
     >
+      {/* Card: bottom-sheet on mobile, centered modal on desktop */}
       <div
-        className="flex flex-col w-full max-w-3xl max-h-[95vh] sm:max-h-[90vh] bg-neutral-900 rounded-2xl shadow-2xl overflow-hidden"
+        className="flex flex-col w-full sm:max-w-3xl bg-neutral-900 sm:rounded-2xl rounded-t-2xl shadow-2xl overflow-hidden"
+        style={{ maxHeight: "min(92dvh, 92vh)" }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header bar */}
+        {/* Header — always visible, never scrolls away */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
           <span className="text-white font-medium text-sm truncate max-w-[55%] flex items-center gap-1.5">
             <FileText className="w-4 h-4 shrink-0 text-white/60" />
@@ -64,25 +66,37 @@ export function DocViewer({ url, label, onClose }: DocViewerProps) {
           </div>
         </div>
 
-        {/* Content */}
+        {/* Content area — scrollable, constrained */}
         <div className="flex-1 overflow-auto flex items-center justify-center bg-neutral-950 min-h-0">
           {isImage ? (
             <img
               src={url}
               alt={label}
-              className="max-w-full max-h-[calc(95vh-56px)] sm:max-h-[calc(90vh-56px)] w-auto h-auto object-contain p-3 sm:p-6"
+              className="max-w-full max-h-[70vh] w-auto h-auto object-contain p-4"
             />
           ) : (
             <iframe
               src={url}
               title={label}
-              className="w-full h-[calc(95vh-56px)] sm:h-[calc(90vh-56px)] bg-white"
+              className="w-full bg-white"
+              style={{ height: "min(78dvh, 78vh)" }}
             />
           )}
         </div>
 
-        {/* Footer hint (desktop only) */}
-        <div className="hidden sm:flex items-center justify-center py-2 border-t border-white/5">
+        {/* Mobile close strip */}
+        <div className="sm:hidden flex items-center justify-center py-3 border-t border-white/10 shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full mx-4 py-2.5 rounded-xl bg-white/10 text-white text-sm font-semibold active:bg-white/20"
+          >
+            ปิด
+          </button>
+        </div>
+
+        {/* Desktop footer hint */}
+        <div className="hidden sm:flex items-center justify-center py-2 border-t border-white/5 shrink-0">
           <p className="text-white/30 text-xs">
             กด <kbd className="bg-white/10 px-1.5 py-0.5 rounded text-white/40">ESC</kbd> หรือคลิกพื้นหลังเพื่อปิด
           </p>
