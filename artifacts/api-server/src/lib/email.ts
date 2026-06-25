@@ -419,6 +419,74 @@ export async function sendManagerWelcomeEmail(manager: {
   }
 }
 
+export async function sendPartnerWelcomeEmail(partner: {
+  fullName: string;
+  nickname: string;
+  position: string;
+  email: string;
+  buildingA: boolean;
+  buildingB: boolean;
+}): Promise<void> {
+  const transporter = createTransporter();
+  if (!transporter) {
+    logger.warn("SMTP not configured — skipping partner welcome email");
+    return;
+  }
+
+  const baseUrl = getBaseUrl();
+  const buildings = [partner.buildingA && "ตึก A", partner.buildingB && "ตึก B"].filter(Boolean).join(" และ ");
+
+  const html = `
+    <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
+      ${coverImageHtml(baseUrl)}
+      <h2 style="color:#1d4ed8;margin-top:8px;">${BRAND}</h2>
+      <p style="color:#555;margin-top:0;">${TAGLINE}</p>
+
+      <div style="background:#f0fdf4;border-left:4px solid #16a34a;padding:20px;margin:20px 0;border-radius:6px;">
+        <h3 style="margin:0 0 8px 0;color:#166534;font-size:18px;">🤝 ยินดีต้อนรับพาร์ตเนอร์คู่ใจของ Sirirak!</h3>
+        <p style="margin:0;font-size:16px;color:#14532d;">
+          เรียน คุณ<strong>${partner.fullName}</strong> (${partner.nickname})
+        </p>
+      </div>
+
+      <p style="font-size:15px;line-height:1.8;color:#333;">
+        ทางทีมงาน <strong>${BRAND}</strong> มีความยินดีและเป็นเกียรติอย่างยิ่งที่ได้ร่วมเป็นพาร์ตเนอร์กับคุณ
+        ในด้าน <strong style="color:#16a34a;">${partner.position}</strong>
+        ${buildings ? `สำหรับ <strong>${buildings}</strong>` : ""}
+      </p>
+
+      <p style="font-size:15px;line-height:1.8;color:#333;">
+        เราเชื่อมั่นว่าความร่วมมือของเราจะเป็นประโยชน์ร่วมกันและช่วยยกระดับคุณภาพการให้บริการแก่ผู้พักอาศัยของเราให้ดียิ่งขึ้น
+        ขอบคุณที่ไว้วางใจและเลือกร่วมงานกับ Sirirak 🙏
+      </p>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:20px 0;">
+        <p style="margin:0 0 8px 0;font-weight:bold;color:#334155;">ติดต่อสำนักงาน</p>
+        <p style="margin:4px 0;color:#555;">📞 093-7363396 (คุณเบส)</p>
+        <p style="margin:4px 0;color:#555;">📞 082-8253916 (คุณนพ)</p>
+        <p style="margin:4px 0;color:#555;">✉️ <a href="mailto:${ADMIN_EMAIL}" style="color:#1d4ed8;">${ADMIN_EMAIL}</a></p>
+      </div>
+
+      <p style="font-size:15px;color:#333;">หากมีข้อสงสัยหรือต้องการนัดหมาย กรุณาติดต่อเราได้ตลอดเวลาครับ/ค่ะ 😊</p>
+      <p style="color:#888;font-size:13px;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:16px;">
+        อีเมลนี้ส่งโดยอัตโนมัติจากระบบ ${BRAND} — กรุณาอย่าตอบกลับอีเมลฉบับนี้โดยตรง
+      </p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"${BRAND}" <${process.env["SMTP_USER"]}>`,
+      to: partner.email,
+      subject: `ยินดีต้อนรับพาร์ตเนอร์คู่ใจ ${BRAND} 🤝`,
+      html,
+    });
+    logger.info({ to: partner.email }, "Partner welcome email sent");
+  } catch (err) {
+    logger.error({ err }, "Failed to send partner welcome email");
+  }
+}
+
 export async function sendEmployeeWelcomeEmail(employee: {
   fullName: string;
   nickname: string;

@@ -2,6 +2,8 @@ import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, partnersTable } from "@workspace/db";
 import { requireAdmin } from "../middleware/requireAdmin";
+import { sendPartnerWelcomeEmail } from "../lib/email";
+import { logger } from "../lib/logger";
 
 export const partnersRouter: IRouter = Router();
 
@@ -55,6 +57,19 @@ partnersRouter.post("/admin/partners", requireAdmin, async (req, res): Promise<v
       trueMoneyNumber: d.trueMoneyNumber ?? null,
     }).returning();
     if (!partner) { res.status(500).json({ error: "Failed to create partner" }); return; }
+    if (partner.email) {
+      req.log.info({ id: partner.id, email: partner.email }, "Sending welcome email to partner");
+      sendPartnerWelcomeEmail({
+        fullName: partner.fullName,
+        nickname: partner.nickname,
+        position: partner.position,
+        email: partner.email,
+        buildingA: partner.buildingA,
+        buildingB: partner.buildingB,
+      }).catch((err) => logger.error({ err }, "Partner welcome email failed"));
+    } else {
+      req.log.info({ id: partner.id }, "No email set — skipping partner welcome email");
+    }
     res.status(201).json(fmt(partner));
   } catch (err) {
     req.log.error({ err }, "Error creating partner");
