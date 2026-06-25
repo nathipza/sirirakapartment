@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X, ExternalLink, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -26,9 +27,9 @@ export function DocViewer({ url, label, onClose }: DocViewerProps) {
 
   const isImage = isImageUrl(url);
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[200] bg-black/85 flex flex-col items-center justify-start p-4 overflow-auto"
+      className="fixed inset-0 z-[9999] bg-black/85 flex flex-col items-center justify-start p-4 overflow-auto"
       onClick={onClose}
     >
       <div
@@ -85,7 +86,8 @@ export function DocViewer({ url, label, onClose }: DocViewerProps) {
         กดปุ่ม <kbd className="bg-white/10 px-1.5 py-0.5 rounded text-white/60">ESC</kbd>{" "}
         หรือคลิกพื้นหลังเพื่อปิด
       </p>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
