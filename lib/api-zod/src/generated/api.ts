@@ -1053,6 +1053,166 @@ export const DeleteEmployeeParams = zod.object({
 
 
 /**
+ * @summary List all business partners (admin)
+ */
+export const ListPartnersResponse = zod.object({
+  "partners": zod.array(zod.object({
+  "id": zod.number(),
+  "fullName": zod.string(),
+  "nickname": zod.string(),
+  "idCardNumber": zod.string().nullish(),
+  "position": zod.string(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "phone": zod.string(),
+  "lineId": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "buildingA": zod.boolean(),
+  "buildingB": zod.boolean(),
+  "salaryA": zod.number().nullish(),
+  "salaryB": zod.number().nullish(),
+  "payDayA": zod.number().nullish(),
+  "payDayB": zod.number().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "paymentChannel": zod.string().nullish(),
+  "bankName": zod.string().nullish(),
+  "bankAccount": zod.string().nullish(),
+  "trueMoneyNumber": zod.string().nullish(),
+  "createdAt": zod.string()
+}))
+})
+
+
+/**
+ * @summary Create a business partner (admin)
+ */
+export const CreatePartnerBody = zod.object({
+  "fullName": zod.string(),
+  "nickname": zod.string(),
+  "idCardNumber": zod.string().nullish(),
+  "position": zod.string(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "phone": zod.string(),
+  "lineId": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "buildingA": zod.boolean(),
+  "buildingB": zod.boolean(),
+  "salaryA": zod.number().nullish(),
+  "salaryB": zod.number().nullish(),
+  "payDayA": zod.number().nullish(),
+  "payDayB": zod.number().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "paymentChannel": zod.string().nullish(),
+  "bankName": zod.string().nullish(),
+  "bankAccount": zod.string().nullish(),
+  "trueMoneyNumber": zod.string().nullish()
+})
+
+
+/**
+ * @summary Get partner detail (admin)
+ */
+export const GetPartnerParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetPartnerResponse = zod.object({
+  "id": zod.number(),
+  "fullName": zod.string(),
+  "nickname": zod.string(),
+  "idCardNumber": zod.string().nullish(),
+  "position": zod.string(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "phone": zod.string(),
+  "lineId": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "buildingA": zod.boolean(),
+  "buildingB": zod.boolean(),
+  "salaryA": zod.number().nullish(),
+  "salaryB": zod.number().nullish(),
+  "payDayA": zod.number().nullish(),
+  "payDayB": zod.number().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "paymentChannel": zod.string().nullish(),
+  "bankName": zod.string().nullish(),
+  "bankAccount": zod.string().nullish(),
+  "trueMoneyNumber": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Update a business partner (admin)
+ */
+export const UpdatePartnerParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdatePartnerBody = zod.object({
+  "fullName": zod.string(),
+  "nickname": zod.string(),
+  "idCardNumber": zod.string().nullish(),
+  "position": zod.string(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "phone": zod.string(),
+  "lineId": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "buildingA": zod.boolean(),
+  "buildingB": zod.boolean(),
+  "salaryA": zod.number().nullish(),
+  "salaryB": zod.number().nullish(),
+  "payDayA": zod.number().nullish(),
+  "payDayB": zod.number().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "paymentChannel": zod.string().nullish(),
+  "bankName": zod.string().nullish(),
+  "bankAccount": zod.string().nullish(),
+  "trueMoneyNumber": zod.string().nullish()
+})
+
+export const UpdatePartnerResponse = zod.object({
+  "id": zod.number(),
+  "fullName": zod.string(),
+  "nickname": zod.string(),
+  "idCardNumber": zod.string().nullish(),
+  "position": zod.string(),
+  "startDate": zod.string().nullish(),
+  "endDate": zod.string().nullish(),
+  "phone": zod.string(),
+  "lineId": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "buildingA": zod.boolean(),
+  "buildingB": zod.boolean(),
+  "salaryA": zod.number().nullish(),
+  "salaryB": zod.number().nullish(),
+  "payDayA": zod.number().nullish(),
+  "payDayB": zod.number().nullish(),
+  "idCardImagePath": zod.string().nullish(),
+  "houseRegistrationImagePath": zod.string().nullish(),
+  "paymentChannel": zod.string().nullish(),
+  "bankName": zod.string().nullish(),
+  "bankAccount": zod.string().nullish(),
+  "trueMoneyNumber": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a business partner (admin)
+ */
+export const DeletePartnerParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Get public site settings
  */
 export const GetSettingsResponse = zod.object({

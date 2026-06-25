@@ -6,6 +6,7 @@ import adminAuthRouter from "./admin-auth";
 import { publicRoomsRouter, adminRoomsRouter } from "./rooms";
 import { residentsRouter } from "./residents";
 import { employeesRouter } from "./employees";
+import { partnersRouter } from "./partners";
 import { publicSettingsRouter, adminSettingsRouter } from "./settings";
 import { rentPaymentsPublicRouter, rentPaymentsAdminRouter } from "./rent-payments";
 import { requireAdmin } from "../middleware/requireAdmin";
@@ -122,6 +123,7 @@ router.use(requireAdmin, tenantsRouter);
 router.use(requireAdmin, adminRoomsRouter);
 router.use(requireAdmin, residentsRouter);
 router.use(requireAdmin, employeesRouter);
+router.use(requireAdmin, partnersRouter);
 router.use(requireAdmin, adminSettingsRouter);
 router.use(requireAdmin, rentPaymentsAdminRouter);
 

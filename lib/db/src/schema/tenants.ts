@@ -99,3 +99,32 @@ export const employeesTable = pgTable("employees", {
 });
 
 export type Employee = typeof employeesTable.$inferSelect;
+
+export const partnersTable = pgTable("partners", {
+  id: serial("id").primaryKey(),
+  fullName: text("full_name").notNull(),
+  nickname: text("nickname").notNull(),
+  idCardNumber: text("id_card_number"),
+  position: text("position").notNull(),
+  startDate: date("start_date", { mode: "string" }),
+  endDate: date("end_date", { mode: "string" }),
+  phone: text("phone").notNull(),
+  lineId: text("line_id"),
+  email: text("email"),
+  buildingA: boolean("building_a").notNull().default(false),
+  buildingB: boolean("building_b").notNull().default(false),
+  salaryA: integer("salary_a"),
+  salaryB: integer("salary_b"),
+  payDayA: integer("pay_day_a"),
+  payDayB: integer("pay_day_b"),
+  idCardImagePath: text("id_card_image_path"),
+  houseRegistrationImagePath: text("house_registration_image_path"),
+  paymentChannel: text("payment_channel"),
+  bankName: text("bank_name"),
+  bankAccount: text("bank_account"),
+  trueMoneyNumber: text("true_money_number"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+export type Partner = typeof partnersTable.$inferSelect;

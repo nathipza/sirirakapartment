@@ -494,6 +494,86 @@ export interface EmployeeInput {
   loginPassword?: string | null;
 }
 
+export interface Partner {
+  id: number;
+  fullName: string;
+  nickname: string;
+  /** @nullable */
+  idCardNumber?: string | null;
+  position: string;
+  /** @nullable */
+  startDate?: string | null;
+  /** @nullable */
+  endDate?: string | null;
+  phone: string;
+  /** @nullable */
+  lineId?: string | null;
+  /** @nullable */
+  email?: string | null;
+  buildingA: boolean;
+  buildingB: boolean;
+  /** @nullable */
+  salaryA?: number | null;
+  /** @nullable */
+  salaryB?: number | null;
+  /** @nullable */
+  payDayA?: number | null;
+  /** @nullable */
+  payDayB?: number | null;
+  /** @nullable */
+  idCardImagePath?: string | null;
+  /** @nullable */
+  houseRegistrationImagePath?: string | null;
+  /** @nullable */
+  paymentChannel?: string | null;
+  /** @nullable */
+  bankName?: string | null;
+  /** @nullable */
+  bankAccount?: string | null;
+  /** @nullable */
+  trueMoneyNumber?: string | null;
+  createdAt: string;
+}
+
+export interface PartnerInput {
+  fullName: string;
+  nickname: string;
+  /** @nullable */
+  idCardNumber?: string | null;
+  position: string;
+  /** @nullable */
+  startDate?: string | null;
+  /** @nullable */
+  endDate?: string | null;
+  phone: string;
+  /** @nullable */
+  lineId?: string | null;
+  /** @nullable */
+  email?: string | null;
+  buildingA: boolean;
+  buildingB: boolean;
+  /** @nullable */
+  salaryA?: number | null;
+  /** @nullable */
+  salaryB?: number | null;
+  /** @nullable */
+  payDayA?: number | null;
+  /** @nullable */
+  payDayB?: number | null;
+  /** @nullable */
+  idCardImagePath?: string | null;
+  /** @nullable */
+  houseRegistrationImagePath?: string | null;
+  /** @nullable */
+  paymentChannel?: string | null;
+  /** @nullable */
+  bankName?: string | null;
+  /** @nullable */
+  bankAccount?: string | null;
+  /** @nullable */
+  trueMoneyNumber?: string | null;
+}
+
 export interface SiteSettings {
   contactPersons: string;
   contactPhones: string;
@@ -559,5 +639,9 @@ export type ListEmployees200 = {
 
 export type SendEmployeeWelcomeEmailById200 = {
   message: string;
+};
+
+export type ListPartners200 = {
+  partners: Partner[];
 };
 
