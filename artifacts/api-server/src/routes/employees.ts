@@ -79,6 +79,7 @@ employeesRouter.post("/admin/employees", requireAdmin, async (req, res): Promise
     }).returning();
     if (!employee) { res.status(500).json({ error: "Failed to create employee" }); return; }
     if (employee.email) {
+      req.log.info({ id: employee.id, email: employee.email, isManager: d.isManager }, "Sending welcome email to employee");
       if (d.isManager) {
         sendManagerWelcomeEmail({
           fullName: employee.fullName,
@@ -96,11 +97,48 @@ employeesRouter.post("/admin/employees", requireAdmin, async (req, res): Promise
           email: employee.email,
         }).catch((err) => logger.error({ err }, "Employee welcome email failed"));
       }
+    } else {
+      req.log.info({ id: employee.id }, "No email set — skipping welcome email");
     }
     res.status(201).json(fmt(employee));
   } catch (err) {
     req.log.error({ err }, "Error creating employee");
     res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+employeesRouter.post("/admin/employees/:id/send-welcome-email", requireAdmin, async (req, res): Promise<void> => {
+  const parsed = GetEmployeeParams.safeParse({ id: Number(req.params.id) });
+  if (!parsed.success) { res.status(400).json({ error: "Invalid id" }); return; }
+  try {
+    const [employee] = await db.select().from(employeesTable).where(eq(employeesTable.id, parsed.data.id));
+    if (!employee) { res.status(404).json({ error: "Not found" }); return; }
+    if (!employee.email) {
+      res.json({ message: "ไม่ได้ตั้งค่า Email — ข้ามการส่ง" });
+      return;
+    }
+    req.log.info({ id: employee.id, email: employee.email, isManager: employee.isManager }, "Resending welcome email");
+    if (employee.isManager) {
+      await sendManagerWelcomeEmail({
+        fullName: employee.fullName,
+        nickname: employee.nickname,
+        position: employee.position,
+        email: employee.email,
+        buildingA: employee.buildingA,
+        buildingB: employee.buildingB,
+      });
+    } else {
+      await sendEmployeeWelcomeEmail({
+        fullName: employee.fullName,
+        nickname: employee.nickname,
+        position: employee.position,
+        email: employee.email,
+      });
+    }
+    res.json({ message: `ส่งอีเมลต้อนรับไปยัง ${employee.email} เรียบร้อยแล้ว` });
+  } catch (err) {
+    req.log.error({ err }, "Error resending welcome email");
+    res.status(500).json({ error: "ส่งอีเมลไม่สำเร็จ" });
   }
 });
 

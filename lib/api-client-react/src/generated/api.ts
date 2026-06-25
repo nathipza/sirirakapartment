@@ -39,6 +39,7 @@ import type {
   RoomImageInput,
   RoomInput,
   RoomUpdateInput,
+  SendEmployeeWelcomeEmailById200,
   SiteSettings,
   SiteSettingsInput,
   StatusUpdate,
@@ -2153,6 +2154,76 @@ export const useCreateEmployee = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getCreateEmployeeMutationOptions(options));
+    }
+
+export const getSendEmployeeWelcomeEmailByIdUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/employees/${id}/send-welcome-email`
+}
+
+/**
+ * @summary Resend welcome email to employee (admin)
+ */
+export const sendEmployeeWelcomeEmailById = async (id: number, options?: RequestInit): Promise<SendEmployeeWelcomeEmailById200> => {
+
+  return customFetch<SendEmployeeWelcomeEmailById200>(getSendEmployeeWelcomeEmailByIdUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getSendEmployeeWelcomeEmailByIdMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendEmployeeWelcomeEmailById>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendEmployeeWelcomeEmailById>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['sendEmployeeWelcomeEmailById'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendEmployeeWelcomeEmailById>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  sendEmployeeWelcomeEmailById(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendEmployeeWelcomeEmailByIdMutationResult = NonNullable<Awaited<ReturnType<typeof sendEmployeeWelcomeEmailById>>>
+
+    export type SendEmployeeWelcomeEmailByIdMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Resend welcome email to employee (admin)
+ */
+export const useSendEmployeeWelcomeEmailById = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendEmployeeWelcomeEmailById>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendEmployeeWelcomeEmailById>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getSendEmployeeWelcomeEmailByIdMutationOptions(options));
     }
 
 export const getGetEmployeeUrl = (id: number,) => {

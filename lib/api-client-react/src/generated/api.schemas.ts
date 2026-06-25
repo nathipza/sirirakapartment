@@ -557,3 +557,7 @@ export type ListEmployees200 = {
   employees: Employee[];
 };
 
+export type SendEmployeeWelcomeEmailById200 = {
+  message: string;
+};
+

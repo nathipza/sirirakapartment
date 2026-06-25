@@ -935,6 +935,18 @@ export const CreateEmployeeBody = zod.object({
 
 
 /**
+ * @summary Resend welcome email to employee (admin)
+ */
+export const SendEmployeeWelcomeEmailByIdParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SendEmployeeWelcomeEmailByIdResponse = zod.object({
+  "message": zod.string()
+})
+
+
+/**
  * @summary Get employee detail (admin)
  */
 export const GetEmployeeParams = zod.object({

@@ -707,6 +707,35 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /admin/employees/{id}/send-welcome-email:
+    post:
+      operationId: sendEmployeeWelcomeEmailById
+      tags: [employees]
+      summary: Resend welcome email to employee (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Email sent or skipped (no email configured)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /admin/employees/{id}:
     get:
       operationId: getEmployee

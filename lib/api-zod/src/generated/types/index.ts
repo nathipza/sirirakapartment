@@ -28,6 +28,7 @@ export * from './roomImageInput';
 export * from './roomInput';
 export * from './roommate';
 export * from './roomUpdateInput';
+export * from './sendEmployeeWelcomeEmailById200';
 export * from './siteSettings';
 export * from './siteSettingsInput';
 export * from './statusUpdate';

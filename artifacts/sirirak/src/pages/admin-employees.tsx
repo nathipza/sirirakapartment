@@ -4,6 +4,7 @@ import {
   useCreateEmployee,
   useUpdateEmployee,
   useDeleteEmployee,
+  useSendEmployeeWelcomeEmailById,
   getListEmployeesQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -437,6 +438,19 @@ function EmployeeFormDialog({
 function EmployeeDetailDialog({ employee, onClose }: { employee: Employee; onClose: () => void }) {
   const buildings = [employee.buildingA && "ตึก A", employee.buildingB && "ตึก B"].filter(Boolean).join(", ");
   const net = (employee.buildingA ? (employee.salaryA ?? 0) : 0) + (employee.buildingB ? (employee.salaryB ?? 0) : 0);
+  const sendEmail = useSendEmployeeWelcomeEmailById();
+  const [emailMsg, setEmailMsg] = useState<string | null>(null);
+
+  function handleSendWelcome() {
+    setEmailMsg(null);
+    sendEmail.mutate(
+      { id: employee.id },
+      {
+        onSuccess: (data) => setEmailMsg(data.message ?? "ส่งอีเมลเรียบร้อยแล้ว"),
+        onError: () => setEmailMsg("ส่งอีเมลไม่สำเร็จ กรุณาลองใหม่"),
+      }
+    );
+  }
 
   return (
     <Dialog open onOpenChange={onClose}>
@@ -495,6 +509,24 @@ function EmployeeDetailDialog({ employee, onClose }: { employee: Employee; onClo
             <DocLink label="บัตรประชาชน" path={employee.idCardImagePath} />
             <DocLink label="ทะเบียนบ้าน" path={employee.houseRegistrationImagePath} />
           </div>
+          {employee.email && (
+            <div className="pt-1 space-y-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full text-blue-600 border-blue-200 hover:bg-blue-50"
+                onClick={handleSendWelcome}
+                disabled={sendEmail.isPending}
+              >
+                {sendEmail.isPending ? "กำลังส่ง..." : "📧 ส่งอีเมลต้อนรับ"}
+              </Button>
+              {emailMsg && (
+                <p className={`text-xs text-center ${emailMsg.includes("ไม่สำเร็จ") ? "text-destructive" : "text-green-600"}`}>
+                  {emailMsg}
+                </p>
+              )}
+            </div>
+          )}
           <p className="text-xs text-muted-foreground">วันที่เพิ่ม: {new Date(employee.createdAt).toLocaleString("th-TH")}</p>
         </div>
       </DialogContent>
