@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { th } from "date-fns/locale";
 import {
@@ -10,6 +10,7 @@ import {
   useDeleteReminderSettings,
   useGetReminderHistory,
   useUpdateTenant,
+  useListTenants,
   getListReminderTenantsQueryOptions,
   getListReminderSchedulesQueryOptions,
   getListTenantsQueryKey,
@@ -350,6 +351,133 @@ function HistoryDialog({
   );
 }
 
+function RestoreTenantDialog({
+  open,
+  onClose,
+  onRestored,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onRestored: () => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [restoringId, setRestoringId] = useState<number | null>(null);
+  const includeMut = useUpsertReminderSettings();
+
+  const { data: tenantsData, isLoading } = useListTenants(
+    { status: "confirmed", page: 1 },
+    { query: { queryKey: ["allConfirmedTenants"], enabled: open } }
+  );
+
+  const allTenants = useMemo(() => {
+    const items = Array.isArray(tenantsData)
+      ? tenantsData
+      : (tenantsData as { tenants?: unknown[] } | undefined)?.tenants ?? [];
+    return items as Array<{
+      id: number;
+      prefix: string;
+      firstName: string;
+      lastName: string;
+      building: string;
+      roomNumber: string;
+      email: string;
+    }>;
+  }, [tenantsData]);
+
+  const filtered = useMemo(() => {
+    if (!search.trim()) return allTenants;
+    const q = search.toLowerCase();
+    return allTenants.filter(
+      (t) =>
+        t.firstName.toLowerCase().includes(q) ||
+        t.lastName.toLowerCase().includes(q) ||
+        (t.prefix ?? "").toLowerCase().includes(q)
+    );
+  }, [allTenants, search]);
+
+  const handleRestore = async (t: typeof allTenants[0]) => {
+    setRestoringId(t.id);
+    try {
+      await includeMut.mutateAsync({ tenantId: t.id, data: { emailOverride: null } });
+      onRestored();
+      onClose();
+    } finally {
+      setRestoringId(null);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>เพิ่มชื่อกลับเข้าระบบแจ้งเตือน</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm text-muted-foreground -mt-1">
+          เลือกชื่อผู้เช่าที่ต้องการเพิ่มกลับเข้าสู่รายการส่งอีเมลแจ้งเตือน
+        </p>
+        <Input
+          placeholder="ค้นหาชื่อ หรือ นามสกุล…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="mt-1"
+          autoFocus
+        />
+        <div className="max-h-80 overflow-y-auto rounded-md border mt-1">
+          {isLoading ? (
+            <div className="text-center py-8 text-muted-foreground text-sm">กำลังโหลด…</div>
+          ) : filtered.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground text-sm">ไม่พบรายชื่อ</div>
+          ) : (
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 sticky top-0">
+                <tr>
+                  <th className="text-left px-3 py-2 font-medium">ชื่อ-นามสกุล</th>
+                  <th className="text-left px-3 py-2 font-medium">ตึก/ห้อง</th>
+                  <th className="text-left px-3 py-2 font-medium">อีเมล</th>
+                  <th className="px-3 py-2" />
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((t, i) => (
+                  <tr
+                    key={t.id}
+                    className={i % 2 === 0 ? "bg-white" : "bg-muted/20"}
+                  >
+                    <td className="px-3 py-2 font-medium whitespace-nowrap">
+                      {t.prefix}{t.firstName} {t.lastName}
+                    </td>
+                    <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                      {normBuilding(t.building)}/{t.roomNumber}
+                    </td>
+                    <td className="px-3 py-2 text-muted-foreground truncate max-w-[140px]">
+                      {t.email}
+                    </td>
+                    <td className="px-3 py-2">
+                      <Button
+                        size="sm"
+                        onClick={() => handleRestore(t)}
+                        disabled={restoringId === t.id || includeMut.isPending}
+                        className="whitespace-nowrap"
+                      >
+                        {restoringId === t.id ? "กำลังเพิ่ม…" : "เพิ่มกลับ"}
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
+            ปิด
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function AdminEmailRemindersSection() {
   const qc = useQueryClient();
   const { data: tenants = [], isLoading: tenantsLoading } = useListReminderTenants({
@@ -370,6 +498,7 @@ export function AdminEmailRemindersSection() {
   const [togglingId, setTogglingId] = useState<number | null>(null);
   const [deleteTenant, setDeleteTenant] = useState<ReminderTenant | null>(null);
   const [deleteScheduleId, setDeleteScheduleId] = useState<number | null>(null);
+  const [restoreOpen, setRestoreOpen] = useState(false);
 
   const filteredTenants = tenants.filter((t) => {
     if (building !== "ทั้งหมด" && normBuilding(t.building) !== building) return false;
@@ -420,6 +549,14 @@ export function AdminEmailRemindersSection() {
           ผู้เช่าที่มีสิทธิ์รับการแจ้งเตือน:{" "}
           <strong>{tenants.filter((t) => !t.excluded).length}</strong> ราย
         </span>
+        <Button
+          variant="outline"
+          size="sm"
+          className="ml-auto bg-yellow-400 hover:bg-yellow-500 border-yellow-500 text-black font-semibold"
+          onClick={() => setRestoreOpen(true)}
+        >
+          เพิ่มชื่อกลับเข้าระบบอีกครั้ง
+        </Button>
       </div>
 
       <Tabs defaultValue="tenants">
@@ -644,6 +781,12 @@ export function AdminEmailRemindersSection() {
         tenant={historyTenant}
         open={historyTenant != null}
         onClose={() => setHistoryTenant(null)}
+      />
+
+      <RestoreTenantDialog
+        open={restoreOpen}
+        onClose={() => setRestoreOpen(false)}
+        onRestored={() => qc.invalidateQueries({ queryKey: ["reminderTenants"] })}
       />
 
       {/* ยืนยันลบผู้เช่าออกจากรายการ */}
