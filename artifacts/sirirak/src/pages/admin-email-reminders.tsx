@@ -28,6 +28,16 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -342,8 +352,12 @@ function HistoryDialog({
 
 export function AdminEmailRemindersSection() {
   const qc = useQueryClient();
-  const { data: tenants = [], isLoading: tenantsLoading } = useListReminderTenants();
-  const { data: schedules = [], isLoading: schedulesLoading } = useListReminderSchedules();
+  const { data: tenants = [], isLoading: tenantsLoading } = useListReminderTenants({
+    query: { queryKey: ["reminderTenants"], refetchInterval: 15000 },
+  });
+  const { data: schedules = [], isLoading: schedulesLoading } = useListReminderSchedules({
+    query: { queryKey: ["reminderSchedules"], refetchInterval: 10000 },
+  });
   const excludeMut = useDeleteReminderSettings();
   const includeMut = useUpsertReminderSettings();
   const deleteScheduleMut = useDeleteReminderSchedule();
@@ -354,6 +368,8 @@ export function AdminEmailRemindersSection() {
   const [editTenant, setEditTenant] = useState<ReminderTenant | null>(null);
   const [historyTenant, setHistoryTenant] = useState<ReminderTenant | null>(null);
   const [togglingId, setTogglingId] = useState<number | null>(null);
+  const [deleteTenant, setDeleteTenant] = useState<ReminderTenant | null>(null);
+  const [deleteScheduleId, setDeleteScheduleId] = useState<number | null>(null);
 
   const filteredTenants = tenants.filter((t) => {
     if (building !== "ทั้งหมด" && normBuilding(t.building) !== building) return false;
@@ -385,7 +401,15 @@ export function AdminEmailRemindersSection() {
 
   const handleDeleteSchedule = async (id: number) => {
     await deleteScheduleMut.mutateAsync({ id });
-    await qc.invalidateQueries({ queryKey: getListReminderSchedulesQueryOptions().queryKey });
+    await qc.invalidateQueries({ queryKey: ["reminderSchedules"] });
+    setDeleteScheduleId(null);
+  };
+
+  const handleDeleteTenantFromList = async () => {
+    if (!deleteTenant) return;
+    await excludeMut.mutateAsync({ tenantId: deleteTenant.id });
+    await qc.invalidateQueries({ queryKey: ["reminderTenants"] });
+    setDeleteTenant(null);
   };
 
   return (
@@ -508,6 +532,14 @@ export function AdminEmailRemindersSection() {
                             <Button
                               size="sm"
                               variant="ghost"
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                              onClick={() => setDeleteTenant(t)}
+                            >
+                              ลบ
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
                               onClick={() => setHistoryTenant(t)}
                             >
                               ประวัติ
@@ -563,26 +595,30 @@ export function AdminEmailRemindersSection() {
                         {s.emailUsed ?? "—"}
                       </TableCell>
                       <TableCell>
-                        <div className="flex gap-1.5 justify-end">
-                          {s.status === "pending" && (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-red-600 hover:text-red-700"
-                              onClick={() => handleDeleteSchedule(s.id)}
-                              disabled={deleteScheduleMut.isPending}
-                            >
-                              ลบ
-                            </Button>
-                          )}
-                          {s.status === "failed" && (
+                        <div className="flex gap-1.5 justify-end items-center">
+                          {s.status === "failed" && s.errorMessage && (
                             <span
-                              className="text-xs text-red-600 max-w-[120px] truncate"
-                              title={s.errorMessage ?? ""}
+                              className="text-xs text-red-600 max-w-[100px] truncate"
+                              title={s.errorMessage}
                             >
                               {s.errorMessage}
                             </span>
                           )}
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            onClick={() => {
+                              if (s.status === "pending") {
+                                handleDeleteSchedule(s.id);
+                              } else {
+                                setDeleteScheduleId(s.id);
+                              }
+                            }}
+                            disabled={deleteScheduleMut.isPending}
+                          >
+                            ลบ
+                          </Button>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -609,6 +645,54 @@ export function AdminEmailRemindersSection() {
         open={historyTenant != null}
         onClose={() => setHistoryTenant(null)}
       />
+
+      {/* ยืนยันลบผู้เช่าออกจากรายการ */}
+      <AlertDialog open={deleteTenant != null} onOpenChange={(o) => !o && setDeleteTenant(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>ลบออกจากรายการแจ้งเตือน</AlertDialogTitle>
+            <AlertDialogDescription>
+              ต้องการลบ{" "}
+              <strong>
+                {deleteTenant?.prefix}{deleteTenant?.firstName} {deleteTenant?.lastName}
+              </strong>{" "}
+              ออกจากรายการส่งอีเมลแจ้งเตือน? (ผู้เช่าจะไม่ได้รับอีเมลเตือนชำระค่าเช่าอีก)
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>ยกเลิก</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700 text-white"
+              onClick={handleDeleteTenantFromList}
+              disabled={excludeMut.isPending}
+            >
+              {excludeMut.isPending ? "กำลังลบ…" : "ยืนยันลบ"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* ยืนยันลบประวัติการส่ง */}
+      <AlertDialog open={deleteScheduleId != null} onOpenChange={(o) => !o && setDeleteScheduleId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>ลบประวัติการส่ง</AlertDialogTitle>
+            <AlertDialogDescription>
+              ต้องการลบรายการนัดส่งนี้ออกจากประวัติ? การลบไม่สามารถย้อนกลับได้
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>ยกเลิก</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700 text-white"
+              onClick={() => deleteScheduleId != null && handleDeleteSchedule(deleteScheduleId)}
+              disabled={deleteScheduleMut.isPending}
+            >
+              {deleteScheduleMut.isPending ? "กำลังลบ…" : "ยืนยันลบ"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
