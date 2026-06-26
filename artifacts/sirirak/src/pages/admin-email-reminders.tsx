@@ -481,10 +481,10 @@ function RestoreTenantDialog({
 export function AdminEmailRemindersSection() {
   const qc = useQueryClient();
   const { data: tenants = [], isLoading: tenantsLoading } = useListReminderTenants({
-    query: { queryKey: ["reminderTenants"], refetchInterval: 15000 },
+    query: { queryKey: ["reminderTenants"], refetchInterval: 5000, refetchOnWindowFocus: true },
   });
   const { data: schedules = [], isLoading: schedulesLoading } = useListReminderSchedules({
-    query: { queryKey: ["reminderSchedules"], refetchInterval: 10000 },
+    query: { queryKey: ["reminderSchedules"], refetchInterval: 5000, refetchOnWindowFocus: true },
   });
   const excludeMut = useDeleteReminderSettings();
   const includeMut = useUpsertReminderSettings();
@@ -522,7 +522,7 @@ export function AdminEmailRemindersSection() {
       } else {
         await excludeMut.mutateAsync({ tenantId: t.id });
       }
-      await qc.invalidateQueries({ queryKey: getListReminderTenantsQueryOptions().queryKey });
+      await qc.invalidateQueries({ queryKey: ["reminderTenants"] });
     } finally {
       setTogglingId(null);
     }
@@ -793,13 +793,23 @@ export function AdminEmailRemindersSection() {
       <AlertDialog open={deleteTenant != null} onOpenChange={(o) => !o && setDeleteTenant(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>ลบออกจากรายการแจ้งเตือน</AlertDialogTitle>
-            <AlertDialogDescription>
-              ต้องการลบ{" "}
-              <strong>
-                {deleteTenant?.prefix}{deleteTenant?.firstName} {deleteTenant?.lastName}
-              </strong>{" "}
-              ออกจากรายการส่งอีเมลแจ้งเตือน? (ผู้เช่าจะไม่ได้รับอีเมลเตือนชำระค่าเช่าอีก)
+            <AlertDialogTitle>นำออกจากรายการแจ้งเตือนอีเมล</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2 text-sm">
+                <p>
+                  ต้องการนำ{" "}
+                  <strong>
+                    {deleteTenant?.prefix}{deleteTenant?.firstName} {deleteTenant?.lastName}
+                  </strong>{" "}
+                  ออกจากรายการส่งอีเมลแจ้งเตือนชำระค่าเช่า?
+                </p>
+                <p className="text-green-700 font-medium">
+                  ✓ ข้อมูลผู้เช่าในระบบยังคงอยู่ครบถ้วน ไม่ถูกลบออกจากฐานข้อมูล
+                </p>
+                <p className="text-muted-foreground">
+                  การดำเนินการนี้มีผลเฉพาะเมนูแจ้งเตือนชำระค่าเช่าเท่านั้น สามารถเพิ่มกลับได้ตลอดเวลา
+                </p>
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
