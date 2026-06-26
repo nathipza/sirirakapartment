@@ -9,14 +9,17 @@ import {
   useUpsertReminderSettings,
   useDeleteReminderSettings,
   useGetReminderHistory,
+  useUpdateTenant,
   getListReminderTenantsQueryOptions,
   getListReminderSchedulesQueryOptions,
+  getListTenantsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReminderTenant } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -24,6 +27,13 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -33,8 +43,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Label } from "@/components/ui/label";
 
-const BUILDINGS = ["ทั้งหมด", "ตึก A", "ตึก B", "ตึก C"];
+const BUILDING_FILTERS = ["ทั้งหมด", "ตึก A", "ตึก B", "ตึก C"];
+const BUILDING_OPTIONS = ["ตึก A", "ตึก B"];
+const ROOMS = ["101","102","103","201","202","203","301","302","303","401","402","403"];
+
+function normBuilding(b: string): string {
+  const code = b.match(/[ABC]/)?.[0];
+  return code ? `ตึก ${code}` : b;
+}
 
 function statusBadge(status: string) {
   if (status === "sent")
@@ -100,7 +118,7 @@ function AddScheduleDialog({
               {tenant.prefix}
               {tenant.firstName} {tenant.lastName}
             </strong>{" "}
-            — ห้อง {tenant.building}/{tenant.roomNumber}
+            — ห้อง {normBuilding(tenant.building)}/{tenant.roomNumber}
           </p>
         )}
         <div className="space-y-2">
@@ -136,7 +154,7 @@ function AddScheduleDialog({
   );
 }
 
-function EmailOverrideDialog({
+function EditTenantReminderDialog({
   tenant,
   open,
   onClose,
@@ -146,48 +164,110 @@ function EmailOverrideDialog({
   onClose: () => void;
 }) {
   const qc = useQueryClient();
-  const [email, setEmail] = useState(tenant?.emailOverride ?? tenant?.email ?? "");
+  const [email, setEmail] = useState(tenant?.emailOverride ?? "");
+  const [selectedBuilding, setSelectedBuilding] = useState(
+    BUILDING_OPTIONS.includes(normBuilding(tenant?.building ?? ""))
+      ? normBuilding(tenant?.building ?? "")
+      : "ตึก A"
+  );
+  const [selectedRoom, setSelectedRoom] = useState(tenant?.roomNumber ?? "");
   const upsertMut = useUpsertReminderSettings();
+  const updateTenantMut = useUpdateTenant();
 
   const handleSave = async () => {
     if (!tenant) return;
-    await upsertMut.mutateAsync({
-      tenantId: tenant.id,
-      data: { emailOverride: email || null },
-    });
+    const promises: Promise<unknown>[] = [];
+
+    promises.push(
+      upsertMut.mutateAsync({
+        tenantId: tenant.id,
+        data: { emailOverride: email.trim() || null },
+      })
+    );
+
+    const buildingChanged = normBuilding(tenant.building) !== selectedBuilding;
+    const roomChanged = tenant.roomNumber !== selectedRoom;
+    if (buildingChanged || roomChanged) {
+      promises.push(
+        updateTenantMut.mutateAsync({
+          id: tenant.id,
+          data: {
+            building: selectedBuilding,
+            roomNumber: selectedRoom,
+          },
+        })
+      );
+    }
+
+    await Promise.all(promises);
     await qc.invalidateQueries({ queryKey: getListReminderTenantsQueryOptions().queryKey });
+    await qc.invalidateQueries({ queryKey: getListTenantsQueryKey() });
     onClose();
   };
+
+  const isPending = upsertMut.isPending || updateTenantMut.isPending;
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>ตั้งค่าอีเมลสำหรับส่ง</DialogTitle>
+          <DialogTitle>แก้ไขข้อมูลการแจ้งเตือน</DialogTitle>
         </DialogHeader>
         {tenant && (
-          <p className="text-sm text-muted-foreground mb-2">
+          <p className="text-sm text-muted-foreground mb-3">
             ผู้เช่า:{" "}
             <strong>
               {tenant.prefix}
               {tenant.firstName} {tenant.lastName}
             </strong>
-            <br />
-            อีเมลหลัก: {tenant.email}
           </p>
         )}
-        <Input
-          type="email"
-          placeholder="อีเมลสำหรับส่ง (เว้นว่างเพื่อใช้อีเมลหลัก)"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label>ตึก</Label>
+            <Select value={selectedBuilding} onValueChange={setSelectedBuilding}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {BUILDING_OPTIONS.map((b) => (
+                  <SelectItem key={b} value={b}>{b}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>ห้อง</Label>
+            <Select value={selectedRoom} onValueChange={setSelectedRoom}>
+              <SelectTrigger>
+                <SelectValue placeholder="เลือกห้อง" />
+              </SelectTrigger>
+              <SelectContent>
+                {ROOMS.map((r) => (
+                  <SelectItem key={r} value={r}>{r}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>อีเมลสำหรับส่ง (ทับอีเมลหลัก)</Label>
+            <Input
+              type="email"
+              placeholder={`${tenant?.email ?? ""} (เว้นว่างเพื่อใช้อีเมลหลัก)`}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            {tenant?.email && (
+              <p className="text-xs text-muted-foreground">อีเมลหลัก: {tenant.email}</p>
+            )}
+          </div>
+        </div>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
             ยกเลิก
           </Button>
-          <Button onClick={handleSave} disabled={upsertMut.isPending}>
-            {upsertMut.isPending ? "กำลังบันทึก…" : "บันทึก"}
+          <Button onClick={handleSave} disabled={isPending}>
+            {isPending ? "กำลังบันทึก…" : "บันทึก"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -221,7 +301,7 @@ function HistoryDialog({
               {tenant.prefix}
               {tenant.firstName} {tenant.lastName}
             </strong>{" "}
-            — ห้อง {tenant.building}/{tenant.roomNumber}
+            — ห้อง {normBuilding(tenant.building)}/{tenant.roomNumber}
           </p>
         )}
         {history.length === 0 ? (
@@ -271,11 +351,12 @@ export function AdminEmailRemindersSection() {
   const [building, setBuilding] = useState("ทั้งหมด");
   const [search, setSearch] = useState("");
   const [addScheduleTenant, setAddScheduleTenant] = useState<ReminderTenant | null>(null);
-  const [emailTenant, setEmailTenant] = useState<ReminderTenant | null>(null);
+  const [editTenant, setEditTenant] = useState<ReminderTenant | null>(null);
   const [historyTenant, setHistoryTenant] = useState<ReminderTenant | null>(null);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
 
   const filteredTenants = tenants.filter((t) => {
-    if (building !== "ทั้งหมด" && t.building !== building) return false;
+    if (building !== "ทั้งหมด" && normBuilding(t.building) !== building) return false;
     if (search) {
       const q = search.toLowerCase();
       return (
@@ -288,17 +369,18 @@ export function AdminEmailRemindersSection() {
     return true;
   });
 
-  const activeTenants = filteredTenants.filter((t) => !t.excluded);
-  const excludedTenants = filteredTenants.filter((t) => t.excluded);
-
-  const handleExclude = async (t: ReminderTenant) => {
-    await excludeMut.mutateAsync({ tenantId: t.id });
-    await qc.invalidateQueries({ queryKey: getListReminderTenantsQueryOptions().queryKey });
-  };
-
-  const handleInclude = async (t: ReminderTenant) => {
-    await includeMut.mutateAsync({ tenantId: t.id, data: { emailOverride: t.emailOverride ?? null } });
-    await qc.invalidateQueries({ queryKey: getListReminderTenantsQueryOptions().queryKey });
+  const handleToggleExclude = async (t: ReminderTenant) => {
+    setTogglingId(t.id);
+    try {
+      if (t.excluded) {
+        await includeMut.mutateAsync({ tenantId: t.id, data: { emailOverride: t.emailOverride ?? null } });
+      } else {
+        await excludeMut.mutateAsync({ tenantId: t.id });
+      }
+      await qc.invalidateQueries({ queryKey: getListReminderTenantsQueryOptions().queryKey });
+    } finally {
+      setTogglingId(null);
+    }
   };
 
   const handleDeleteSchedule = async (id: number) => {
@@ -325,7 +407,7 @@ export function AdminEmailRemindersSection() {
         {/* ========== TAB 1: TENANT LIST ========== */}
         <TabsContent value="tenants">
           <div className="flex flex-wrap gap-2 mb-4">
-            {BUILDINGS.map((b) => (
+            {BUILDING_FILTERS.map((b) => (
               <button
                 key={b}
                 onClick={() => setBuilding(b)}
@@ -343,57 +425,71 @@ export function AdminEmailRemindersSection() {
               placeholder="ค้นหาชื่อ / ห้อง / อีเมล"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-56"
+              className="w-52"
             />
           </div>
 
           {tenantsLoading ? (
             <div className="text-center py-12 text-muted-foreground">กำลังโหลด…</div>
           ) : (
-            <>
-              <div className="rounded-lg border bg-card overflow-x-auto">
-                <Table>
-                  <TableHeader>
+            <div className="rounded-lg border bg-card overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-10 text-center">
+                      <span className="text-xs text-muted-foreground">ไม่ส่ง</span>
+                    </TableHead>
+                    <TableHead>ชื่อผู้เช่า</TableHead>
+                    <TableHead>ตึก/ห้อง</TableHead>
+                    <TableHead>อีเมล</TableHead>
+                    <TableHead>อีเมลแทน</TableHead>
+                    <TableHead className="text-right">การจัดการ</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredTenants.length === 0 ? (
                     <TableRow>
-                      <TableHead>ชื่อผู้เช่า</TableHead>
-                      <TableHead>ตึก/ห้อง</TableHead>
-                      <TableHead>อีเมล</TableHead>
-                      <TableHead>อีเมลแทน</TableHead>
-                      <TableHead className="text-right">การจัดการ</TableHead>
+                      <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                        ไม่มีผู้เช่าในรายการ
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {activeTenants.length === 0 ? (
-                      <TableRow>
-                        <TableCell
-                          colSpan={5}
-                          className="text-center text-muted-foreground py-8"
-                        >
-                          ไม่มีผู้เช่าในรายการ
+                  ) : (
+                    filteredTenants.map((t) => (
+                      <TableRow
+                        key={t.id}
+                        className={t.excluded ? "opacity-50 bg-muted/20" : ""}
+                      >
+                        <TableCell className="text-center">
+                          <Checkbox
+                            checked={t.excluded}
+                            disabled={togglingId === t.id}
+                            onCheckedChange={() => handleToggleExclude(t)}
+                            title={t.excluded ? "คลิกเพื่อเปิดการส่งอีเมล" : "คลิกเพื่อหยุดส่งอีเมล"}
+                          />
                         </TableCell>
-                      </TableRow>
-                    ) : (
-                      activeTenants.map((t) => (
-                        <TableRow key={t.id}>
-                          <TableCell className="font-medium whitespace-nowrap">
-                            {t.prefix}
-                            {t.firstName} {t.lastName}
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap">
-                            {t.building}/{t.roomNumber}
-                          </TableCell>
-                          <TableCell className="text-sm text-muted-foreground">
-                            {t.email}
-                          </TableCell>
-                          <TableCell className="text-sm">
-                            {t.emailOverride ? (
-                              <span className="text-blue-700">{t.emailOverride}</span>
-                            ) : (
-                              <span className="text-muted-foreground text-xs">—</span>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex gap-1.5 justify-end flex-wrap">
+                        <TableCell className="font-medium whitespace-nowrap">
+                          {t.prefix}
+                          {t.firstName} {t.lastName}
+                          {t.excluded && (
+                            <span className="ml-2 text-xs text-muted-foreground font-normal">(ไม่ส่ง)</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {normBuilding(t.building)}/{t.roomNumber}
+                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">
+                          {t.email}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {t.emailOverride ? (
+                            <span className="text-blue-700">{t.emailOverride}</span>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">—</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-1.5 justify-end flex-wrap">
+                            {!t.excluded && (
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -401,86 +497,29 @@ export function AdminEmailRemindersSection() {
                               >
                                 ตั้งนัดส่ง
                               </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => setEmailTenant(t)}
-                              >
-                                แก้ไขอีเมล
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => setHistoryTenant(t)}
-                              >
-                                ประวัติ
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="text-red-600 hover:text-red-700"
-                                onClick={() => handleExclude(t)}
-                                disabled={excludeMut.isPending}
-                              >
-                                ยกเว้น
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-
-              {excludedTenants.length > 0 && (
-                <div className="mt-6">
-                  <h3 className="text-sm font-medium text-muted-foreground mb-2">
-                    รายชื่อที่ถูกยกเว้น ({excludedTenants.length} ราย)
-                  </h3>
-                  <div className="rounded-lg border bg-muted/30 overflow-x-auto">
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>ชื่อผู้เช่า</TableHead>
-                          <TableHead>ตึก/ห้อง</TableHead>
-                          <TableHead>อีเมล</TableHead>
-                          <TableHead className="text-right">การจัดการ</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {excludedTenants.map((t) => (
-                          <TableRow key={t.id} className="opacity-60">
-                            <TableCell className="font-medium whitespace-nowrap">
-                              {t.prefix}
-                              {t.firstName} {t.lastName}
-                            </TableCell>
-                            <TableCell className="whitespace-nowrap">
-                              {t.building}/{t.roomNumber}
-                            </TableCell>
-                            <TableCell className="text-sm text-muted-foreground">
-                              {t.email}
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex justify-end">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleInclude(t)}
-                                  disabled={includeMut.isPending}
-                                >
-                                  เพิ่มกลับ
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </div>
-              )}
-            </>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setEditTenant(t)}
+                            >
+                              แก้ไข
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setHistoryTenant(t)}
+                            >
+                              ประวัติ
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </TabsContent>
 
@@ -513,7 +552,7 @@ export function AdminEmailRemindersSection() {
                         {s.tenantName}
                       </TableCell>
                       <TableCell className="whitespace-nowrap">
-                        {s.building}/{s.roomNumber}
+                        {normBuilding(s.building)}/{s.roomNumber}
                       </TableCell>
                       <TableCell className="whitespace-nowrap">{fmtDate(s.scheduledAt)}</TableCell>
                       <TableCell>{statusBadge(s.status)}</TableCell>
@@ -560,10 +599,10 @@ export function AdminEmailRemindersSection() {
         open={addScheduleTenant != null}
         onClose={() => setAddScheduleTenant(null)}
       />
-      <EmailOverrideDialog
-        tenant={emailTenant}
-        open={emailTenant != null}
-        onClose={() => setEmailTenant(null)}
+      <EditTenantReminderDialog
+        tenant={editTenant}
+        open={editTenant != null}
+        onClose={() => setEditTenant(null)}
       />
       <HistoryDialog
         tenant={historyTenant}
