@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { db, tenantsTable, rentReminderSettingsTable, rentReminderSchedulesTable } from "@workspace/db";
 import { eq, and, isNull, isNotNull, lte, inArray } from "drizzle-orm";
 import { UpsertReminderSettingsBody, CreateReminderSchedulesBody, UpdateReminderScheduleBody } from "@workspace/api-zod";
+import { sendRentReminderEmail } from "../lib/email";
 import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
@@ -222,6 +223,23 @@ router.get("/rent-reminders/tenants/:tenantId/history", async (req, res): Promis
   } catch (err) {
     req.log.error({ err }, "Error fetching reminder history");
     res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.post("/rent-reminders/test-send", async (req, res): Promise<void> => {
+  const { toEmail, tenantName } = req.body as { toEmail?: string; tenantName?: string };
+  if (!toEmail) { res.status(400).json({ error: "toEmail is required" }); return; }
+  try {
+    await sendRentReminderEmail({
+      toEmail,
+      tenantName: tenantName ?? "ผู้เช่าทดสอบ",
+      scheduledAt: new Date(),
+    });
+    res.json({ success: true, message: `ส่งอีเมลทดสอบไปยัง ${toEmail} เรียบร้อย` });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    req.log.error({ err }, "Test email send failed");
+    res.status(500).json({ error: msg });
   }
 });
 
