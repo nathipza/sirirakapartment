@@ -21,6 +21,7 @@ import type {
 
 import type {
   Building,
+  CreateReminderSchedulesInput,
   Employee,
   EmployeeInput,
   ErrorResponse,
@@ -32,6 +33,8 @@ import type {
   ListTenantsParams,
   Partner,
   PartnerInput,
+  ReminderSchedule,
+  ReminderTenant,
   RentPayment,
   RentPaymentInput,
   Resident,
@@ -46,14 +49,17 @@ import type {
   SiteSettings,
   SiteSettingsInput,
   StatusUpdate,
+  SuccessResponse,
   Tenant,
   TenantInput,
   TenantListResponse,
   TenantStats,
   TenantUpdate,
   TenantVerifyResponse,
+  UpdateReminderScheduleInput,
   UploadUrlInput,
   UploadUrlResponse,
+  UpsertReminderSettingsInput,
   VerifyTenantParams
 } from './api.schemas';
 
@@ -3099,6 +3105,592 @@ export function useGetObject<TData = Awaited<ReturnType<typeof getObject>>, TErr
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetObjectQueryOptions(objectPath,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListReminderTenantsUrl = () => {
+
+
+
+
+  return `/api/rent-reminders/tenants`
+}
+
+/**
+ * @summary List eligible tenants for reminders (admin)
+ */
+export const listReminderTenants = async ( options?: RequestInit): Promise<ReminderTenant[]> => {
+
+  return customFetch<ReminderTenant[]>(getListReminderTenantsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListReminderTenantsQueryKey = () => {
+    return [
+    `/api/rent-reminders/tenants`
+    ] as const;
+    }
+
+
+export const getListReminderTenantsQueryOptions = <TData = Awaited<ReturnType<typeof listReminderTenants>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listReminderTenants>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListReminderTenantsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReminderTenants>>> = ({ signal }) => listReminderTenants({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReminderTenants>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListReminderTenantsQueryResult = NonNullable<Awaited<ReturnType<typeof listReminderTenants>>>
+export type ListReminderTenantsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List eligible tenants for reminders (admin)
+ */
+
+export function useListReminderTenants<TData = Awaited<ReturnType<typeof listReminderTenants>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listReminderTenants>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListReminderTenantsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getUpsertReminderSettingsUrl = (tenantId: number,) => {
+
+
+
+
+  return `/api/rent-reminders/settings/${tenantId}`
+}
+
+/**
+ * @summary Upsert reminder settings for a tenant (admin)
+ */
+export const upsertReminderSettings = async (tenantId: number,
+    upsertReminderSettingsInput: UpsertReminderSettingsInput, options?: RequestInit): Promise<ReminderTenant> => {
+
+  return customFetch<ReminderTenant>(getUpsertReminderSettingsUrl(tenantId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      upsertReminderSettingsInput,)
+  }
+);}
+
+
+
+
+export const getUpsertReminderSettingsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertReminderSettings>>, TError,{tenantId: number;data: BodyType<UpsertReminderSettingsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof upsertReminderSettings>>, TError,{tenantId: number;data: BodyType<UpsertReminderSettingsInput>}, TContext> => {
+
+const mutationKey = ['upsertReminderSettings'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof upsertReminderSettings>>, {tenantId: number;data: BodyType<UpsertReminderSettingsInput>}> = (props) => {
+          const {tenantId,data} = props ?? {};
+
+          return  upsertReminderSettings(tenantId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpsertReminderSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof upsertReminderSettings>>>
+    export type UpsertReminderSettingsMutationBody = BodyType<UpsertReminderSettingsInput>
+    export type UpsertReminderSettingsMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Upsert reminder settings for a tenant (admin)
+ */
+export const useUpsertReminderSettings = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof upsertReminderSettings>>, TError,{tenantId: number;data: BodyType<UpsertReminderSettingsInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof upsertReminderSettings>>,
+        TError,
+        {tenantId: number;data: BodyType<UpsertReminderSettingsInput>},
+        TContext
+      > => {
+      return useMutation(getUpsertReminderSettingsMutationOptions(options));
+    }
+
+export const getDeleteReminderSettingsUrl = (tenantId: number,) => {
+
+
+
+
+  return `/api/rent-reminders/settings/${tenantId}`
+}
+
+/**
+ * @summary Exclude a tenant from reminder list (admin)
+ */
+export const deleteReminderSettings = async (tenantId: number, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getDeleteReminderSettingsUrl(tenantId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteReminderSettingsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteReminderSettings>>, TError,{tenantId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteReminderSettings>>, TError,{tenantId: number}, TContext> => {
+
+const mutationKey = ['deleteReminderSettings'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteReminderSettings>>, {tenantId: number}> = (props) => {
+          const {tenantId} = props ?? {};
+
+          return  deleteReminderSettings(tenantId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteReminderSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof deleteReminderSettings>>>
+
+    export type DeleteReminderSettingsMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Exclude a tenant from reminder list (admin)
+ */
+export const useDeleteReminderSettings = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteReminderSettings>>, TError,{tenantId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteReminderSettings>>,
+        TError,
+        {tenantId: number},
+        TContext
+      > => {
+      return useMutation(getDeleteReminderSettingsMutationOptions(options));
+    }
+
+export const getListReminderSchedulesUrl = () => {
+
+
+
+
+  return `/api/rent-reminders/schedules`
+}
+
+/**
+ * @summary List all reminder schedules with status (admin)
+ */
+export const listReminderSchedules = async ( options?: RequestInit): Promise<ReminderSchedule[]> => {
+
+  return customFetch<ReminderSchedule[]>(getListReminderSchedulesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListReminderSchedulesQueryKey = () => {
+    return [
+    `/api/rent-reminders/schedules`
+    ] as const;
+    }
+
+
+export const getListReminderSchedulesQueryOptions = <TData = Awaited<ReturnType<typeof listReminderSchedules>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listReminderSchedules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListReminderSchedulesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReminderSchedules>>> = ({ signal }) => listReminderSchedules({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReminderSchedules>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListReminderSchedulesQueryResult = NonNullable<Awaited<ReturnType<typeof listReminderSchedules>>>
+export type ListReminderSchedulesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all reminder schedules with status (admin)
+ */
+
+export function useListReminderSchedules<TData = Awaited<ReturnType<typeof listReminderSchedules>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listReminderSchedules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListReminderSchedulesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getCreateReminderSchedulesUrl = () => {
+
+
+
+
+  return `/api/rent-reminders/schedules`
+}
+
+/**
+ * @summary Create one or more schedules for a tenant (admin)
+ */
+export const createReminderSchedules = async (createReminderSchedulesInput: CreateReminderSchedulesInput, options?: RequestInit): Promise<ReminderSchedule[]> => {
+
+  return customFetch<ReminderSchedule[]>(getCreateReminderSchedulesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      createReminderSchedulesInput,)
+  }
+);}
+
+
+
+
+export const getCreateReminderSchedulesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReminderSchedules>>, TError,{data: BodyType<CreateReminderSchedulesInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createReminderSchedules>>, TError,{data: BodyType<CreateReminderSchedulesInput>}, TContext> => {
+
+const mutationKey = ['createReminderSchedules'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createReminderSchedules>>, {data: BodyType<CreateReminderSchedulesInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createReminderSchedules(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateReminderSchedulesMutationResult = NonNullable<Awaited<ReturnType<typeof createReminderSchedules>>>
+    export type CreateReminderSchedulesMutationBody = BodyType<CreateReminderSchedulesInput>
+    export type CreateReminderSchedulesMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create one or more schedules for a tenant (admin)
+ */
+export const useCreateReminderSchedules = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReminderSchedules>>, TError,{data: BodyType<CreateReminderSchedulesInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createReminderSchedules>>,
+        TError,
+        {data: BodyType<CreateReminderSchedulesInput>},
+        TContext
+      > => {
+      return useMutation(getCreateReminderSchedulesMutationOptions(options));
+    }
+
+export const getUpdateReminderScheduleUrl = (id: number,) => {
+
+
+
+
+  return `/api/rent-reminders/schedules/${id}`
+}
+
+/**
+ * @summary Update a reminder schedule (admin)
+ */
+export const updateReminderSchedule = async (id: number,
+    updateReminderScheduleInput: UpdateReminderScheduleInput, options?: RequestInit): Promise<ReminderSchedule> => {
+
+  return customFetch<ReminderSchedule>(getUpdateReminderScheduleUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      updateReminderScheduleInput,)
+  }
+);}
+
+
+
+
+export const getUpdateReminderScheduleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateReminderSchedule>>, TError,{id: number;data: BodyType<UpdateReminderScheduleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateReminderSchedule>>, TError,{id: number;data: BodyType<UpdateReminderScheduleInput>}, TContext> => {
+
+const mutationKey = ['updateReminderSchedule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateReminderSchedule>>, {id: number;data: BodyType<UpdateReminderScheduleInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateReminderSchedule(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateReminderScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof updateReminderSchedule>>>
+    export type UpdateReminderScheduleMutationBody = BodyType<UpdateReminderScheduleInput>
+    export type UpdateReminderScheduleMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update a reminder schedule (admin)
+ */
+export const useUpdateReminderSchedule = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateReminderSchedule>>, TError,{id: number;data: BodyType<UpdateReminderScheduleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateReminderSchedule>>,
+        TError,
+        {id: number;data: BodyType<UpdateReminderScheduleInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateReminderScheduleMutationOptions(options));
+    }
+
+export const getDeleteReminderScheduleUrl = (id: number,) => {
+
+
+
+
+  return `/api/rent-reminders/schedules/${id}`
+}
+
+/**
+ * @summary Delete a reminder schedule (admin)
+ */
+export const deleteReminderSchedule = async (id: number, options?: RequestInit): Promise<SuccessResponse> => {
+
+  return customFetch<SuccessResponse>(getDeleteReminderScheduleUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteReminderScheduleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteReminderSchedule>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteReminderSchedule>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteReminderSchedule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteReminderSchedule>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteReminderSchedule(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteReminderScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof deleteReminderSchedule>>>
+
+    export type DeleteReminderScheduleMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a reminder schedule (admin)
+ */
+export const useDeleteReminderSchedule = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteReminderSchedule>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteReminderSchedule>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteReminderScheduleMutationOptions(options));
+    }
+
+export const getGetReminderHistoryUrl = (tenantId: number,) => {
+
+
+
+
+  return `/api/rent-reminders/tenants/${tenantId}/history`
+}
+
+/**
+ * @summary Get send history for a tenant (admin)
+ */
+export const getReminderHistory = async (tenantId: number, options?: RequestInit): Promise<ReminderSchedule[]> => {
+
+  return customFetch<ReminderSchedule[]>(getGetReminderHistoryUrl(tenantId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetReminderHistoryQueryKey = (tenantId: number,) => {
+    return [
+    `/api/rent-reminders/tenants/${tenantId}/history`
+    ] as const;
+    }
+
+
+export const getGetReminderHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getReminderHistory>>, TError = ErrorType<unknown>>(tenantId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReminderHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReminderHistoryQueryKey(tenantId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReminderHistory>>> = ({ signal }) => getReminderHistory(tenantId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(tenantId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReminderHistory>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetReminderHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getReminderHistory>>>
+export type GetReminderHistoryQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get send history for a tenant (admin)
+ */
+
+export function useGetReminderHistory<TData = Awaited<ReturnType<typeof getReminderHistory>>, TError = ErrorType<unknown>>(
+ tenantId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getReminderHistory>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetReminderHistoryQueryOptions(tenantId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

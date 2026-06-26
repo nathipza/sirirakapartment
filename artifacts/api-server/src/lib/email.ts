@@ -550,3 +550,64 @@ export async function sendEmployeeWelcomeEmail(employee: {
     logger.error({ err }, "Failed to send employee welcome email");
   }
 }
+
+const THAI_MONTHS_FULL: Record<number, string> = {
+  1: "มกราคม", 2: "กุมภาพันธ์", 3: "มีนาคม", 4: "เมษายน",
+  5: "พฤษภาคม", 6: "มิถุนายน", 7: "กรกฎาคม", 8: "สิงหาคม",
+  9: "กันยายน", 10: "ตุลาคม", 11: "พฤศจิกายน", 12: "ธันวาคม",
+};
+
+export async function sendRentReminderEmail(params: {
+  toEmail: string;
+  tenantName: string;
+  scheduledAt: Date;
+}): Promise<void> {
+  const transporter = createTransporter();
+  if (!transporter) {
+    throw new Error("SMTP not configured");
+  }
+
+  const baseUrl = getBaseUrl();
+  const d = params.scheduledAt;
+  const month = THAI_MONTHS_FULL[d.getMonth() + 1] ?? "";
+  const buddhistYear = d.getFullYear() + 543;
+
+  const html = `
+    <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
+      ${coverImageHtml(baseUrl)}
+      <h2 style="color:#1d4ed8;">${BRAND}</h2>
+      <p style="color:#555;">${TAGLINE}</p>
+      <p>เรียน คุณ${params.tenantName}</p>
+      <div style="background:#fefce8;border-left:4px solid #ca8a04;padding:16px;margin:16px 0;border-radius:4px;">
+        <p style="margin:0;font-size:15px;font-weight:bold;color:#854d0e;">🔔 แจ้งเตือนชำระค่าที่พักอาศัย</p>
+      </div>
+      <p>ขอเรียนแจ้งให้ท่านดำเนินการชำระค่าที่พักอาศัย ภายในวันที่ 1 ถึงวันที่ 5 เดือน<strong>${month}</strong> พ.ศ. <strong>${buddhistYear}</strong></p>
+      <p>ท่านสามารถชำระค่าที่พักอาศัยผ่านระบบออนไลน์ได้ที่<br/>
+        <a href="https://form-builder--prakanfc8.replit.app/pay" style="color:#1d4ed8;">https://form-builder--prakanfc8.replit.app/pay</a>
+      </p>
+      <div style="background:#fef2f2;border-left:4px solid #dc2626;padding:12px 16px;margin:16px 0;border-radius:4px;font-size:14px;color:#991b1b;">
+        หากชำระเกินระยะเวลาที่กำหนด จะมีค่าปรับและค่าติดตามรวม <strong>วันละ 100 บาท</strong>
+      </div>
+      <p>จึงขอความกรุณาดำเนินการชำระภายในกำหนด เพื่อหลีกเลี่ยงค่าปรับและค่าติดตาม</p>
+      <p style="color:#555;font-size:14px;">หากท่านได้ดำเนินการชำระเรียบร้อยแล้ว กรุณาละเว้นอีเมลฉบับนี้</p>
+      <p>ขอขอบพระคุณที่ให้ความร่วมมือ</p>
+      <p><strong>ขอแสดงความนับถือ<br/>ฝ่ายบริหารอาคาร</strong></p>
+      <p><b>หากมีข้อสงสัย กรุณาติดต่อ:</b></p>
+      <ul>
+        <li>📞 093-7363396 (คุณเบส)</li>
+        <li>📞 082-8253916 (คุณนพ)</li>
+        <li>Email: <a href="mailto:${ADMIN_EMAIL}">${ADMIN_EMAIL}</a></li>
+      </ul>
+      <p style="color:#888;font-size:12px;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:16px;">
+        อีเมลนี้ส่งโดยอัตโนมัติจากระบบ ${BRAND}
+      </p>
+    </div>
+  `;
+
+  await transporter.sendMail({
+    from: `"${BRAND}" <${process.env["SMTP_USER"]}>`,
+    to: params.toEmail,
+    subject: `แจ้งเตือนชำระค่าที่พักอาศัย — ${BRAND}`,
+    html,
+  });
+}

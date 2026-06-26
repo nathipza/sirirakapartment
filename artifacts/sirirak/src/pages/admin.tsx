@@ -9,6 +9,7 @@ import { AdminResidentsSection } from "@/pages/admin-residents";
 import { AdminSettingsSection } from "@/pages/admin-settings";
 import { AdminEmployeesSection } from "@/pages/admin-employees";
 import { AdminRentPaymentsSection } from "@/pages/admin-rent-payments";
+import { AdminEmailRemindersSection } from "@/pages/admin-email-reminders";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -539,7 +540,7 @@ function DeleteTenantConfirm({ tenant, onClose, onDeleted }: {
 }
 
 function AdminDashboard({ logout }: { logout: () => void }) {
-  const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "employees" | "settings" | "rent-payments">("tenants");
+  const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "employees" | "settings" | "rent-payments" | "email-reminders">("tenants");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -633,6 +634,7 @@ function AdminDashboard({ logout }: { logout: () => void }) {
                 { key: "rooms", icon: <BedDouble className="w-4 h-4" />, label: "ห้องพัก" },
                 { key: "employees", icon: <Briefcase className="w-4 h-4" />, label: "พนักงาน" },
                 { key: "rent-payments", icon: <span className="text-sm">💰</span>, label: "ลูกค้าเก่าโอนค่าเช่า" },
+                { key: "email-reminders", icon: <span className="text-sm">📧</span>, label: "อีเมลเตือนชำระค่าเช่า" },
                 { key: "settings", icon: <Settings className="w-4 h-4" />, label: "ตั้งค่า" },
               ] as const
             ).map(({ key, icon, label }) => (
@@ -664,6 +666,8 @@ function AdminDashboard({ logout }: { logout: () => void }) {
           <AdminEmployeesSection />
         ) : tab === "rent-payments" ? (
           <AdminRentPaymentsSection />
+        ) : tab === "email-reminders" ? (
+          <AdminEmailRemindersSection />
         ) : (
           <>
         {/* Stats */}

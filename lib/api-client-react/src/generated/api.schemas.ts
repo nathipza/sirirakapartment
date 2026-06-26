@@ -13,6 +13,10 @@ export interface ErrorResponse {
   error: string;
 }
 
+export interface SuccessResponse {
+  success: boolean;
+}
+
 export interface TenantUpdate {
   prefix?: string;
   firstName?: string;
@@ -600,6 +604,47 @@ export interface RentPayment {
   transferTime: string;
   slipPaths: string;
   createdAt: string;
+}
+
+export interface ReminderTenant {
+  id: number;
+  prefix: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  building: string;
+  roomNumber: string;
+  moveInDate?: string | null;
+  emailOverride: string | null;
+  excluded: boolean;
+}
+
+export interface ReminderSchedule {
+  id: number;
+  tenantId: number;
+  tenantName: string;
+  building: string;
+  roomNumber: string;
+  scheduledAt: string;
+  status: string;
+  sentAt?: string | null;
+  errorMessage?: string | null;
+  emailUsed?: string | null;
+  createdAt: string;
+}
+
+export interface CreateReminderSchedulesInput {
+  tenantId: number;
+  scheduledAts: string[];
+}
+
+export interface UpdateReminderScheduleInput {
+  scheduledAt?: string;
+}
+
+export interface UpsertReminderSettingsInput {
+  emailOverride?: string | null;
 }
 
 export interface RentPaymentInput {

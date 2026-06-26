@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { db, buildingsTable } from "@workspace/db";
 import { count } from "drizzle-orm";
+import { startReminderScheduler } from "./lib/reminderScheduler";
 
 const rawPort = process.env["PORT"];
 
@@ -40,4 +41,5 @@ app.listen(port, (err) => {
   logger.info({ port }, "Server listening");
   // Seed default buildings in the background after server is up
   seedBuildings().catch((e) => logger.error({ err: e }, "Background seed failed"));
+  startReminderScheduler();
 });

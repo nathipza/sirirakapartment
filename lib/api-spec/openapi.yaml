@@ -26,6 +26,8 @@ tags:
     description: Site settings
   - name: rentPayments
     description: Rent payment submissions (existing tenants)
+  - name: rentReminders
+    description: Rent reminder email scheduling (admin only)
 paths:
   /healthz:
     get:
@@ -994,6 +996,160 @@ paths:
         "404":
           description: Not found
 
+  /rent-reminders/tenants:
+    get:
+      operationId: listReminderTenants
+      tags: [rentReminders]
+      summary: List eligible tenants for reminders (admin)
+      responses:
+        "200":
+          description: List of tenants with reminder settings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReminderTenant"
+
+  /rent-reminders/settings/{tenantId}:
+    put:
+      operationId: upsertReminderSettings
+      tags: [rentReminders]
+      summary: Upsert reminder settings for a tenant (admin)
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertReminderSettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReminderTenant"
+    delete:
+      operationId: deleteReminderSettings
+      tags: [rentReminders]
+      summary: Exclude a tenant from reminder list (admin)
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Excluded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /rent-reminders/schedules:
+    get:
+      operationId: listReminderSchedules
+      tags: [rentReminders]
+      summary: List all reminder schedules with status (admin)
+      responses:
+        "200":
+          description: List of schedules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReminderSchedule"
+    post:
+      operationId: createReminderSchedules
+      tags: [rentReminders]
+      summary: Create one or more schedules for a tenant (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReminderSchedulesInput"
+      responses:
+        "201":
+          description: Created schedules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReminderSchedule"
+
+  /rent-reminders/schedules/{id}:
+    put:
+      operationId: updateReminderSchedule
+      tags: [rentReminders]
+      summary: Update a reminder schedule (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateReminderScheduleInput"
+      responses:
+        "200":
+          description: Updated schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReminderSchedule"
+    delete:
+      operationId: deleteReminderSchedule
+      tags: [rentReminders]
+      summary: Delete a reminder schedule (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /rent-reminders/tenants/{tenantId}/history:
+    get:
+      operationId: getReminderHistory
+      tags: [rentReminders]
+      summary: Get send history for a tenant (admin)
+      parameters:
+        - name: tenantId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: History
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReminderSchedule"
+
 components:
   schemas:
     HealthStatus:
@@ -1011,6 +1167,14 @@ components:
           type: string
       required:
         - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
 
     TenantUpdate:
       type: object
@@ -1947,6 +2111,94 @@ components:
         createdAt:
           type: string
           format: date-time
+
+    ReminderTenant:
+      type: object
+      required: [id, prefix, firstName, lastName, email, phone, building, roomNumber, emailOverride, excluded]
+      properties:
+        id:
+          type: integer
+        prefix:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        building:
+          type: string
+        roomNumber:
+          type: string
+        moveInDate:
+          type: string
+          nullable: true
+        emailOverride:
+          type: string
+          nullable: true
+        excluded:
+          type: boolean
+
+    ReminderSchedule:
+      type: object
+      required: [id, tenantId, tenantName, building, roomNumber, scheduledAt, status, createdAt]
+      properties:
+        id:
+          type: integer
+        tenantId:
+          type: integer
+        tenantName:
+          type: string
+        building:
+          type: string
+        roomNumber:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+        sentAt:
+          type: string
+          format: date-time
+          nullable: true
+        errorMessage:
+          type: string
+          nullable: true
+        emailUsed:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateReminderSchedulesInput:
+      type: object
+      required: [tenantId, scheduledAts]
+      properties:
+        tenantId:
+          type: integer
+        scheduledAts:
+          type: array
+          items:
+            type: string
+            format: date-time
+
+    UpdateReminderScheduleInput:
+      type: object
+      properties:
+        scheduledAt:
+          type: string
+          format: date-time
+
+    UpsertReminderSettingsInput:
+      type: object
+      properties:
+        emailOverride:
+          type: string
+          nullable: true
 
     RentPaymentInput:
       type: object

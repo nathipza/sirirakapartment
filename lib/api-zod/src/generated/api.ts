@@ -1267,3 +1267,149 @@ export const GetObjectParams = zod.object({
 })
 
 
+/**
+ * @summary List eligible tenants for reminders (admin)
+ */
+export const ListReminderTenantsResponseItem = zod.object({
+  "id": zod.number(),
+  "prefix": zod.string(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "moveInDate": zod.string().nullish(),
+  "emailOverride": zod.string().nullable(),
+  "excluded": zod.boolean()
+})
+export const ListReminderTenantsResponse = zod.array(ListReminderTenantsResponseItem)
+
+
+/**
+ * @summary Upsert reminder settings for a tenant (admin)
+ */
+export const UpsertReminderSettingsParams = zod.object({
+  "tenantId": zod.coerce.number()
+})
+
+export const UpsertReminderSettingsBody = zod.object({
+  "emailOverride": zod.string().nullish()
+})
+
+export const UpsertReminderSettingsResponse = zod.object({
+  "id": zod.number(),
+  "prefix": zod.string(),
+  "firstName": zod.string(),
+  "lastName": zod.string(),
+  "email": zod.string(),
+  "phone": zod.string(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "moveInDate": zod.string().nullish(),
+  "emailOverride": zod.string().nullable(),
+  "excluded": zod.boolean()
+})
+
+
+/**
+ * @summary Exclude a tenant from reminder list (admin)
+ */
+export const DeleteReminderSettingsParams = zod.object({
+  "tenantId": zod.coerce.number()
+})
+
+export const DeleteReminderSettingsResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+/**
+ * @summary List all reminder schedules with status (admin)
+ */
+export const ListReminderSchedulesResponseItem = zod.object({
+  "id": zod.number(),
+  "tenantId": zod.number(),
+  "tenantName": zod.string(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "scheduledAt": zod.coerce.date(),
+  "status": zod.string(),
+  "sentAt": zod.coerce.date().nullish(),
+  "errorMessage": zod.string().nullish(),
+  "emailUsed": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+export const ListReminderSchedulesResponse = zod.array(ListReminderSchedulesResponseItem)
+
+
+/**
+ * @summary Create one or more schedules for a tenant (admin)
+ */
+export const CreateReminderSchedulesBody = zod.object({
+  "tenantId": zod.number(),
+  "scheduledAts": zod.array(zod.coerce.date())
+})
+
+
+/**
+ * @summary Update a reminder schedule (admin)
+ */
+export const UpdateReminderScheduleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateReminderScheduleBody = zod.object({
+  "scheduledAt": zod.coerce.date().optional()
+})
+
+export const UpdateReminderScheduleResponse = zod.object({
+  "id": zod.number(),
+  "tenantId": zod.number(),
+  "tenantName": zod.string(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "scheduledAt": zod.coerce.date(),
+  "status": zod.string(),
+  "sentAt": zod.coerce.date().nullish(),
+  "errorMessage": zod.string().nullish(),
+  "emailUsed": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a reminder schedule (admin)
+ */
+export const DeleteReminderScheduleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteReminderScheduleResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+/**
+ * @summary Get send history for a tenant (admin)
+ */
+export const GetReminderHistoryParams = zod.object({
+  "tenantId": zod.coerce.number()
+})
+
+export const GetReminderHistoryResponseItem = zod.object({
+  "id": zod.number(),
+  "tenantId": zod.number(),
+  "tenantName": zod.string(),
+  "building": zod.string(),
+  "roomNumber": zod.string(),
+  "scheduledAt": zod.coerce.date(),
+  "status": zod.string(),
+  "sentAt": zod.coerce.date().nullish(),
+  "errorMessage": zod.string().nullish(),
+  "emailUsed": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+export const GetReminderHistoryResponse = zod.array(GetReminderHistoryResponseItem)
+
+
