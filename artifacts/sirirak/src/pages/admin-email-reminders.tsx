@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
-const BUILDINGS = ["ทั้งหมด", "A", "B", "C"];
+const BUILDINGS = ["ทั้งหมด", "อาคาร A", "อาคาร B", "อาคาร C"];
 
 function statusBadge(status: string) {
   if (status === "sent")
@@ -336,7 +336,7 @@ export function AdminEmailRemindersSection() {
                     : "bg-background text-muted-foreground border-border hover:border-primary/50",
                 ].join(" ")}
               >
-                {b === "ทั้งหมด" ? "ทั้งหมด" : `ตึก ${b}`}
+                {b}
               </button>
             ))}
             <Input
