@@ -458,7 +458,7 @@ function EditTenantDialog({ tenant, onClose, onSaved }: {
           <div>
             <p className="font-semibold border-b border-border pb-1 mb-3">ข้อมูลการเช่า</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {ff("อาคาร", "building", { placeholder: "A หรือ B" })}
+              {ff("อาคาร", "building", { placeholder: "เช่น ตึก A" })}
               {ff("เลขห้อง", "roomNumber")}
               {ff("วันที่เข้าอยู่", "moveInDate", { type: "date" })}
               {ff("ระยะเวลาเช่า", "rentalDuration")}

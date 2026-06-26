@@ -408,7 +408,7 @@ function calculateAge(birthDate: string): number {
   return age;
 }
 
-const BUILDINGS = ["อาคาร A", "อาคาร B", "อาคาร C"];
+const BUILDINGS = ["ตึก A", "ตึก B", "ตึก C"];
 const ROOMS = ["101","102","103","201","202","203","301","302","303","401","402","403"];
 const DURATIONS_TH = ["1 เดือน", "3 เดือน", "6 เดือน", "12 เดือน"];
 const DURATIONS_EN = ["1 Month", "3 Months", "6 Months", "12 Months"];

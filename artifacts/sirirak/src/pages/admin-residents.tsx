@@ -266,7 +266,7 @@ function ResidentFormModal({
                     </SelectContent>
                   </Select>
                 ) : (
-                  <Input value={building} onChange={(e) => setBuilding(e.target.value)} placeholder="เช่น อาคาร A" />
+                  <Input value={building} onChange={(e) => setBuilding(e.target.value)} placeholder="เช่น ตึก A" />
                 )}
               </div>
               <div className="space-y-1.5">

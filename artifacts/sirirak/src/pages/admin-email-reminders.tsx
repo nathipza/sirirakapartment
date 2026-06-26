@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
-const BUILDINGS = ["ทั้งหมด", "อาคาร A", "อาคาร B", "อาคาร C"];
+const BUILDINGS = ["ทั้งหมด", "ตึก A", "ตึก B", "ตึก C"];
 
 function statusBadge(status: string) {
   if (status === "sent")
