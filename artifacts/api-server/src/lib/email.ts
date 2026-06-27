@@ -571,6 +571,10 @@ export async function sendRentReminderEmail(params: {
   const d = params.scheduledAt;
   const month = THAI_MONTHS_FULL[d.getMonth() + 1] ?? "";
   const buddhistYear = d.getFullYear() + 543;
+  // Due date = 1st–5th of the month AFTER the send date (auto-calculated, crosses year boundary automatically)
+  const nextMonthDate = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  const dueMonth = THAI_MONTHS_FULL[nextMonthDate.getMonth() + 1] ?? "";
+  const dueYear = nextMonthDate.getFullYear() + 543;
 
   const html = `
     <div style="font-family:'Sarabun',sans-serif;max-width:600px;margin:0 auto;padding:24px;">
@@ -591,7 +595,7 @@ export async function sendRentReminderEmail(params: {
       </p>
 
       <p style="font-size:15px;line-height:1.8;color:#333;">
-        กรุณาดำเนินการชำระค่าที่พักอาศัย <strong>ภายในวันที่ 1–5 ของเดือน</strong>
+        กรุณาชำระค่าเช่าที่พักอาศัย<strong>ภายในวันที่ 1 - 5 ${dueMonth} ${dueYear}</strong>
         ผ่านระบบออนไลน์ได้ที่:<br/>
         <a href="https://form-builder--prakanfc8.replit.app/pay" style="color:#1d4ed8;font-weight:bold;">
           https://form-builder--prakanfc8.replit.app/pay

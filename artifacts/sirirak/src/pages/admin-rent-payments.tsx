@@ -467,7 +467,10 @@ function BuildingTable({ building, payments, onEdit, onDelete, onDetail, onHisto
 
 /* ─── Main Section ────────────────────────────────────────────── */
 export function AdminRentPaymentsSection() {
-  const { data: payments = [], isLoading } = useListRentPayments<RentPayment[]>();
+  const { data: payments = [], isLoading } = useListRentPayments<RentPayment[]>(
+    undefined,
+    { query: { queryKey: ["listRentPayments"], refetchInterval: 5000, refetchOnWindowFocus: true } }
+  );
 
   const [detailPayment, setDetailPayment] = useState<RentPayment | null>(null);
   const [editPayment, setEditPayment] = useState<RentPayment | null>(null);
