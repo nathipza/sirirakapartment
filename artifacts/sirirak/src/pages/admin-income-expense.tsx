@@ -253,17 +253,21 @@ function RecordFormDialog({
   building,
   mode,
   initial,
+  initialForm,
   onClose,
   onSaved,
 }: {
   building: string;
   mode: "add" | "edit";
   initial?: IERecord;
+  initialForm?: FormState;
   onClose: () => void;
   onSaved: () => void;
 }) {
   const qc = useQueryClient();
-  const [form, setForm] = useState<FormState>(initial ? recordToForm(initial) : emptyForm(building));
+  const [form, setForm] = useState<FormState>(
+    initialForm ?? (initial ? recordToForm(initial) : emptyForm(building))
+  );
   const [error, setError] = useState("");
 
   const set = (k: keyof FormState, v: string) => setForm((prev) => ({ ...prev, [k]: v }));
@@ -891,6 +895,7 @@ function BuildingSection({ building }: { building: "A" | "B" }) {
 
   // dialogs
   const [addOpen, setAddOpen] = useState(false);
+  const [copyData, setCopyData] = useState<FormState | null>(null);
   const [editRecord, setEditRecord] = useState<IERecord | null>(null);
   const [viewRecord, setViewRecord] = useState<IERecord | null>(null);
   const [deleteRecord, setDeleteRecord] = useState<IERecord | null>(null);
@@ -917,11 +922,10 @@ function BuildingSection({ building }: { building: "A" | "B" }) {
 
   const copyRecord = (r: IERecord) => {
     const copy = recordToForm(r);
-    const today = new Date().toISOString().slice(0, 10);
-    setEditRecord(null);
-    setTimeout(() => {
-      setAddOpen(true);
-    }, 50);
+    // reset to today's date, keep all amounts and notes
+    copy.recordedDate = new Date().toISOString().slice(0, 10);
+    setCopyData(copy);
+    setAddOpen(true);
   };
 
   const yearOptions = (() => {
@@ -966,7 +970,7 @@ function BuildingSection({ building }: { building: "A" | "B" }) {
             <Download className="w-3.5 h-3.5 mr-1" />
             Backup
           </Button>
-          <Button size="sm" className="h-8 text-xs" onClick={() => setAddOpen(true)}>
+          <Button size="sm" className="h-8 text-xs" onClick={() => { setCopyData(null); setAddOpen(true); }}>
             <Plus className="w-3.5 h-3.5 mr-1" />
             เพิ่มข้อมูล
           </Button>
@@ -1078,7 +1082,7 @@ function BuildingSection({ building }: { building: "A" | "B" }) {
                       <Button size="icon" variant="outline" className="h-7 w-7 shrink-0 text-blue-600 border-blue-200 hover:bg-blue-50" title="แก้ไข" onClick={() => setEditRecord(r)} disabled={r.isLocked}>
                         <Pencil className="w-3.5 h-3.5" />
                       </Button>
-                      <Button size="icon" variant="outline" className="h-7 w-7 shrink-0 text-green-600 border-green-200 hover:bg-green-50" title="คัดลอก" onClick={() => { setAddOpen(true); }}>
+                      <Button size="icon" variant="outline" className="h-7 w-7 shrink-0 text-green-600 border-green-200 hover:bg-green-50" title="คัดลอกข้อมูล" onClick={() => copyRecord(r)}>
                         <Copy className="w-3.5 h-3.5" />
                       </Button>
                       <Button size="icon" variant="ghost" className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10" title="ลบ" onClick={() => setDeleteRecord(r)} disabled={r.isLocked}>
@@ -1101,8 +1105,9 @@ function BuildingSection({ building }: { building: "A" | "B" }) {
         <RecordFormDialog
           building={building}
           mode="add"
-          onClose={() => setAddOpen(false)}
-          onSaved={() => setAddOpen(false)}
+          initialForm={copyData ?? undefined}
+          onClose={() => { setAddOpen(false); setCopyData(null); }}
+          onSaved={() => { setAddOpen(false); setCopyData(null); }}
         />
       )}
       {editRecord && (
