@@ -11,6 +11,7 @@ import { publicSettingsRouter, adminSettingsRouter } from "./settings";
 import { rentPaymentsPublicRouter, rentPaymentsAdminRouter } from "./rent-payments";
 import { rentRemindersRouter } from "./rent-reminders";
 import { incomeExpenseRouter } from "./income-expense";
+import { operatingExpensesRouter } from "./operating-expenses";
 import { requireAdmin } from "../middleware/requireAdmin";
 import { CreateTenantBody } from "@workspace/api-zod";
 import { db, tenantsTable } from "@workspace/db";
@@ -130,5 +131,6 @@ router.use(requireAdmin, adminSettingsRouter);
 router.use(requireAdmin, rentPaymentsAdminRouter);
 router.use(requireAdmin, rentRemindersRouter);
 router.use(requireAdmin, incomeExpenseRouter);
+router.use(requireAdmin, operatingExpensesRouter);
 
 export default router;

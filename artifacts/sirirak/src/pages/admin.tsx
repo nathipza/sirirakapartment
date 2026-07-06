@@ -11,6 +11,8 @@ import { AdminEmployeesSection } from "@/pages/admin-employees";
 import { AdminRentPaymentsSection } from "@/pages/admin-rent-payments";
 import { AdminEmailRemindersSection } from "@/pages/admin-email-reminders";
 import { AdminIncomeExpenseSection } from "@/pages/admin-income-expense";
+import { AdminOperatingExpensesSection } from "@/pages/admin-operating-expenses";
+import { AdminProfitLossSection } from "@/pages/admin-profit-loss";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -565,7 +567,7 @@ function DeleteTenantConfirm({ tenant, onClose, onDeleted }: {
 }
 
 function AdminDashboard({ logout }: { logout: () => void }) {
-  const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "employees" | "settings" | "rent-payments" | "email-reminders" | "income-expense">("tenants");
+  const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "employees" | "settings" | "rent-payments" | "email-reminders" | "income-expense" | "operating-expenses" | "profit-loss">("tenants");
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -666,6 +668,8 @@ function AdminDashboard({ logout }: { logout: () => void }) {
                 { key: "rent-payments", icon: <span className="text-sm">💰</span>, label: "ลูกค้าเก่าโอนค่าเช่า" },
                 { key: "email-reminders", icon: <span className="text-sm">📧</span>, label: "อีเมลเตือนชำระค่าเช่า" },
                 { key: "income-expense", icon: <span className="text-sm">📊</span>, label: "รายรับรายจ่าย" },
+                { key: "operating-expenses", icon: <span className="text-sm">💸</span>, label: "ค่าใช้จ่ายกิจการ" },
+                { key: "profit-loss", icon: <span className="text-sm">📈</span>, label: "สรุปกำไร-ขาดทุน" },
                 { key: "settings", icon: <Settings className="w-4 h-4" />, label: "ตั้งค่า" },
               ] as const
             ).map(({ key, icon, label }) => (
@@ -701,6 +705,10 @@ function AdminDashboard({ logout }: { logout: () => void }) {
           <AdminEmailRemindersSection />
         ) : tab === "income-expense" ? (
           <IEErrorBoundary><AdminIncomeExpenseSection /></IEErrorBoundary>
+        ) : tab === "operating-expenses" ? (
+          <AdminOperatingExpensesSection />
+        ) : tab === "profit-loss" ? (
+          <AdminProfitLossSection />
         ) : (
           <>
         {/* Stats */}

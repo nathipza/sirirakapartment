@@ -4,3 +4,4 @@
 - [Admin tab scroll-to-top](admin-tab-scroll.md) — switching admin tabs must call window.scrollTo({top:0,behavior:"instant"}) or shorter-content tabs appear blank when user was scrolled down on a longer tab.
 - [Admin document preview](document-preview.md) — all admin doc previews use one shared DocThumbnail (open-in-new-tab thumbnail); custom lightbox/zoom viewers were abandoned. Don't reintroduce them.
 - [Orval Body vs Input schema naming](orval-body-input-naming.md) — OpenAPI request-body schemas named `*Body` get dual-exported (Zod validator in api.ts + TS type in types/), causing TS2308 duplicate export conflict; use `*Input` suffix instead to avoid this.
+- [Standalone module pattern](standalone-module-pattern.md) — new DB-backed admin modules must: add schema to lib/db/src/schema/ + export from its index.ts, run typecheck:libs (rebuilds declarations), add route file + register in routes/index.ts, add frontend page + import in admin.tsx.
