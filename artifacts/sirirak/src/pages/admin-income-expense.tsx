@@ -729,6 +729,8 @@ function CombinedSummaryDialog({ onClose }: { onClose: () => void }) {
     totalOutstanding: dA.totalOutstanding + dB.totalOutstanding,
     paidCount: dA.paidCount + dB.paidCount,
     unpaidCount: dA.unpaidCount + dB.unpaidCount,
+    thisMonthIncome: (dA.thisMonthIncome ?? 0) + (dB.thisMonthIncome ?? 0),
+    thisYearIncome: (dA.thisYearIncome ?? 0) + (dB.thisYearIncome ?? 0),
   } : null;
 
   const rows = (label: string, d?: Dashboard) => [
