@@ -3,3 +3,4 @@ export * from "./rooms";
 export * from "./residents";
 export * from "./rent-payments";
 export * from "./rent-reminders";
+export * from "./income-expense";
