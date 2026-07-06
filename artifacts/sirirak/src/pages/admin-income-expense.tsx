@@ -996,17 +996,17 @@ function BuildingSection({ building }: { building: "A" | "B" }) {
           value={filterRoom}
           onChange={(e) => setFilterRoom(e.target.value)}
         />
-        <Select value={filterYear} onValueChange={setFilterYear}>
+        <Select value={filterYear || "_all"} onValueChange={(v) => setFilterYear(v === "_all" ? "" : v)}>
           <SelectTrigger className="h-8 text-xs w-28"><SelectValue placeholder="ทุกปี" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="">ทุกปี</SelectItem>
+            <SelectItem value="_all">ทุกปี</SelectItem>
             {yearOptions.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Select value={filterMonth} onValueChange={setFilterMonth}>
+        <Select value={filterMonth || "_all"} onValueChange={(v) => setFilterMonth(v === "_all" ? "" : v)}>
           <SelectTrigger className="h-8 text-xs w-32"><SelectValue placeholder="ทุกเดือน" /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="">ทุกเดือน</SelectItem>
+            <SelectItem value="_all">ทุกเดือน</SelectItem>
             {THAI_MONTHS.map((m, i) => <SelectItem key={i + 1} value={String(i + 1)}>{m}</SelectItem>)}
           </SelectContent>
         </Select>
