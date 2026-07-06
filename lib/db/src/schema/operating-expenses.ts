@@ -11,6 +11,7 @@ export const operatingExpensesTable = pgTable("operating_expenses", {
   recipient: text("recipient").notNull().default(""),
   amount: real("amount").notNull().default(0),
   notes: text("notes"),
+  payers: text("payers"),
   recordedBy: text("recorded_by").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

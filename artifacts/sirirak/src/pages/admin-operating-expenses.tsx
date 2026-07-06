@@ -39,6 +39,8 @@ const THAI_MONTHS = [
 
 // ─── types ─────────────────────────────────────────────────────────────────────
 
+type PayerEntry = { name: string; amount: number };
+
 type OERecord = {
   id: number;
   building: string;
@@ -50,10 +52,16 @@ type OERecord = {
   recipient: string;
   amount: number;
   notes: string | null;
+  payers: string | null;
   recordedBy: string;
   createdAt: string;
   updatedAt: string;
 };
+
+function parsePayers(raw: string | null | undefined): PayerEntry[] {
+  if (!raw) return [];
+  try { return JSON.parse(raw) as PayerEntry[]; } catch { return []; }
+}
 
 type OEDashboard = {
   thisMonthTotal: number;
@@ -84,6 +92,10 @@ type FormState = {
   recipient: string;
   amount: string;
   notes: string;
+  nopChecked: boolean;
+  nopAmount: string;
+  besChecked: boolean;
+  besAmount: string;
 };
 
 // ─── helpers ───────────────────────────────────────────────────────────────────
@@ -151,10 +163,17 @@ function emptyForm(): FormState {
     recipient: "",
     amount: "",
     notes: "",
+    nopChecked: false,
+    nopAmount: "",
+    besChecked: false,
+    besAmount: "",
   };
 }
 
 function recordToForm(r: OERecord): FormState {
+  const payers = parsePayers(r.payers);
+  const nop = payers.find((p) => p.name === "นพ");
+  const bes = payers.find((p) => p.name === "เบส");
   return {
     expenseDate: r.expenseDate,
     month: String(r.month),
@@ -164,6 +183,10 @@ function recordToForm(r: OERecord): FormState {
     recipient: r.recipient,
     amount: String(r.amount),
     notes: r.notes ?? "",
+    nopChecked: !!nop,
+    nopAmount: nop ? String(nop.amount) : "",
+    besChecked: !!bes,
+    besAmount: bes ? String(bes.amount) : "",
   };
 }
 
@@ -204,6 +227,9 @@ function RecordFormDialog({
 
   const mut = useMutation({
     mutationFn: () => {
+      const payers: PayerEntry[] = [];
+      if (form.nopChecked) payers.push({ name: "นพ", amount: parseFloat(form.nopAmount) || 0 });
+      if (form.besChecked) payers.push({ name: "เบส", amount: parseFloat(form.besAmount) || 0 });
       const body = {
         building,
         expenseDate: form.expenseDate,
@@ -214,6 +240,7 @@ function RecordFormDialog({
         recipient: form.recipient.trim(),
         amount: parseFloat(form.amount) || 0,
         notes: form.notes.trim() || undefined,
+        payers: payers.length > 0 ? payers : undefined,
       };
       if (isEdit && record)
         return apiFetch(`/api/admin/operating-expenses/${record.id}`, { method: "PUT", body: JSON.stringify(body) });
@@ -323,6 +350,72 @@ function RecordFormDialog({
               placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"
             />
           </div>
+
+          {/* ─── ผู้ชำระเงิน ─── */}
+          <div className="space-y-2 border rounded-md p-3 bg-muted/30">
+            <Label className="text-sm font-semibold">ผู้ชำระเงิน</Label>
+            <div className="space-y-2">
+              {/* นพ */}
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 cursor-pointer min-w-[56px]">
+                  <input
+                    type="checkbox"
+                    checked={form.nopChecked}
+                    onChange={(e) => setForm(f => ({
+                      ...f,
+                      nopChecked: e.target.checked,
+                      nopAmount: e.target.checked ? f.nopAmount : "",
+                    }))}
+                    className="w-4 h-4 accent-blue-600"
+                  />
+                  <span className="text-sm font-medium">นพ</span>
+                </label>
+                <div className="flex items-center gap-1 flex-1">
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.nopAmount}
+                    onChange={(e) => set("nopAmount", e.target.value)}
+                    disabled={!form.nopChecked}
+                    placeholder="0.00"
+                    className="h-8 text-sm"
+                  />
+                  <span className="text-xs text-muted-foreground shrink-0">บาท</span>
+                </div>
+              </div>
+              {/* เบส */}
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-2 cursor-pointer min-w-[56px]">
+                  <input
+                    type="checkbox"
+                    checked={form.besChecked}
+                    onChange={(e) => setForm(f => ({
+                      ...f,
+                      besChecked: e.target.checked,
+                      besAmount: e.target.checked ? f.besAmount : "",
+                    }))}
+                    className="w-4 h-4 accent-blue-600"
+                  />
+                  <span className="text-sm font-medium">เบส</span>
+                </label>
+                <div className="flex items-center gap-1 flex-1">
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.besAmount}
+                    onChange={(e) => set("besAmount", e.target.value)}
+                    disabled={!form.besChecked}
+                    placeholder="0.00"
+                    className="h-8 text-sm"
+                  />
+                  <span className="text-xs text-muted-foreground shrink-0">บาท</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {err && (
             <p className="text-destructive text-xs bg-destructive/10 px-3 py-2 rounded">{err}</p>
           )}
@@ -371,6 +464,18 @@ function ViewDialog({ record, onClose }: { record: OERecord; onClose: () => void
           <div className="space-y-1 pt-3 pb-3">
             <Row label="จำนวนเงิน" value={formatAmt(record.amount) + " บาท"} />
             <Row label="หมายเหตุ" value={record.notes || "—"} />
+            {(() => {
+              const payers = parsePayers(record.payers);
+              if (payers.length === 0) return null;
+              return (
+                <div className="flex gap-3 py-0.5">
+                  <span className="text-muted-foreground shrink-0 w-32">ผู้ชำระเงิน</span>
+                  <span className="font-medium">
+                    {payers.map((p) => `${p.name} ${formatAmt(p.amount)} บาท`).join(" · ")}
+                  </span>
+                </div>
+              );
+            })()}
           </div>
           <div className="space-y-1 pt-3 text-xs text-muted-foreground">
             <Row label="บันทึกโดย" value={record.recordedBy} />

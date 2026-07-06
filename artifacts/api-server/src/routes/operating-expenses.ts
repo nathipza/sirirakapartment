@@ -58,6 +58,11 @@ function fmt(r: typeof operatingExpensesTable.$inferSelect) {
 
 // ─── validation ────────────────────────────────────────────────────────────────
 
+const PayerEntry = z.object({
+  name: z.string(),
+  amount: z.number().min(0),
+});
+
 const CreateBody = z.object({
   building: z.enum(["A", "B"]),
   expenseDate: z.string().min(1),
@@ -68,6 +73,7 @@ const CreateBody = z.object({
   recipient: z.string().default(""),
   amount: z.number().min(0),
   notes: z.string().optional(),
+  payers: z.array(PayerEntry).optional(),
 });
 
 // ─── list records ──────────────────────────────────────────────────────────────
@@ -248,6 +254,7 @@ operatingExpensesRouter.post("/admin/operating-expenses", async (req, res): Prom
         recipient: data.recipient ?? "",
         amount: data.amount,
         notes: data.notes ?? null,
+        payers: data.payers && data.payers.length > 0 ? JSON.stringify(data.payers) : null,
         recordedBy: actorEmail(req),
       })
       .returning();
@@ -308,6 +315,7 @@ operatingExpensesRouter.put("/admin/operating-expenses/:id", async (req, res): P
         recipient: data.recipient ?? "",
         amount: data.amount,
         notes: data.notes ?? null,
+        payers: data.payers && data.payers.length > 0 ? JSON.stringify(data.payers) : null,
       })
       .where(eq(operatingExpensesTable.id, id))
       .returning();
