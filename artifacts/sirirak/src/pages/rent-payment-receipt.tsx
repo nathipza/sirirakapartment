@@ -126,16 +126,29 @@ function ReceiptDocument({
     >
       {/* Header */}
       <div style={{ borderBottom: "2px solid #1a56db", paddingBottom: "16px", marginBottom: "20px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px" }}>
-          {/* Left: business info */}
-          <div>
-            <div style={{ fontSize: "18px", fontWeight: "700", color: "#1a56db", letterSpacing: "0.3px" }}>
-              Sirirak Apartment Songkhla
-            </div>
-            <div style={{ fontSize: "11px", color: "#555", marginTop: "4px", lineHeight: "1.7" }}>
-              17/4 และ 17/5 ถนนราษฎร์อุทิศ 1 ตำบลบ่อยาง<br />
-              อำเภอเมืองสงขลา จังหวัดสงขลา 90000<br />
-              โทร: 093-7363396 (คุณเบส) · 082-8253916 (คุณนพ)
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px" }}>
+          {/* Left: logo + business info */}
+          <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+            <img
+              src="/sirirak-logo.png"
+              alt="Sirirak Apartment Logo"
+              style={{
+                width: "80px",
+                height: "80px",
+                objectFit: "contain",
+                flexShrink: 0,
+                borderRadius: "50%",
+              }}
+            />
+            <div>
+              <div style={{ fontSize: "18px", fontWeight: "700", color: "#1a56db", letterSpacing: "0.3px" }}>
+                Sirirak Apartment Songkhla
+              </div>
+              <div style={{ fontSize: "11px", color: "#555", marginTop: "4px", lineHeight: "1.7" }}>
+                17/4 และ 17/5 ถนนราษฎร์อุทิศ 1 ตำบลบ่อยาง<br />
+                อำเภอเมืองสงขลา จังหวัดสงขลา 90000<br />
+                โทร: 093-7363396 (คุณเบส) · 082-8253916 (คุณนพ)
+              </div>
             </div>
           </div>
           {/* Right: receipt title */}
