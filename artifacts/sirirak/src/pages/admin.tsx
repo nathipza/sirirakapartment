@@ -13,6 +13,7 @@ import { AdminEmailRemindersSection } from "@/pages/admin-email-reminders";
 import { AdminIncomeExpenseSection } from "@/pages/admin-income-expense";
 import { AdminOperatingExpensesSection } from "@/pages/admin-operating-expenses";
 import { AdminProfitLossSection } from "@/pages/admin-profit-loss";
+import { AdminSecurityDepositSection } from "@/pages/admin-security-deposit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -567,7 +568,7 @@ function DeleteTenantConfirm({ tenant, onClose, onDeleted }: {
 }
 
 function AdminDashboard({ logout }: { logout: () => void }) {
-  const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "employees" | "settings" | "rent-payments" | "email-reminders" | "income-expense" | "operating-expenses" | "profit-loss">("tenants");
+  const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "employees" | "settings" | "rent-payments" | "email-reminders" | "income-expense" | "operating-expenses" | "profit-loss" | "security-deposit">("tenants");
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -670,6 +671,7 @@ function AdminDashboard({ logout }: { logout: () => void }) {
                 { key: "income-expense", icon: <span className="text-sm">📊</span>, label: "รายรับรายจ่าย" },
                 { key: "operating-expenses", icon: <span className="text-sm">💸</span>, label: "ค่าใช้จ่ายกิจการ" },
                 { key: "profit-loss", icon: <span className="text-sm">📈</span>, label: "สรุปกำไร-ขาดทุน" },
+                { key: "security-deposit", icon: <span className="text-sm">🔒</span>, label: "ตู้เก็บเงินประกัน" },
                 { key: "settings", icon: <Settings className="w-4 h-4" />, label: "ตั้งค่า" },
               ] as const
             ).map(({ key, icon, label }) => (
@@ -709,6 +711,8 @@ function AdminDashboard({ logout }: { logout: () => void }) {
           <AdminOperatingExpensesSection />
         ) : tab === "profit-loss" ? (
           <AdminProfitLossSection />
+        ) : tab === "security-deposit" ? (
+          <AdminSecurityDepositSection />
         ) : (
           <>
         {/* Stats */}
