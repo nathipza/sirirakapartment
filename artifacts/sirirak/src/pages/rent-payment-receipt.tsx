@@ -383,6 +383,8 @@ export function ReceiptPreviewDialog({
 
   const handleDownloadPdf = async () => {
     setPdfLoading(true);
+    const printRoot = document.getElementById("receipt-print-root") as HTMLElement | null;
+    let didShowRoot = false;
     try {
       const [html2canvasModule, jsPDFModule] = await Promise.all([
         import("html2canvas"),
@@ -391,29 +393,65 @@ export function ReceiptPreviewDialog({
       const html2canvas = html2canvasModule.default;
       const jsPDF = jsPDFModule.default;
 
+      // Temporarily render receipt root off-screen so html2canvas gets full layout
+      if (printRoot) {
+        printRoot.style.display = "block";
+        printRoot.style.position = "fixed";
+        printRoot.style.top = "-9999px";
+        printRoot.style.left = "0";
+        printRoot.style.width = "700px";
+        printRoot.style.background = "#fff";
+        printRoot.style.zIndex = "-1";
+        didShowRoot = true;
+        // Let browser lay out
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+
       const el = document.getElementById("receipt-document");
       if (!el) return;
 
       const canvas = await html2canvas(el, {
         scale: 2,
         useCORS: true,
+        allowTaint: true,
         backgroundColor: "#ffffff",
         logging: false,
+        windowWidth: 700,
       });
 
       const imgData = canvas.toDataURL("image/png");
       const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
       const pdfW = pdf.internal.pageSize.getWidth();
       const pdfH = (canvas.height * pdfW) / canvas.width;
-      pdf.addImage(imgData, "PNG", 0, 0, pdfW, Math.min(pdfH, pdf.internal.pageSize.getHeight()));
+      const pdfPageH = pdf.internal.pageSize.getHeight();
+      pdf.addImage(imgData, "PNG", 0, 0, pdfW, Math.min(pdfH, pdfPageH));
 
-      // Build filename
+      // Use Blob URL + <a> for reliable download on desktop & mobile
       const months = formatMonthsShort(payment.months);
       const filename = `Receipt-Room${payment.roomNumber}-${months.replace(/\s/g, "")}.pdf`;
-      pdf.save(filename);
+      const blob = pdf.output("blob");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
     } catch (err) {
       console.error("PDF generation failed", err);
+      alert("ไม่สามารถสร้าง PDF ได้\nกรุณาลองใช้ปุ่ม 'พิมพ์' แล้วเลือก 'บันทึกเป็น PDF' แทน");
     } finally {
+      // Restore print root to hidden
+      if (printRoot && didShowRoot) {
+        printRoot.style.display = "none";
+        printRoot.style.position = "";
+        printRoot.style.top = "";
+        printRoot.style.left = "";
+        printRoot.style.width = "";
+        printRoot.style.background = "";
+        printRoot.style.zIndex = "";
+      }
       setPdfLoading(false);
     }
   };
