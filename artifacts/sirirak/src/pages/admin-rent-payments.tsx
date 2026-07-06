@@ -5,7 +5,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ChevronDown, ChevronUp, Pencil, Trash2, History, ArrowLeft } from "lucide-react";
+import { ChevronDown, ChevronUp, Pencil, Trash2, History, ArrowLeft, Printer } from "lucide-react";
+import { ReceiptPreviewDialog } from "@/pages/rent-payment-receipt";
+import type { ReceiptPayment } from "@/pages/rent-payment-receipt";
 import { DocThumbnail } from "@/components/doc-thumbnail";
 
 const THAI_MONTHS: Record<string, string> = {
@@ -374,13 +376,14 @@ function CustomerHistoryView({ building, payments, onBack }: {
 }
 
 /* ─── Building Table ──────────────────────────────────────────── */
-function BuildingTable({ building, payments, onEdit, onDelete, onDetail, onHistory }: {
+function BuildingTable({ building, payments, onEdit, onDelete, onDetail, onHistory, onPrint }: {
   building: string;
   payments: RentPayment[];
   onEdit: (p: RentPayment) => void;
   onDelete: (p: RentPayment) => void;
   onDetail: (p: RentPayment) => void;
   onHistory: () => void;
+  onPrint: (p: RentPayment) => void;
 }) {
   const [collapsed, setCollapsed] = useState(false);
 
@@ -451,6 +454,13 @@ function BuildingTable({ building, payments, onEdit, onDelete, onDetail, onHisto
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
+                          <button
+                            onClick={() => onPrint(p)}
+                            className="p-1.5 rounded hover:bg-green-50 hover:text-green-700 text-muted-foreground transition-colors"
+                            title="พิมพ์ใบรับเงิน"
+                          >
+                            <Printer className="w-3.5 h-3.5" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -476,6 +486,7 @@ export function AdminRentPaymentsSection() {
   const [editPayment, setEditPayment] = useState<RentPayment | null>(null);
   const [deletePayment, setDeletePayment] = useState<RentPayment | null>(null);
   const [historyBuilding, setHistoryBuilding] = useState<"A" | "B" | null>(null);
+  const [receiptPayment, setReceiptPayment] = useState<ReceiptPayment | null>(null);
 
   const buildingA = payments.filter((p) => p.building === "A");
   const buildingB = payments.filter((p) => p.building === "B");
@@ -510,6 +521,7 @@ export function AdminRentPaymentsSection() {
         onEdit={setEditPayment}
         onDelete={setDeletePayment}
         onHistory={() => setHistoryBuilding("A")}
+        onPrint={setReceiptPayment}
       />
       <BuildingTable
         building="B"
@@ -518,11 +530,13 @@ export function AdminRentPaymentsSection() {
         onEdit={setEditPayment}
         onDelete={setDeletePayment}
         onHistory={() => setHistoryBuilding("B")}
+        onPrint={setReceiptPayment}
       />
 
       {detailPayment && <DetailModal payment={detailPayment} onClose={() => setDetailPayment(null)} />}
       {editPayment && <EditModal payment={editPayment} onClose={() => setEditPayment(null)} />}
       {deletePayment && <DeleteConfirm payment={deletePayment} onClose={() => setDeletePayment(null)} />}
+      {receiptPayment && <ReceiptPreviewDialog payment={receiptPayment} onClose={() => setReceiptPayment(null)} />}
     </div>
   );
 }
