@@ -1,4 +1,4 @@
-import { useState, useEffect, memo } from "react";
+import { useState, useEffect, memo, Component, type ReactNode, type ErrorInfo } from "react";
 import { useListTenants, useUpdateTenantStatus, useUpdateTenant, useGetTenantStats, useDeleteTenant, getListTenantsQueryKey, getGetTenantStatsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -31,6 +31,30 @@ import {
 import { Search, ArrowLeft, LogOut, Eye, CheckCircle, XCircle, BedDouble, Users, UserCog, Settings, Trash2, Loader2, Briefcase, Pencil } from "lucide-react";
 import { DocThumbnail } from "@/components/doc-thumbnail";
 import { Label } from "@/components/ui/label";
+
+class IEErrorBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error: Error) {
+    return { error: error.message };
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("[IEErrorBoundary]", error, info);
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="p-4 border border-destructive rounded-md bg-destructive/10 text-destructive text-sm space-y-1">
+          <p className="font-medium">เกิดข้อผิดพลาดในส่วนรายรับรายจ่าย</p>
+          <p className="font-mono text-xs break-all">{this.state.error}</p>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 type Tenant = {
   id: number;
@@ -542,6 +566,11 @@ function DeleteTenantConfirm({ tenant, onClose, onDeleted }: {
 
 function AdminDashboard({ logout }: { logout: () => void }) {
   const [tab, setTab] = useState<"tenants" | "residents" | "rooms" | "employees" | "settings" | "rent-payments" | "email-reminders" | "income-expense">("tenants");
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [tab]);
+
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -671,7 +700,7 @@ function AdminDashboard({ logout }: { logout: () => void }) {
         ) : tab === "email-reminders" ? (
           <AdminEmailRemindersSection />
         ) : tab === "income-expense" ? (
-          <AdminIncomeExpenseSection />
+          <IEErrorBoundary><AdminIncomeExpenseSection /></IEErrorBoundary>
         ) : (
           <>
         {/* Stats */}

@@ -1,5 +1,6 @@
 - [Admin hooks violation fix](admin-hooks-violation.md) — Admin dashboard crashed (white page) because data-fetching hooks were called after conditional early returns — violates React Rules of Hooks.
 - [Orval queryKey requirement](orval-querykey-required.md) — generated hooks like useListBuildingRooms require `queryKey` in the `query` options object; omitting it causes TS2741 even when only `enabled` is passed.
 - [Manager auth system](manager-auth.md) — admin login changed from shared ADMIN_PASSWORD to email+bcrypt per-manager; plaintext auto-upgraded on first login.
+- [Admin tab scroll-to-top](admin-tab-scroll.md) — switching admin tabs must call window.scrollTo({top:0,behavior:"instant"}) or shorter-content tabs appear blank when user was scrolled down on a longer tab.
 - [Admin document preview](document-preview.md) — all admin doc previews use one shared DocThumbnail (open-in-new-tab thumbnail); custom lightbox/zoom viewers were abandoned. Don't reintroduce them.
 - [Orval Body vs Input schema naming](orval-body-input-naming.md) — OpenAPI request-body schemas named `*Body` get dual-exported (Zod validator in api.ts + TS type in types/), causing TS2308 duplicate export conflict; use `*Input` suffix instead to avoid this.

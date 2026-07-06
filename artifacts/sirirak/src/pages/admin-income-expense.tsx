@@ -1141,10 +1141,10 @@ export function AdminIncomeExpenseSection() {
   const [building, setBuilding] = useState<"A" | "B">("A");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 min-h-[200px]">
       {/* building selector */}
       <div className="flex items-center gap-2">
-        <span className="text-sm text-muted-foreground font-medium">เลือกตึก:</span>
+        <span className="text-sm text-muted-foreground font-medium">ระบบรายรับรายจ่าย — เลือกตึก:</span>
         {(["A", "B"] as const).map((b) => (
           <button
             key={b}
