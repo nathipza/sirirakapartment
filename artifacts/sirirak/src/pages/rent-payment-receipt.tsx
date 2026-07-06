@@ -352,9 +352,18 @@ export function ReceiptPreviewDialog({
     const style = document.createElement("style");
     style.innerHTML = `
       @media print {
-        body > * { display: none !important; }
-        #receipt-print-root { display: block !important; position: fixed; inset: 0; background: #fff; z-index: 99999; overflow: auto; }
+        body * { visibility: hidden !important; }
+        #receipt-print-root,
         #receipt-print-root * { visibility: visible !important; }
+        #receipt-print-root {
+          position: fixed !important;
+          inset: 0 !important;
+          background: #fff !important;
+          z-index: 99999 !important;
+          overflow: visible !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
         #receipt-print-root .no-print { display: none !important; }
       }
     `;
