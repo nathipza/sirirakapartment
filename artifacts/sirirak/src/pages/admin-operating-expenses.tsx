@@ -249,6 +249,7 @@ function RecordFormDialog({
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["oe-records", building] });
       qc.invalidateQueries({ queryKey: ["oe-dashboard", building] });
+      qc.invalidateQueries({ queryKey: ["oe-payer-summary"] });
       onSaved();
       onClose();
     },
@@ -501,6 +502,7 @@ function DeleteConfirmDialog({ record, onClose }: {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["oe-records"] });
       qc.invalidateQueries({ queryKey: ["oe-dashboard"] });
+      qc.invalidateQueries({ queryKey: ["oe-payer-summary"] });
       onClose();
     },
   });
@@ -888,6 +890,204 @@ function BuildingSection({ building }: { building: "A" | "B" }) {
   );
 }
 
+// ─── PayerSummaryCard ──────────────────────────────────────────────────────────
+
+type PayerStat = { name: string; count: number; total: number };
+
+function computePayerStats(records: OERecord[]): PayerStat[] {
+  const map = new Map<string, PayerStat>();
+  for (const r of records) {
+    const payers = parsePayers(r.payers);
+    for (const p of payers) {
+      const prev = map.get(p.name) ?? { name: p.name, count: 0, total: 0 };
+      prev.count += 1;
+      prev.total += typeof p.amount === "number" ? p.amount : Number(p.amount) || 0;
+      map.set(p.name, prev);
+    }
+  }
+  return Array.from(map.values()).sort((a, b) => b.total - a.total);
+}
+
+function PayerSummaryCard() {
+  const [open, setOpen] = useState(false);
+  const [filterBuilding, setFilterBuilding] = useState<"A" | "B" | "all">("all");
+  const [filterMonth, setFilterMonth] = useState("");
+  const [filterYear, setFilterYear] = useState(String(buddhistYear()));
+
+  const qParams = new URLSearchParams();
+  if (filterBuilding !== "all") qParams.set("building", filterBuilding);
+  if (filterMonth) qParams.set("month", filterMonth);
+  if (filterYear) qParams.set("year", filterYear);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["oe-payer-summary", filterBuilding, filterMonth, filterYear],
+    queryFn: () => apiFetch<{ records: OERecord[] }>(`/api/admin/operating-expenses?${qParams}`),
+    enabled: open,
+  });
+
+  const records = data?.records ?? [];
+  const stats = computePayerStats(records);
+  const grandTotal = stats.reduce((s, p) => s + p.total, 0);
+
+  // Settlement (2 payers only)
+  let settlement: { debtor: string; creditor: string; amount: number } | null = null;
+  let fairShare: number | null = null;
+  if (stats.length >= 2) {
+    fairShare = grandTotal / stats.length;
+    if (stats.length === 2) {
+      const [a, b] = stats as [PayerStat, PayerStat];
+      const diff = (a.total - b.total) / 2;
+      if (Math.abs(diff) > 0.005) {
+        settlement = {
+          creditor: diff > 0 ? a.name : b.name,
+          debtor: diff > 0 ? b.name : a.name,
+          amount: Math.abs(diff),
+        };
+      }
+    }
+  }
+
+  const buildingLabel = filterBuilding === "all" ? "รวมทุกตึก"
+    : filterBuilding === "A" ? "ตึก A" : "ตึก B";
+  const monthLabel = filterMonth ? (THAI_MONTHS[parseInt(filterMonth) - 1] ?? "") : "ทุกเดือน";
+  const yearLabel = filterYear || "ทุกปี";
+
+  return (
+    <div className="border rounded-lg overflow-hidden">
+      {/* Header / toggle */}
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center justify-between px-4 py-3 bg-indigo-50 hover:bg-indigo-100 transition-colors text-left"
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-semibold text-indigo-800">💳 สรุปยอดผู้ชำระ</span>
+          {!open && stats.length > 0 && (
+            <span className="text-xs text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-full">
+              {stats.map((s) => `${s.name} ${formatAmt(s.total)} บาท`).join(" · ")}
+            </span>
+          )}
+        </div>
+        <span className="text-xs text-indigo-600">{open ? "▲ ซ่อน" : "▼ แสดง"}</span>
+      </button>
+
+      {open && (
+        <div className="p-4 space-y-4 bg-white">
+          {/* Filters */}
+          <div className="flex flex-wrap gap-2">
+            {/* Building */}
+            <Select value={filterBuilding} onValueChange={(v) => setFilterBuilding(v as "A" | "B" | "all")}>
+              <SelectTrigger className="h-8 text-xs w-36"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">รวมทุกตึก</SelectItem>
+                <SelectItem value="A">ตึก A</SelectItem>
+                <SelectItem value="B">ตึก B</SelectItem>
+              </SelectContent>
+            </Select>
+            {/* Month */}
+            <Select value={filterMonth || "_all"} onValueChange={(v) => setFilterMonth(v === "_all" ? "" : v)}>
+              <SelectTrigger className="h-8 text-xs w-32"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="_all">ทุกเดือน</SelectItem>
+                {THAI_MONTHS.map((m, i) => (
+                  <SelectItem key={i + 1} value={String(i + 1)}>{m}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {/* Year */}
+            <Select value={filterYear || "_all"} onValueChange={(v) => setFilterYear(v === "_all" ? "" : v)}>
+              <SelectTrigger className="h-8 text-xs w-24"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="_all">ทุกปี</SelectItem>
+                {yearOptions().map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Loading */}
+          {isLoading && (
+            <div className="py-6 text-center text-sm text-muted-foreground">กำลังคำนวณ...</div>
+          )}
+
+          {/* No payer data */}
+          {!isLoading && stats.length === 0 && (
+            <div className="py-6 text-center text-sm text-muted-foreground">
+              ยังไม่มีข้อมูลผู้ชำระในช่วงที่เลือก
+            </div>
+          )}
+
+          {!isLoading && stats.length > 0 && (
+            <>
+              {/* Title */}
+              <div className="border-b pb-2">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">สรุปผู้ชำระ</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {filterMonth ? `เดือน ${monthLabel} ${yearLabel}` : yearLabel !== "ทุกปี" ? `ปี ${yearLabel}` : "ทั้งหมด"} · {buildingLabel}
+                </p>
+              </div>
+
+              {/* Per-payer stats */}
+              <div className="space-y-3">
+                {stats.map((s) => {
+                  const diff = fairShare != null ? s.total - fairShare : null;
+                  const isExcess = diff != null && diff > 0.005;
+                  const isShort = diff != null && diff < -0.005;
+                  return (
+                    <div key={s.name} className="rounded-lg border p-3 bg-muted/20 space-y-1">
+                      <p className="text-sm font-bold text-foreground">{s.name}</p>
+                      <div className="grid grid-cols-2 gap-1 text-xs">
+                        <span className="text-muted-foreground">จำนวนรายการที่ชำระ</span>
+                        <span className="font-medium text-right">{s.count.toLocaleString("th-TH")} รายการ</span>
+                        <span className="text-muted-foreground">ยอดที่ชำระ</span>
+                        <span className="font-semibold text-right tabular-nums">{formatAmt(s.total)} บาท</span>
+                      </div>
+                      {diff != null && (
+                        <p className={`text-xs font-medium mt-1 ${isExcess ? "text-green-600" : isShort ? "text-red-500" : "text-muted-foreground"}`}>
+                          {isExcess ? `จ่ายเกิน ${formatAmt(diff)} บาท`
+                            : isShort ? `จ่ายขาด ${formatAmt(Math.abs(diff))} บาท`
+                            : "ยอดสมดุล"}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Grand total + fair share */}
+              <div className="border rounded-lg p-3 bg-slate-50 space-y-1.5 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground text-xs">ค่าใช้จ่ายรวมทั้งหมด</span>
+                  <span className="font-bold tabular-nums">{formatAmt(grandTotal)} บาท</span>
+                </div>
+                {fairShare != null && (
+                  <div className="flex justify-between border-t pt-1.5">
+                    <span className="text-muted-foreground text-xs">ควรรับผิดชอบคนละ ({stats.length} คน)</span>
+                    <span className="font-semibold tabular-nums text-blue-700">{formatAmt(fairShare)} บาท</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Settlement */}
+              {stats.length === 2 && (
+                <div className={`rounded-lg border p-3 text-sm ${settlement ? "bg-amber-50 border-amber-200" : "bg-green-50 border-green-200"}`}>
+                  <p className="text-xs font-semibold mb-1 text-muted-foreground uppercase tracking-wide">สรุป</p>
+                  {settlement ? (
+                    <p className="font-semibold text-amber-800">
+                      {settlement.debtor} ควรโอนให้ {settlement.creditor}{" "}
+                      <span className="tabular-nums">{formatAmt(settlement.amount)} บาท</span>
+                    </p>
+                  ) : (
+                    <p className="font-semibold text-green-700">ยอดค่าใช้จ่ายของทั้งสองฝ่ายสมดุลแล้ว</p>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── export ────────────────────────────────────────────────────────────────────
 
 export function AdminOperatingExpensesSection() {
@@ -914,6 +1114,7 @@ export function AdminOperatingExpensesSection() {
         </div>
       </div>
       <BuildingSection key={building} building={building} />
+      <PayerSummaryCard />
     </div>
   );
 }
