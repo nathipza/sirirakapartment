@@ -959,14 +959,7 @@ function PayerSummaryCard() {
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between px-4 py-3 bg-indigo-50 hover:bg-indigo-100 transition-colors text-left"
       >
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-indigo-800">💳 สรุปยอดผู้ชำระ</span>
-          {!open && stats.length > 0 && (
-            <span className="text-xs text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-full">
-              {stats.map((s) => `${s.name} ${formatAmt(s.total)} บาท`).join(" · ")}
-            </span>
-          )}
-        </div>
+        <span className="text-sm font-semibold text-indigo-800">💳 สรุปยอดผู้ชำระ</span>
         <span className="text-xs text-indigo-600">{open ? "▲ ซ่อน" : "▼ แสดง"}</span>
       </button>
 
