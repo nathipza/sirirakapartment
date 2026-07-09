@@ -40,3 +40,6 @@ SMTP_USER = "sirirakapartment.songkhla@gmail.com"
 
 [nix]
 channel = "stable-25_05"
+
+[objectStorage]
+defaultBucketID = "replit-objstore-5b44229c-3261-4128-a4bb-31bc493bb76d"
